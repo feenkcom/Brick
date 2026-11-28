@@ -77,6 +77,8 @@ BaselineOfBrick >> baseline: spec [
 			spec requires: #(#'Brick-Theme') ].
 		spec package: 'Brick-Theme-Migration' with: [
 			spec requires: #(#'Brick-Theme') ].
+		spec package: 'Brick-Theme-Editor' with: [
+			spec requires: #(#'Brick-Theme') ].
 		spec package: 'Brick-Editor-Examples' with: [
 			spec requires: #(#Brick #'Brick-Editor') ].
 	]
