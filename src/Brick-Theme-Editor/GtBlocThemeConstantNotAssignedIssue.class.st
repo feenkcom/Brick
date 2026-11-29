@@ -11,7 +11,7 @@ Class {
 
 { #category : #'as yet unclassified' }
 GtBlocThemeConstantNotAssignedIssue >> canFixIt [
-	^ typedThemeProperty constantAssignments size = 1
+	^ self initializerChange isNotNil
 ]
 
 { #category : #accessing }
@@ -21,21 +21,55 @@ GtBlocThemeConstantNotAssignedIssue >> description [
 
 { #category : #'as yet unclassified' }
 GtBlocThemeConstantNotAssignedIssue >> fixItForTheme: aTheme [
-	| constantAssignment newConstantAssignment newThemeProperty newSubThemeModel |
-	
-	constantAssignment := typedThemeProperty constantAssignments first.
-	newConstantAssignment := constantAssignment copyWithSubThemeClass: subThemeClass.
-	
-	newThemeProperty := typedThemeProperty themeProperty copy.
-	newThemeProperty := newThemeProperty
-		withNeighbourConstantAssignment: newConstantAssignment.
-	
-	newSubThemeModel := subThemeModel copy.
-	newSubThemeModel
-		replaceThemeProperty: typedThemeProperty themeProperty
-		with: newThemeProperty.
+	^ self initializerChange
+]
 
-	^ newSubThemeModel generateThemeChanges
+{ #category : #private }
+GtBlocThemeConstantNotAssignedIssue >> initializerChange [
+	| aConstantAssignment aSourceClass aSourceMethod aSourceAst aKey someAssignments anAssignment aMethod aTargetAst aSuperCall aValue aProtocol |
+	typedThemeProperty constantAssignments size = 1 ifFalse: [ ^ nil ].
+	aConstantAssignment := typedThemeProperty constantAssignments first.
+	aSourceClass := aConstantAssignment subThemeClass.
+	aSourceMethod := aSourceClass
+			compiledMethodAt: #initializeConstants
+			ifAbsent: [ ^ nil ].
+	aSourceAst := GtBlocSubThemeModel constantInitializerAstFor: aSourceMethod.
+	aKey := aConstantAssignment propertyName.
+	someAssignments := GtBlocSubThemeModel
+			constantAssignmentsIn: aSourceAst
+			for: aKey.
+	someAssignments size = 1 ifFalse: [ ^ nil ].
+	anAssignment := someAssignments first.
+	anAssignment parent == aSourceAst body ifFalse: [ ^ nil ].
+
+	aMethod := subThemeClass
+			compiledMethodAt: #initializeConstants
+			ifAbsent: [ nil ].
+	aTargetAst := GtBlocSubThemeModel constantInitializerAstFor: aMethod.
+	aSuperCall := GtBlocSubThemeModel leadingSuperInitializerIn: aTargetAst.
+	aSuperCall ifNil: [ ^ nil ].
+	(GtBlocSubThemeModel constantAssignmentsIn: aTargetAst for: aKey)
+		ifNotEmpty: [ ^ nil ].
+	aValue := anAssignment arguments second.
+	((GtBlocSubThemeModel
+		initializerValue: aValue
+		isPortableIn: aSourceClass
+		body: aSourceAst body)
+		and: [ GtBlocSubThemeModel
+				initializerValue: aValue
+				isPortableIn: subThemeClass
+				body: aTargetAst body ]) ifFalse: [ ^ nil ].
+
+	aTargetAst body addNode: anAssignment copy after: aSuperCall.
+	aProtocol := aMethod
+			ifNil: [ aSourceMethod protocolName ]
+			ifNotNil: #protocolName.
+	^ GtBlocThemeCompositeChange new
+		compile: aTargetAst formattedCode
+			in: subThemeClass
+			selector: #initializeConstants
+			classified: aProtocol;
+		yourself
 ]
 
 { #category : #accessing }

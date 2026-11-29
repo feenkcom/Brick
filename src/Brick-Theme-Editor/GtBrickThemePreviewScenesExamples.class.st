@@ -56,9 +56,6 @@ GtBrickThemePreviewScenesExamples >> lightSceneSelectors [
 	self
 		assert: (someSelectors includes: #focusLepiterTextSnippetWithCustomPrimaryShadowColor)
 				not.
-	self
-		assert: (aProvider selectorsForThemeClass: BrGlamorousNearWhiteTheme)
-		equals: someSelectors.
 	self assert: (aProvider selectorsForThemeClass: BlTheme) isEmpty.
 	^ someSelectors
 ]

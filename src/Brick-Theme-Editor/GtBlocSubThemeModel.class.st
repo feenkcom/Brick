@@ -23,6 +23,30 @@ GtBlocSubThemeModel class >> allLeafNeighbourSubThemeClasses: aSubThemeClass [
 ]
 
 { #category : #'private - initialization' }
+GtBlocSubThemeModel class >> constantAssignmentsIn: aMethodAst for: aKey [
+	| someAssignments |
+	someAssignments := OrderedCollection new.
+	aMethodAst
+		nodesDo: [ :each | 
+			(each isMessage
+				and: [ each selector = #constantAt:put:
+						and: [ each receiver isVariable
+								and: [ each receiver name = #self
+										and: [ each arguments first isLiteralNode and: [ each arguments first value = aKey ] ] ] ] ])
+				ifTrue: [ someAssignments add: each ] ].
+	^ someAssignments
+]
+
+{ #category : #'private - initialization' }
+GtBlocSubThemeModel class >> constantInitializerAstFor: aMethod [
+	^ RBParser
+		parseMethod: (aMethod
+				ifNil: [ 'initializeConstants
+	super initializeConstants' ]
+				ifNotNil: #sourceCode)
+]
+
+{ #category : #'private - initialization' }
 GtBlocSubThemeModel class >> detectAllConstantAssignmentsIn: aSubThemeClass [
 	<return: #OrderedDictionary>
 	| assignments currentClass |
@@ -151,6 +175,35 @@ GtBlocSubThemeModel class >> generateInitializeThemeableSourceCode: theThemeable
 					s nextPutAll: eachAssignment valueSourceCode; nextPutAll: '.'; cr; cr ] ] ]
 ]
 
+{ #category : #'private - initialization' }
+GtBlocSubThemeModel class >> initializerValue: aValue isPortableIn: aClass body: aBody [
+	| aName aGlobal |
+	aValue isLiteralNode ifTrue: [ ^ true ].
+	(aValue isMessage
+		and: [ aValue receiver isVariable
+				and: [ aValue arguments allSatisfy: #isLiteralNode ] ]) ifFalse: [ ^ false ].
+	aName := aValue receiver name asSymbol.
+	aGlobal := Smalltalk globals associationAt: aName ifAbsent: [ ^ false ].
+	^ aGlobal == (aClass bindingOf: aName)
+		and: [ aBody temporaries noneSatisfy: [ :each | each name = aName ] ]
+]
+
+{ #category : #'private - initialization' }
+GtBlocSubThemeModel class >> leadingSuperInitializerIn: aMethodAst [
+	| someCalls aCall |
+	someCalls := OrderedCollection new.
+	aMethodAst
+		nodesDo: [ :each | 
+			(each isMessage and: [ each selector = #initializeConstants ])
+				ifTrue: [ someCalls add: each ] ].
+	someCalls size = 1 ifFalse: [ ^ nil ].
+	aCall := someCalls first.
+	(aMethodAst body statements first == aCall
+		and: [ aCall receiver isVariable and: [ aCall receiver name = #super ] ])
+		ifFalse: [ ^ nil ].
+	^ aCall
+]
+
 { #category : #'as yet unclassified' }
 GtBlocSubThemeModel class >> subThemeSuperclasses: aSubThemeClass [
 	^ Array streamContents: [ :s | self subThemeSuperclasses: aSubThemeClass do: [ :eachClass | s nextPut: eachClass ] ]
@@ -263,14 +316,14 @@ GtBlocSubThemeModel >> changesOn: compositeChange [
 				selector: #initializeThemeable
 				classified: 'initialization'.
 
-			compositeChange
+"			compositeChange
 				compile: (self
 						formatMethod: (self class
 								generateInitializeColorsSourceCode: self themeProperties
 								for: eachClass))
 				in: eachClass
 				selector: #initializeColors
-				classified: 'initialization'.
+				classified: 'initialization'."
 
 			compositeChange
 				compile: (self
