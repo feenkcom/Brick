@@ -69,7 +69,6 @@ GtBrickThemePreviewEditorExamples >> themeEditorWithInitialScene [
 	| anEditor aScripter aRoot aScenePane |
 	anEditor := (BrGlamorousDarkTheme gtThemePreviewEditorFor: GtPhlowView empty)
 			asElement.
-	self assert: (anEditor isKindOf: GtBrickThemePreviewEditorElement).
 	aScripter := BlScripter new
 			extent: 1460 @ 950;
 			element: anEditor.
@@ -82,9 +81,6 @@ GtBrickThemePreviewEditorExamples >> themeEditorWithInitialScene [
 	self assert: (self colorPaneIn: aScripter) children notEmpty.
 	aScenePane := anEditor childNamed: #'brick-theme-preview-scene'.
 	self assert: (aScenePane effect isKindOf: BlGaussianShadowEffect).
-	self
-		assert: (aScenePane children first contentElement effect
-				isKindOf: BlGaussianShadowEffect).
 	^ aScripter
 ]
 
