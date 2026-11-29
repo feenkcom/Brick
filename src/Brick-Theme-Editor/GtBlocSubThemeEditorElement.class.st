@@ -161,26 +161,14 @@ GtBlocSubThemeEditorElement >> createExpanderExpandedForProperty: aTypedThemePro
 
 { #category : #'as yet unclassified' }
 GtBlocSubThemeEditorElement >> createExpanderForProperty: aTypedThemeProperty [
-	| anExpander anExpanderBackground |
-	
-	anExpanderBackground := (aTypedThemeProperty issuesWithinSubThemeModel: subThemeModel)
-		ifEmpty: [ self theme default lightBorderColor ]
-		ifNotEmpty: [ :theIssues |
-			(theIssues anySatisfy: [ :eachIssue | eachIssue isSeriousIssue ])
-				ifTrue: [ self theme status errorBorderColor ]
-				ifFalse: [ self theme status failureBorderColor ] ].
-	
-	anExpander := BrExpander new
+	^ BrExpander new
 		hMatchParent;
 		vFitContent;
-		margin: (BlInsets top: 3 bottom: 3).
-
-	anExpander
+		margin: (BlInsets top: 3 bottom: 3);
 		header: [ self createCollapsedHeaderForProperty: aTypedThemeProperty ];
 		content: [ self createExpanderExpandedForProperty: aTypedThemeProperty ];
-		aptitude: (GtCoderExpanderAptitude new borderPaint: anExpanderBackground).
-
-	^ anExpander
+		aptitude: GtCoderExpanderAptitude new;
+		yourself
 ]
 
 { #category : #'as yet unclassified' }
@@ -320,6 +308,42 @@ GtBlocSubThemeEditorElement >> createNewPropertyForm [
 					addAptitude: BrGlamorousEditorSpacingAptitude}
 ]
 
+{ #category : #building }
+GtBlocSubThemeEditorElement >> createPropertyRowFor: aTypedThemeProperty expanded: isExpanded [
+	| anExpander |
+	anExpander := self createExpanderForProperty: aTypedThemeProperty.
+	anExpander expanded: isExpanded.
+	^ BrHorizontalPane new
+		hMatchParent;
+		vFitContent;
+		alignTopLeft;
+		addChildren: {self createPropertyStatusFor: aTypedThemeProperty.
+				anExpander};
+		yourself
+]
+
+{ #category : #building }
+GtBlocSubThemeEditorElement >> createPropertyStatusFor: aTypedThemeProperty [
+	| someIssues aColor |
+	someIssues := aTypedThemeProperty issuesWithinSubThemeModel: subThemeModel.
+	aColor := someIssues
+			ifEmpty: [ Color transparent ]
+			ifNotEmpty: [ (someIssues anySatisfy: #isSeriousIssue)
+					ifTrue: [ self theme status errorBackgroundColor ]
+					ifFalse: [ self theme status failureBackgroundColor ] ].
+	^ BlElement new
+		id: #'theme-editor--property-status';
+		size: 7 @ 7;
+		margin: (BlInsets
+				top: 14
+				left: 2
+				bottom: 0
+				right: 5);
+		geometry: BlEllipseGeometry new;
+		preventMouseEvents;
+		background: aColor
+]
+
 { #category : #'as yet unclassified' }
 GtBlocSubThemeEditorElement >> createProtoHeaderForProperty: eachProperty [
 	| header |
@@ -424,12 +448,10 @@ GtBlocSubThemeEditorElement >> newModificationIndicator [
 
 { #category : #accessing }
 GtBlocSubThemeEditorElement >> onPropertyAdded: anAnnouncement [
-	| newPropertyExpander |
-	
-	newPropertyExpander := self createExpanderForProperty: anAnnouncement themeProperty valueType.
-	newPropertyExpander expand.
-	
-	self addChild: newPropertyExpander
+	self
+		addChild: (self
+				createPropertyRowFor: anAnnouncement themeProperty valueType
+				expanded: true)
 ]
 
 { #category : #accessing }
@@ -444,12 +466,12 @@ GtBlocSubThemeEditorElement >> subThemeModel: aSubThemeModel [
 		when: GtBlocSubThemePropertyAdded
 		send: #onPropertyAdded:
 		to: self.
-	
+
 	subThemeLabel text: subThemeModel subThemeName.
-	
+
 	self
 		addChildren: (self subThemeModel themeProperties
-				collect: [ :eachThemeProperty | self createExpanderForProperty: eachThemeProperty valueType ]).
+				collect: [ :eachThemeProperty | self createPropertyRowFor: eachThemeProperty valueType expanded: false ])
 ]
 
 { #category : #accessing }
@@ -460,10 +482,10 @@ GtBlocSubThemeEditorElement >> subThemeModel: aSubThemeModel subTheme: aSubTheme
 		when: GtBlocSubThemePropertyAdded
 		send: #onPropertyAdded:
 		to: self.
-	
+
 	subThemeLabel text: subThemeModel subThemeName.
-	
+
 	self
 		addChildren: (self subThemeModel themeProperties
-				collect: [ :eachThemeProperty | self createExpanderForProperty: eachThemeProperty valueType ]).
+				collect: [ :eachThemeProperty | self createPropertyRowFor: eachThemeProperty valueType expanded: false ])
 ]
