@@ -8,6 +8,11 @@ Class {
 	#category : #'Brick-Theme-Glamorous'
 }
 
+{ #category : #testing }
+BrGlamorousLinkTheme class >> isAbstract [
+	^ self == BrGlamorousLinkTheme
+]
+
 { #category : #accessing }
 BrGlamorousLinkTheme >> color [
 	^ color

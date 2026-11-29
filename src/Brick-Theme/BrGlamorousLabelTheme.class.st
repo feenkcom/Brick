@@ -10,6 +10,11 @@ Class {
 	#category : #'Brick-Theme-Glamorous'
 }
 
+{ #category : #testing }
+BrGlamorousLabelTheme class >> isAbstract [
+	^ self == BrGlamorousLabelTheme
+]
+
 { #category : #accessing }
 BrGlamorousLabelTheme >> defaultTextForeground [
 	^ defaultTextForeground

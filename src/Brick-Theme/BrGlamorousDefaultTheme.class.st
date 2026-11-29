@@ -21,6 +21,11 @@ Class {
 	#category : #'Brick-Theme-Glamorous'
 }
 
+{ #category : #testing }
+BrGlamorousDefaultTheme class >> isAbstract [
+	^ self == BrGlamorousDefaultTheme
+]
+
 { #category : #accessing }
 BrGlamorousDefaultTheme >> appBackground [
 	^ appBackground

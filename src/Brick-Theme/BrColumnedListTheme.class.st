@@ -11,6 +11,11 @@ Class {
 	#category : #'Brick-Theme-Columned List'
 }
 
+{ #category : #testing }
+BrColumnedListTheme class >> isAbstract [
+	^ self == BrColumnedListTheme
+]
+
 { #category : #accessing }
 BrColumnedListTheme >> headerBackgroundColor [
 	^ headerBackgroundColor
