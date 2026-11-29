@@ -36,6 +36,12 @@ BrMultiTreeClickToSelectHandler >> clickEvent: aBlClickEvent [
 				dueTo: aBlClickEvent ]
 ]
 
+{ #category : #selection }
+BrMultiTreeClickToSelectHandler >> remapSelectionIndices: anIndexMapping [
+	selectionStart
+		ifNotNil: [ selectionStart := anIndexMapping value: selectionStart ]
+]
+
 { #category : #accessing }
 BrMultiTreeClickToSelectHandler >> selectionStart [
 	^ selectionStart

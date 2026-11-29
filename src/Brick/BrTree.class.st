@@ -4,7 +4,9 @@ Class {
 	#traits : 'TBrLayoutResizable + TBrSelectable + TBrScrollable',
 	#classTraits : 'TBrLayoutResizable classTrait + TBrSelectable classTrait + TBrScrollable classTrait',
 	#instVars : [
-		'selectionCallback'
+		'selectionCallback',
+		'selectionModel',
+		'hiddenSelectedNodes'
 	],
 	#category : #'Brick-Tree - UI'
 }
@@ -61,6 +63,12 @@ BrTree >> defaultSelectionCallback [
 		ifFalse: [ indices collect: [ :anIndex | self viewModel itemAt: anIndex ] ] ]
 ]
 
+{ #category : #selection }
+BrTree >> deselectAll [
+	self forgetHiddenSelection.
+	selectionModel deselectAll
+]
+
 { #category : #'api - tree' }
 BrTree >> expandAll [
 	"Expand all items in the receiver.
@@ -83,6 +91,11 @@ BrTree >> expandSuchThat: anOneArgBlock [
 { #category : #'api - tree' }
 BrTree >> expandUpTo: aLevelIndex [
 	self viewModel expandUpTo: aLevelIndex
+]
+
+{ #category : #private }
+BrTree >> forgetHiddenSelection [
+	hiddenSelectedNodes := nil
 ]
 
 { #category : #initialization }
@@ -164,6 +177,44 @@ BrTree >> nodeAt: aTreeIndex [
 	^ self viewModel itemAt: aTreeIndex
 ]
 
+{ #category : #private }
+BrTree >> pruneHiddenSelectionIn: aRootNode [
+	hiddenSelectedNodes ifNil: [ ^ self ].
+	hiddenSelectedNodes
+		removeAllSuchThat: [ :aNode | (aNode isInTreeRootedAt: aRootNode) not ].
+	hiddenSelectedNodes ifEmpty: [ self forgetHiddenSelection ]
+]
+
+{ #category : #private }
+BrTree >> remapSelectionIndices: anIndexMapping restoring: someIndices beforeNotifying: aBlock [
+	selectionModel
+		remapIndices: anIndexMapping
+		restoring: someIndices
+		beforeNotifying: aBlock
+]
+
+{ #category : #private }
+BrTree >> rememberSelectionIn: aBranch at: anInterval [
+	self selectedIndices
+		do: [ :anIndex | 
+			(anInterval includes: anIndex)
+				ifTrue: [ hiddenSelectedNodes ifNil: [ hiddenSelectedNodes := IdentitySet new ].
+					hiddenSelectedNodes add: (aBranch childAtBeforeCollapse: anIndex) ] ]
+]
+
+{ #category : #private }
+BrTree >> restoreSelectionIn: anInterval from: aRootNode [
+	| theVisibleNodes |
+	hiddenSelectedNodes ifNil: [ ^ #() ].
+	theVisibleNodes := hiddenSelectedNodes
+			select: [ :aNode | 
+				(anInterval includes: aNode indexInTree)
+					and: [ (aRootNode at: aNode indexInTree) == aNode ] ].
+	hiddenSelectedNodes removeAll: theVisibleNodes.
+	hiddenSelectedNodes ifEmpty: [ self forgetHiddenSelection ].
+	^ theVisibleNodes collect: #indexInTree
+]
+
 { #category : #scripting }
 BrTree >> scrollTo: anIndex [
 	self
@@ -213,11 +264,33 @@ BrTree >> selectAndScrollTo: anObject [
 		allChildrenNodesBreadthFirstDo: [ :treeNode | 
 			treeNode ensureChildrenNodes.
 			anObject = treeNode value
-				ifTrue: [
+				ifTrue: [ self forgetHiddenSelection.
 					treeNode withAllParentNodesDo: [ :node | node expand ].
 					(self isSelectedAt: treeNode indexInTree)
 						ifFalse: [ self selectOne: treeNode indexInTree ].
 					self scrollToIndex: treeNode indexInTree ] ]
+]
+
+{ #category : #selection }
+BrTree >> selectOne: anIndex [
+	self selectOne: anIndex dueTo: nil
+]
+
+{ #category : #selection }
+BrTree >> selectOne: anIndex dueTo: aSourceEvent [
+	self forgetHiddenSelection.
+	selectionModel selectOne: anIndex dueTo: aSourceEvent
+]
+
+{ #category : #selection }
+BrTree >> selectSeveral: someIndices [
+	self selectSeveral: someIndices dueTo: nil
+]
+
+{ #category : #selection }
+BrTree >> selectSeveral: someIndices dueTo: aSourceEvent [
+	self forgetHiddenSelection.
+	selectionModel selectSeveral: someIndices dueTo: aSourceEvent
 ]
 
 { #category : #'api - selection' }

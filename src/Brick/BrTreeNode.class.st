@@ -81,23 +81,10 @@ BrTreeNode >> allChildrenNodesLinearDo: aBlock [
 { #category : #accessing }
 BrTreeNode >> at: aTreeIndex [
 	"Return a child node at a tree index"
+
 	<return: #BrTreeNode>
-	
-	aTreeIndex = self indexInTree
-		ifTrue: [ ^ self ].
-		
-	self childrenNodes
-		findBinary: [ :eachNode | aTreeIndex - eachNode indexInTree ]
-		do: [ :aFoundNode | ^ aFoundNode ]
-		ifNone: [ :aLeftNode :aRightNode |
-			aLeftNode ifNotNil: [
-				(aTreeIndex between: aLeftNode indexInTree and: aLeftNode indexInTree + aLeftNode size - 1)
-					ifTrue: [ ^ aLeftNode at: aTreeIndex ] ].
-			aRightNode ifNotNil: [
-				(aTreeIndex between: aRightNode indexInTree and: aRightNode indexInTree + aRightNode size - 1)
-					ifTrue: [ ^ aRightNode at: aTreeIndex ] ] ].
-	
-	self error: 'Must not reach'
+	aTreeIndex = self indexInTree ifTrue: [ ^ self ].
+	^ self childAt: aTreeIndex in: self childrenNodes
 ]
 
 { #category : #testing }
@@ -108,6 +95,31 @@ BrTreeNode >> canBeExpanded [
 	
 	self ensureChildrenValues.
 	^ childrenValues isNotEmpty
+]
+
+{ #category : #private }
+BrTreeNode >> childAt: aTreeIndex in: theChildren [
+	theChildren
+		findBinary: [ :eachNode | aTreeIndex - eachNode indexInTree ]
+		do: [ :aFoundNode | ^ aFoundNode ]
+		ifNone: [ :aLeftNode :aRightNode | 
+			aLeftNode
+				ifNotNil: [ (aTreeIndex
+						between: aLeftNode indexInTree
+						and: aLeftNode indexInTree + aLeftNode size - 1)
+						ifTrue: [ ^ aLeftNode at: aTreeIndex ] ].
+			aRightNode
+				ifNotNil: [ (aTreeIndex
+						between: aRightNode indexInTree
+						and: aRightNode indexInTree + aRightNode size - 1)
+						ifTrue: [ ^ aRightNode at: aTreeIndex ] ] ].
+
+	self error: 'Must not reach'
+]
+
+{ #category : #accessing }
+BrTreeNode >> childAtBeforeCollapse: aTreeIndex [
+	^ self childAt: aTreeIndex in: childrenNodes
 ]
 
 { #category : #accessing }
@@ -333,6 +345,12 @@ BrTreeNode >> hasParent [
 	^ parent isNotNil
 ]
 
+{ #category : #private }
+BrTreeNode >> includesComputedChild: aNode [
+	^ childrenNodes notNil
+		and: [ (childrenNodes at: aNode indexInChildren ifAbsent: [ nil ]) == aNode ]
+]
+
 { #category : #accessing }
 BrTreeNode >> indexInChildren [
 	"index in a children collection in the parent"
@@ -458,6 +476,14 @@ BrTreeNode >> isExpanded [
 	^ isExpanded
 ]
 
+{ #category : #testing }
+BrTreeNode >> isInTreeRootedAt: aRootNode [
+	self == aRootNode ifTrue: [ ^ true ].
+	^ self hasParent
+		and: [ (self parent includesComputedChild: self)
+				and: [ self parent isInTreeRootedAt: aRootNode ] ]
+]
+
 { #category : #initialization }
 BrTreeNode >> newSubNode: anObject computation: aComputationBlock [
 	^ self subclassResponsibility
@@ -465,9 +491,8 @@ BrTreeNode >> newSubNode: anObject computation: aComputationBlock [
 
 { #category : #hooks }
 BrTreeNode >> onChildCollapsed: aChildNode from: anOriginNode size: anAmount [
-	self hasParent
-		ifFalse: [ ^ self ].
-	
+	(self hasParent and: [ self parent isExpanded ]) ifFalse: [ ^ self ].
+
 	self parent
 		onChildCollapsed: self
 		from: anOriginNode
@@ -476,8 +501,7 @@ BrTreeNode >> onChildCollapsed: aChildNode from: anOriginNode size: anAmount [
 
 { #category : #hooks }
 BrTreeNode >> onChildExpanded: aChildNode from: anOriginNode size: anAmount [
-	self hasParent
-		ifFalse: [ ^ self ].
+	(self hasParent and: [ self parent isExpanded ]) ifFalse: [ ^ self ].
 
 	self parent
 		onChildExpanded: self
@@ -487,15 +511,13 @@ BrTreeNode >> onChildExpanded: aChildNode from: anOriginNode size: anAmount [
 
 { #category : #hooks }
 BrTreeNode >> onChildInserted: anOriginNode size: anAmount [
-	self hasParent
-		ifFalse: [ ^ self ].
+	(self hasParent and: [ self parent isExpanded ]) ifFalse: [ ^ self ].
 	self parent onChildInserted: anOriginNode size: anAmount
 ]
 
 { #category : #hooks }
 BrTreeNode >> onChildRemoved: anOriginNode size: anAmount [
-	self hasParent
-		ifFalse: [ ^ self ].
+	(self hasParent and: [ self parent isExpanded ]) ifFalse: [ ^ self ].
 	self parent onChildRemoved: anOriginNode size: anAmount
 ]
 
