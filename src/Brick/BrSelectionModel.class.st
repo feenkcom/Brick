@@ -105,6 +105,28 @@ BrSelectionModel >> printOn: aStream [
 	selection printOn: aStream
 ]
 
+{ #category : #selection }
+BrSelectionModel >> remapIndices: anIndexMapping restoring: someIndices beforeNotifying: aBlock [
+	| aRemappedSelection hasRemovedSelection |
+	(selection isEmpty and: [ someIndices isEmpty ])
+		ifTrue: [ ^ aBlock value: selection ].
+	aRemappedSelection := BlCompositeSelection new.
+	hasRemovedSelection := false.
+	selection indices
+		do: [ :anIndex | 
+			(anIndexMapping value: anIndex)
+				ifNil: [ hasRemovedSelection := true ]
+				ifNotNil: [ :aNewIndex | aRemappedSelection select: aNewIndex - 1 to: aNewIndex ] ].
+	someIndices
+		do: [ :anIndex | aRemappedSelection select: anIndex - 1 to: anIndex ].
+	aRemappedSelection = selection
+		ifFalse: [ selection removeAll.
+			selection select: aRemappedSelection ].
+	aBlock value: selection.
+	hasRemovedSelection
+		ifTrue: [ self dispatchEvent: (BrSelectionChanged new selection: selection) ]
+]
+
 { #category : #'api - selection' }
 BrSelectionModel >> removeFromSelection: anIndex dueTo: aSourceEvent [
 	"Remove an item at a given index from the selection"

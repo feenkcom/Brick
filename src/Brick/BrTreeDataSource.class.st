@@ -83,43 +83,108 @@ BrTreeDataSource >> nodeTypeStencil: aBrTreeNodeTypeStencilBuilder [
 
 { #category : #hooks }
 BrTreeDataSource >> onChanged: anAnnouncement [
+	treeElement ifNotNil: [ treeElement pruneHiddenSelectionIn: rootNode ].
 	anAnnouncement payload
-		ifNil: [ self notifyItemsChanged: (anAnnouncement index to: anAnnouncement index)  ]
-		ifNotNil: [ :aPayload | self notifyItemsChanged: (anAnnouncement index to: anAnnouncement index) payload: aPayload ]
+		ifNil: [ self notifyItemsChanged: (anAnnouncement index to: anAnnouncement index) ]
+		ifNotNil: [ :aPayload | 
+			self
+				notifyItemsChanged: (anAnnouncement index to: anAnnouncement index)
+				payload: aPayload ]
 ]
 
 { #category : #hooks }
 BrTreeDataSource >> onCollapsed: anAnnouncement [
-	self notifyItemsRemoved: (anAnnouncement from to: anAnnouncement to)
+	| anInterval |
+	anInterval := anAnnouncement from to: anAnnouncement to.
+	treeElement
+		ifNotNil: [ treeElement rememberSelectionIn: anAnnouncement node at: anInterval ].
+	self rowsRemoved: anInterval
 ]
 
 { #category : #hooks }
 BrTreeDataSource >> onExpanded: anAnnouncement [
-	self notifyItemsInserted: (anAnnouncement from to: anAnnouncement to)
+	| anInterval theRestoredIndices |
+	anInterval := anAnnouncement from to: anAnnouncement to.
+	theRestoredIndices := treeElement
+			ifNil: [ #() ]
+			ifNotNil: [ treeElement restoreSelectionIn: anInterval from: rootNode ].
+	self rowsInserted: anInterval restoring: theRestoredIndices
 ]
 
 { #category : #hooks }
 BrTreeDataSource >> onInserted: anAnnouncement [
-	self notifyItemsInserted: (anAnnouncement from to: anAnnouncement to)
+	self rowsInserted: (anAnnouncement from to: anAnnouncement to) restoring: #()
 ]
 
 { #category : #hooks }
 BrTreeDataSource >> onRemoved: anAnnouncement [
-	self notifyItemsRemoved: (anAnnouncement from to: anAnnouncement to)
+	self rowsRemoved: (anAnnouncement from to: anAnnouncement to)
+]
+
+{ #category : #private }
+BrTreeDataSource >> remapSelectionIndices: anIndexMapping restoring: someIndices before: aStructuralChange [
+	treeElement ifNil: [ ^ aStructuralChange value ].
+	clickToSelectHandler remapSelectionIndices: anIndexMapping.
+	treeElement
+		remapSelectionIndices: anIndexMapping
+		restoring: someIndices
+		beforeNotifying: [ :aSelection | 
+			supportsSelection ifTrue: [ selection := aSelection copy ].
+			aStructuralChange value ]
 ]
 
 { #category : #accessing }
 BrTreeDataSource >> rootNode: aTreeNode [
-
-	rootNode ifNotNil: [ :aPreviousRoot | aPreviousRoot announcer unsubscribe: self ].
+	rootNode
+		ifNotNil: [ :aPreviousRoot | aPreviousRoot announcer unsubscribe: self ].
 	rootNode := aTreeNode.
-	rootNode announcer when: BrTreeNodeChanged send: #onChanged: to: self.
-	rootNode announcer when: BrTreeNodeExpanded send: #onExpanded: to: self.
-	rootNode announcer when: BrTreeNodeCollapsed send: #onCollapsed: to: self.
-	rootNode announcer when: BrTreeNodeInserted send: #onInserted: to: self.
-	rootNode announcer when: BrTreeNodeRemoved send: #onRemoved: to: self.
-	
+	treeElement ifNotNil: [ treeElement pruneHiddenSelectionIn: rootNode ].
+	rootNode announcer
+		when: BrTreeNodeChanged
+		send: #onChanged:
+		to: self.
+	rootNode announcer
+		when: BrTreeNodeExpanded
+		send: #onExpanded:
+		to: self.
+	rootNode announcer
+		when: BrTreeNodeCollapsed
+		send: #onCollapsed:
+		to: self.
+	rootNode announcer
+		when: BrTreeNodeInserted
+		send: #onInserted:
+		to: self.
+	rootNode announcer
+		when: BrTreeNodeRemoved
+		send: #onRemoved:
+		to: self.
+
 	self notifyChanged
+]
+
+{ #category : #private }
+BrTreeDataSource >> rowsInserted: anInterval restoring: someIndices [
+	anInterval isEmpty ifTrue: [ ^ self ].
+	self
+		remapSelectionIndices: [ :anIndex | 
+			anIndex < anInterval first
+				ifTrue: [ anIndex ]
+				ifFalse: [ anIndex + anInterval size ] ]
+		restoring: someIndices
+		before: [ self notifyItemsInserted: anInterval ]
+]
+
+{ #category : #private }
+BrTreeDataSource >> rowsRemoved: anInterval [
+	anInterval isEmpty ifTrue: [ ^ self ].
+	self
+		remapSelectionIndices: [ :anIndex | 
+			anIndex < anInterval first
+				ifTrue: [ anIndex ]
+				ifFalse: [ anIndex > anInterval last ifTrue: [ anIndex - anInterval size ] ] ]
+		restoring: #()
+		before: [ self notifyItemsRemoved: anInterval ]
 ]
 
 { #category : #accessing }
@@ -131,12 +196,14 @@ BrTreeDataSource >> selection [
 
 { #category : #accessing }
 BrTreeDataSource >> selection: aBlSelection [
-	supportsSelection
-		ifFalse: [ ^ self ].
+	supportsSelection ifFalse: [ ^ self ].
 
-	selection do: [ :eachMonotoneSelection | self notifyItemsChanged: eachMonotoneSelection indices ].
+	selection = aBlSelection ifTrue: [ ^ self ].
+	selection
+		do: [ :eachMonotoneSelection | self notifyItemsChanged: eachMonotoneSelection indices ].
 	selection := aBlSelection.
-	selection do: [ :eachMonotoneSelection | self notifyItemsChanged: eachMonotoneSelection indices ]
+	selection
+		do: [ :eachMonotoneSelection | self notifyItemsChanged: eachMonotoneSelection indices ]
 ]
 
 { #category : #accessing }
@@ -152,5 +219,15 @@ BrTreeDataSource >> treeElement [
 { #category : #accessing }
 BrTreeDataSource >> treeElement: anObject [
 	treeElement := anObject.
-	clickToSelectHandler treeWidget: treeElement
+	clickToSelectHandler treeWidget: treeElement.
+	(treeElement isNotNil and: [ rootNode isNotNil ])
+		ifTrue: [ treeElement pruneHiddenSelectionIn: rootNode ]
+]
+
+{ #category : #selection }
+BrTreeDataSource >> updateSelectionStateOf: aRowElement at: aPosition [
+	supportsSelection ifFalse: [ ^ self ].
+	(self selection containsIndex: aPosition)
+		ifTrue: [ aRowElement states addState: BlElementSelectedState uniqueInstance ]
+		ifFalse: [ aRowElement states removeState: BlElementSelectedState uniqueInstance ]
 ]

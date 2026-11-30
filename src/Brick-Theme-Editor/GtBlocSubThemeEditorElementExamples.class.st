@@ -52,9 +52,16 @@ GtBlocSubThemeEditorElementExamples >> darkStatusEditorWithExpandedErrorRow [
 GtBlocSubThemeEditorElementExamples >> darkStatusEditorWithSeparateIndicators [
 	<gtExample>
 	<return: #BlScripter>
-	| aTheme aModel anEditor aScripter aHeader anExpander |
+	| aTheme aModel aProperty anEditor aScripter aHeader anExpander |
 	aTheme := BrGlamorousDarkTheme new.
 	aModel := GtBlocSubThemeModel new subTheme: aTheme status name: #status.
+	aProperty := aModel themeProperties
+			detect: [ :each | each propertyName = #neutralBackgroundColor ].	"Simulate a missing assignment in the neighboring theme."
+	aModel
+		replaceThemeProperty: aProperty
+		with: (aProperty copy
+				privateSetNeighbourConstantAssignments: #();
+				yourself).
 	anEditor := GtBlocSubThemeEditorElement new
 			theme: aTheme;
 			background: aTheme default backdropBackground;

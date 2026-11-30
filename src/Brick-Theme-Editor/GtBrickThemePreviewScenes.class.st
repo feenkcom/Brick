@@ -8,8 +8,7 @@ Class {
 GtBrickThemePreviewScenes >> exampleClassForThemeClass: aThemeClass [
 	(aThemeClass includesBehavior: BrGlamorousDarkTheme)
 		ifTrue: [ ^ GtDarkThemeExamples ].
-	((aThemeClass includesBehavior: BrGlamorousLightTheme)
-		or: [ aThemeClass includesBehavior: BrGlamorousNearWhiteTheme ])
+	(aThemeClass includesBehavior: BrGlamorousLightTheme)
 		ifTrue: [ ^ GtLightThemeExamples ].
 	^ nil
 ]

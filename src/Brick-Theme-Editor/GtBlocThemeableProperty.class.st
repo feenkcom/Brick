@@ -130,31 +130,37 @@ GtBlocThemeableProperty >> isThemeableType [
 ]
 
 { #category : #'as yet unclassified' }
-GtBlocThemeableProperty >> issuesOn: aStream  withinSubThemeModel: aSubThemeModel [
-	super issuesOn: aStream  withinSubThemeModel: aSubThemeModel.
-	
-	self themeProperty hardcodedValueAssignments do: [ :eachAssignment |
-		aStream nextPut: (GtBlocThemeablePropertyHardcodedIssue new
-			subThemeModel: aSubThemeModel;
-			typedThemeableProperty: self;
-			valueAssignment: eachAssignment) ].
+GtBlocThemeableProperty >> issuesOn: aStream withinSubThemeModel: aSubThemeModel [
+	super issuesOn: aStream withinSubThemeModel: aSubThemeModel.
 
-	self constantAssignments do: [ :eachConstantAssignment |
-		(aSubThemeModel subThemeClass inheritsFrom: eachConstantAssignment subThemeClass)
-			ifTrue: [ aStream nextPut: (GtBlocThemeConstantAssignedTooHighIssue new
-				subThemeModel: aSubThemeModel;
-				typedThemeProperty: self;
-				constantAssignment: eachConstantAssignment) ] ].
-	
+	self themeProperty hardcodedValueAssignments
+		do: [ :eachAssignment | 
+			aStream
+				nextPut: (GtBlocThemeablePropertyHardcodedIssue new
+						subThemeModel: aSubThemeModel;
+						typedThemeableProperty: self;
+						valueAssignment: eachAssignment) ].
+
+	self constantAssignments
+		do: [ :eachConstantAssignment | 
+			(eachConstantAssignment subThemeClass isAbstract
+				and: [ aSubThemeModel subThemeClass
+						inheritsFrom: eachConstantAssignment subThemeClass ])
+				ifTrue: [ aStream
+						nextPut: (GtBlocThemeConstantAssignedTooHighIssue new
+								subThemeModel: aSubThemeModel;
+								typedThemeProperty: self;
+								constantAssignment: eachConstantAssignment) ] ].
+
 	aSubThemeModel subThemeNeighbourClasses
-		do: [ :eachSubThemeClass |
-			(self themeProperty neighbourConstantAssignments anySatisfy: [ :eachAssignment |
-				eachAssignment subThemeClass = eachSubThemeClass ])
-					ifFalse: [
-						aStream nextPut: (GtBlocThemeConstantNotAssignedIssue new
-							subThemeModel: aSubThemeModel;
-							subThemeClass: eachSubThemeClass;
-							typedThemeProperty: self) ] ].
+		do: [ :eachSubThemeClass | 
+			(self themeProperty neighbourConstantAssignments
+				anySatisfy: [ :eachAssignment | eachAssignment subThemeClass = eachSubThemeClass ])
+				ifFalse: [ aStream
+						nextPut: (GtBlocThemeConstantNotAssignedIssue new
+								subThemeModel: aSubThemeModel;
+								subThemeClass: eachSubThemeClass;
+								typedThemeProperty: self) ] ]
 ]
 
 { #category : #'as yet unclassified' }

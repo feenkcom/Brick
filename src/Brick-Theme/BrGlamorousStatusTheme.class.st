@@ -20,6 +20,11 @@ Class {
 	#category : #'Brick-Theme-Glamorous'
 }
 
+{ #category : #testing }
+BrGlamorousStatusTheme class >> isAbstract [
+	^ self == BrGlamorousStatusTheme
+]
+
 { #category : #accessing }
 BrGlamorousStatusTheme >> changesBackgroundColor [
 	^ changesBackgroundColor

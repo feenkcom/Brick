@@ -32,6 +32,11 @@ Class {
 	#category : #'Brick-Theme-Glamorous'
 }
 
+{ #category : #testing }
+BrGlamorousEditorTheme class >> isAbstract [
+	^ self == BrGlamorousEditorTheme
+]
+
 { #category : #accessing }
 BrGlamorousEditorTheme >> borderColor [
 	^ borderColor

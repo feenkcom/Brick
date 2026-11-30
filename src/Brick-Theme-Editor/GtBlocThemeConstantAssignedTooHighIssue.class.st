@@ -11,12 +11,46 @@ Class {
 
 { #category : #'as yet unclassified' }
 GtBlocThemeConstantAssignedTooHighIssue >> canFixIt [
-	^ true
+	^ self constantMovePlan isNotNil
 ]
 
 { #category : #accessing }
 GtBlocThemeConstantAssignedTooHighIssue >> constantAssignment: anObject [
 	constantAssignment := anObject
+]
+
+{ #category : #private }
+GtBlocThemeConstantAssignedTooHighIssue >> constantMovePlan [
+	| aSourceClass aMethod aMethodAst anAssignment aPlan |
+	aSourceClass := constantAssignment subThemeClass.
+	(aSourceClass isAbstract
+		and: [ subThemeModel subThemeClass inheritsFrom: aSourceClass ])
+		ifFalse: [ ^ nil ].
+	aMethod := aSourceClass
+			compiledMethodAt: #initializeConstants
+			ifAbsent: [ ^ nil ].
+	aMethodAst := RBParser parseMethod: aMethod sourceCode.
+	anAssignment := self movableAssignmentIn: aMethodAst.
+	anAssignment ifNil: [ ^ nil ].
+	(GtBlocSubThemeModel
+		initializerValue: anAssignment arguments second
+		isPortableIn: aSourceClass
+		body: aMethodAst body) ifFalse: [ ^ nil ].
+
+	aPlan := OrderedDictionary new.
+	(aSourceClass subclasses sorted: [ :first :second | first name <= second name ])
+		do: [ :aClass | 
+			(self
+				planMoveOf: anAssignment
+				into: aClass
+				protocol: aMethod protocolName
+				on: aPlan) ifFalse: [ ^ nil ] ].
+	aMethodAst body removeNode: anAssignment.
+	aPlan
+		at: aSourceClass
+		put: {aMethodAst formattedCode.
+				aMethod protocolName}.
+	^ aPlan
 ]
 
 { #category : #accessing }
@@ -26,68 +60,66 @@ GtBlocThemeConstantAssignedTooHighIssue >> description [
 
 { #category : #'as yet unclassified' }
 GtBlocThemeConstantAssignedTooHighIssue >> fixItForTheme: aTheme [
-	| sourceClass targetClass copyToClasses previousClass currentClass newSubThemeModel compositeChange |
-	
-	sourceClass := constantAssignment subThemeClass.
-	targetClass := subThemeModel subThemeClass.
-	self
-		assert: [ targetClass inheritsFrom: sourceClass ]
-		description: [ 'Target class must inherit from the source class' ].
-	
-	copyToClasses := OrderedCollection new.
-	previousClass := targetClass.
-	currentClass := targetClass superclass.
-	[ previousClass = sourceClass ]
-		whileFalse: [ copyToClasses addAll: (currentClass subclasses copyWithout: previousClass).
-			previousClass := currentClass.
-			currentClass := currentClass superclass ].
-	
-	compositeChange := GtBlocThemeCompositeChange new.
-	
-	newSubThemeModel := self
-		moveConstantAssignmentsOPropertyNamed: constantAssignment propertyName
-		fromClass: sourceClass
-		to: targetClass
-		in: subThemeModel copy.
-	newSubThemeModel changesOn: compositeChange.
-	
-	copyToClasses do: [ :eachSubThemeClass |
-		| eachSubThemeModel |
-		
-		eachSubThemeModel := newSubThemeModel instantiateNewSubThemeModel: eachSubThemeClass.
-		eachSubThemeModel := self
-			moveConstantAssignmentsOPropertyNamed: constantAssignment propertyName
-			fromClass: sourceClass
-			to: eachSubThemeClass
-			in: eachSubThemeModel.
-		
-		eachSubThemeModel changesOn: compositeChange ].
-	
-	
-	^ compositeChange changedNamespace
+	| aPlan aNamespace |
+	aPlan := self constantMovePlan.
+	aPlan ifNil: [ ^ nil ].
+
+	aNamespace := RBNamespace new.
+	aPlan
+		keysAndValuesDo: [ :aClass :anEdit | 
+			aNamespace
+				compile: anEdit first
+				in: aClass
+				classified: anEdit second ].
+	^ aNamespace
 ]
 
-{ #category : #'as yet unclassified' }
-GtBlocThemeConstantAssignedTooHighIssue >> moveConstantAssignmentsOPropertyNamed: aPropertyName fromClass: sourceClass to: targetClass in: aSubThemeModel [
-	aSubThemeModel
-		themePropertyNamed: aPropertyName
-		ifFound: [ :existingThemeProperty |
-			| newThemeProperty assignmentsToMove|
-			
-			newThemeProperty := existingThemeProperty copy.
-			assignmentsToMove := newThemeProperty constantAssignments
-				select: [ :eachAssignment | eachAssignment subThemeClass = sourceClass ].
-			
-			assignmentsToMove do: [ :eachAssignment |
-				newThemeProperty := newThemeProperty
-					copyReplaceConstantAssignment: eachAssignment
-					with: (eachAssignment copyWithSubThemeClass: targetClass) ].
-			
-			aSubThemeModel
-				replaceThemeProperty: existingThemeProperty
-				with: newThemeProperty ].
-				
-	^ aSubThemeModel
+{ #category : #private }
+GtBlocThemeConstantAssignedTooHighIssue >> movableAssignmentIn: aMethodAst [
+	| someAssignments anAssignment |
+	someAssignments := GtBlocSubThemeModel
+			constantAssignmentsIn: aMethodAst
+			for: constantAssignment propertyName.
+	someAssignments size = 1 ifFalse: [ ^ nil ].
+	anAssignment := someAssignments first.
+	aMethodAst body statements last == anAssignment ifFalse: [ ^ nil ].
+	aMethodAst nodesDo: [ :each | each isReturn ifTrue: [ ^ nil ] ].
+	^ anAssignment
+]
+
+{ #category : #private }
+GtBlocThemeConstantAssignedTooHighIssue >> planMoveOf: anAssignment into: aClass protocol: aSourceProtocol on: aPlan [
+	| aMethod aMethodAst aBody aSuperCall someOverrides aValue aProtocol |
+	aMethod := aClass compiledMethodAt: #initializeConstants ifAbsent: [ nil ].
+	aMethodAst := GtBlocSubThemeModel constantInitializerAstFor: aMethod.
+	aBody := aMethodAst body.
+	aSuperCall := GtBlocSubThemeModel leadingSuperInitializerIn: aMethodAst.
+	aSuperCall ifNil: [ ^ false ].
+
+	aValue := anAssignment arguments second.
+	someOverrides := GtBlocSubThemeModel
+			constantAssignmentsIn: aMethodAst
+			for: constantAssignment propertyName.
+	someOverrides
+		ifNotEmpty: [ ^ someOverrides size = 1
+				and: [ aBody statements second == someOverrides first
+						and: [ aValue isLiteralNode
+								and: [ GtBlocSubThemeModel
+										initializerValue: someOverrides first arguments second
+										isPortableIn: aClass
+										body: aBody ] ] ] ].
+
+	(GtBlocSubThemeModel
+		initializerValue: aValue
+		isPortableIn: aClass
+		body: aBody) ifFalse: [ ^ false ].
+	aBody addNode: anAssignment copy after: aSuperCall.
+	aProtocol := aMethod ifNil: [ aSourceProtocol ] ifNotNil: #protocolName.
+	aPlan
+		at: aClass
+		put: {aMethodAst formattedCode.
+				aProtocol}.
+	^ true
 ]
 
 { #category : #accessing }

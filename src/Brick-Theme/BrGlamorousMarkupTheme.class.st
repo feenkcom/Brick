@@ -9,6 +9,11 @@ Class {
 	#category : #'Brick-Theme-Glamorous'
 }
 
+{ #category : #testing }
+BrGlamorousMarkupTheme class >> isAbstract [
+	^ self == BrGlamorousMarkupTheme
+]
+
 { #category : #accessing }
 BrGlamorousMarkupTheme >> background [
 	^ background

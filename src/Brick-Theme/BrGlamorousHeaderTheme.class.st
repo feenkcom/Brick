@@ -12,6 +12,11 @@ Class {
 	#category : #'Brick-Theme-Glamorous'
 }
 
+{ #category : #testing }
+BrGlamorousHeaderTheme class >> isAbstract [
+	^ self == BrGlamorousHeaderTheme
+]
+
 { #category : #accessing }
 BrGlamorousHeaderTheme >> defaultBackground [
 	^ defaultBackground ifNil: [ self defaultBackgroundColor ]

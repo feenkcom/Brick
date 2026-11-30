@@ -33,16 +33,15 @@ BrColumnedTreeDataSource >> initialize [
 { #category : #'instance creation' }
 BrColumnedTreeDataSource >> onBindHolder: anElementHolder at: aPosition [
 	| anItemNode eachColumnIndex |
-
 	anItemNode := rootNode at: aPosition.
-	
+
 	eachColumnIndex := 0.
 	anElementHolder columns
 		with: anElementHolder columnElements
-		do: [ :eachColumn :eachCellElement |
+		do: [ :eachColumn :eachCellElement | 
 			eachColumnIndex := eachColumnIndex + 1.
-			
-			
+
+
 			eachColumn dataBinder
 				cellElement: eachCellElement;
 				itemObject: anItemNode value;
@@ -50,25 +49,17 @@ BrColumnedTreeDataSource >> onBindHolder: anElementHolder at: aPosition [
 				rowIndex: aPosition;
 				rowHolder: anElementHolder;
 				columnIndex: eachColumnIndex;
-				build ].
-
-	"Bind node data to the row element"
+				build ].	"Bind node data to the row element"
 	rowDataBinder
 		rowElement: anElementHolder itemElement;
 		itemNode: anItemNode;
 		itemPosition: aPosition;
 		build.
-	
-	anElementHolder rowNode: anItemNode.	
+
+	anElementHolder rowNode: anItemNode.
 
 	anElementHolder itemElement states removeState: BlElementState hovered.
-
-	supportsSelection
-		ifFalse: [ ^ self ].
-
-	(self selection containsIndex: aPosition)
-		ifTrue: [ anElementHolder itemElement states addState: BlElementSelectedState uniqueInstance]
-		ifFalse: [ anElementHolder itemElement states removeState: BlElementSelectedState uniqueInstance ]
+	self updateSelectionStateOf: anElementHolder itemElement at: aPosition
 ]
 
 { #category : #'instance creation' }

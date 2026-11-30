@@ -54,19 +54,14 @@ BrSimpleTreeDataSource >> nodeUnbinder: aBlock [
 { #category : #'instance creation' }
 BrSimpleTreeDataSource >> onBindHolder: anElementHolder at: aPosition payloads: aCollectionOfPayloads [
 	| anItemNode |
-
-	anItemNode := rootNode at: aPosition.
-
-	"Bind node data to the node element"
+	anItemNode := rootNode at: aPosition.	"Bind node data to the node element"
 	nodeDataBinder
 		nodeElement: anElementHolder nodeElement;
 		itemObject: anItemNode value;
 		itemIndex: anItemNode indexInTree;
 		treeNode: anItemNode;
 		payloads: aCollectionOfPayloads;
-		build.
-
-	"Bind node data to the row element"
+		build.	"Bind node data to the row element"
 	rowDataBinder
 		rowElement: anElementHolder itemElement;
 		itemNode: anItemNode;
@@ -74,15 +69,9 @@ BrSimpleTreeDataSource >> onBindHolder: anElementHolder at: aPosition payloads: 
 		build.
 
 	anElementHolder rowNode: anItemNode.
-	
+
 	anElementHolder itemElement states removeState: BlElementState hovered.
-	
-	supportsSelection
-		ifFalse: [ ^ self ].
-	
-	(self selection containsIndex: aPosition)
-		ifTrue: [ anElementHolder itemElement states addState: BlElementSelectedState uniqueInstance ]
-		ifFalse: [ anElementHolder itemElement states removeState: BlElementSelectedState uniqueInstance ]
+	self updateSelectionStateOf: anElementHolder itemElement at: aPosition
 ]
 
 { #category : #'instance creation' }

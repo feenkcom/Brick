@@ -32,6 +32,11 @@ BrTreeClickToSelectHandler >> eventsToHandle [
 	^ { BlClickEvent . BlDoubleClickEvent }
 ]
 
+{ #category : #selection }
+BrTreeClickToSelectHandler >> remapSelectionIndices: anIndexMapping [
+	^ self
+]
+
 { #category : #accessing }
 BrTreeClickToSelectHandler >> treeWidget [
 	^ treeWidget

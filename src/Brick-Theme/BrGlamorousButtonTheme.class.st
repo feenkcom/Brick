@@ -20,6 +20,11 @@ Class {
 	#category : #'Brick-Theme-Glamorous'
 }
 
+{ #category : #testing }
+BrGlamorousButtonTheme class >> isAbstract [
+	^ self == BrGlamorousButtonTheme
+]
+
 { #category : #accessing }
 BrGlamorousButtonTheme >> defaultBackground [
 	^ defaultBackground

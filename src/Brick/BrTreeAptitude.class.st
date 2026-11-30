@@ -15,15 +15,14 @@ BrTreeAptitude >> initialize [
 	self add: (BrLayoutResizerAptitude new inherit: treeElement).
 
 	self addChangeAddChildAs: #(content scrollable) with: [ treeElement ].
-	
+
 	self
 		addChangeProperty: #(widgetContent layout)
 		with: [ BlLinearLayout vertical ].
 	self
-		addChange:
-			(BrLookChange new
+		addChange: (BrLookChange new
 				up: [ :e | treeElement dataSource treeElement: self widgetContent ];
-				down: [ :e |  ];
+				down: [ :e | treeElement dataSource treeElement: nil ];
 				yourself)
 ]
 

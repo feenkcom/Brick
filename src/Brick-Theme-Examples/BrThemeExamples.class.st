@@ -45,10 +45,7 @@ BrThemeExamples >> itemAndLabelThemes [
 				BrGlamorousLabelLightTheme}.
 			{BrGlamorousDarkTheme new.
 				BrGlamorousItemDarkTheme.
-				BrGlamorousLabelDarkTheme}.
-			{BrGlamorousNearWhiteTheme new.
-				BrGlamorousItemNearWhiteTheme.
-				BrGlamorousLabelNearWhiteTheme}}.
+				BrGlamorousLabelDarkTheme}}.
 	themes := variants collect: [ :each | each first ].
 	lightTheme := themes first.
 	variants
