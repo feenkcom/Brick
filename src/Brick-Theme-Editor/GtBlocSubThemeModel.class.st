@@ -224,7 +224,7 @@ GtBlocSubThemeModel class >> subThemeSuperclasses: aSubThemeClass do: aBlock [
 GtBlocSubThemeModel >> addThemePropertyNamed: aPropertyName valueSource: newConstantValueSource inClass: aSubThemeClass [
 	| newConstantValue newPropertyClass newPropertyValueBlockSource newPropertySourceBlockSource newPropertySourceCode newPropertyAssignment newContantAssignment aNewProperty newPropertyGetter newPropertyGetterSourceCode |
 	self
-		assert: [ (themeProperties anySatisfy: [ :each | each propertyName = aPropertyName ])
+		assert: [ (themeProperties anySatisfy: [ :each | each propertyName sameContentAs: aPropertyName ])
 				not ]
 		description: [ 'Property `{1}` must not already exist' format: {aPropertyName} ].
 
@@ -612,7 +612,7 @@ GtBlocSubThemeModel >> themeProperties [
 { #category : #'as yet unclassified' }
 GtBlocSubThemeModel >> themePropertyNamed: aString ifFound: aFoundBlock [
 	^ themeProperties
-		detect: [ :each | each propertyName = aString ]
+		detect: [ :each | each propertyName sameContentAs: aString ]
 		ifFound: aFoundBlock
 ]
 

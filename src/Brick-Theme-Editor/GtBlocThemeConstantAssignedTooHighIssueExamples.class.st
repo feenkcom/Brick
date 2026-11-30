@@ -95,8 +95,8 @@ GtBlocThemeConstantAssignedTooHighIssueExamples >> stagedAbstractConstantMove [
 	sourceChange := changesByClass at: sourceClass name.
 	targetChange := changesByClass at: targetClass name.
 	siblingChange := changesByClass at: siblingClass name.
-	self assert: sourceChange protocol equals: 'fixture initialization'.
-	self assert: targetChange protocol equals: 'fixture target initialization'.
+	self assert: sourceChange protocol equals: #'fixture initialization'.
+	self assert: targetChange protocol equals: #'fixture target initialization'.
 
 	originalSourceStatements := self
 			initializerStatementsIn: anOriginalSource sourceCode.
