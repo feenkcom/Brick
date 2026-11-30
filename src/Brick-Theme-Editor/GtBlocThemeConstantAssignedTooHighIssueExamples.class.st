@@ -8,26 +8,21 @@ Class {
 GtBlocThemeConstantAssignedTooHighIssueExamples >> darkDiffWithInheritedSelectionBorder [
 	<gtExample>
 	<return: #BrGlamorousDarkTheme>
-	| aTheme aModel aProperty aType anAssignment anIssue anInitializer |
+	| aTheme aModel aProperty anIssue anInitializer |
 	aTheme := BrGlamorousDarkTheme new.
 	aModel := GtBlocSubThemeModel new
 			subTheme: aTheme diffElement
 			name: 'diffElement'.
 	aProperty := aModel themeProperties
 			detect: [ :each | each propertyName = #selectedBorderColor ].
-	aType := aProperty valueType.
 	self assert: aProperty constantAssignments size equals: 1.
-	anAssignment := aProperty constantAssignments first.
-	self assert: anAssignment subThemeClass equals: GtDiffElementTheme.
 	self
-		assert: ((aType issuesWithinSubThemeModel: aModel)
-				noneSatisfy: [ :each | each isKindOf: GtBlocThemeConstantAssignedTooHighIssue ]).
+		assert: aProperty constantAssignments first subThemeClass
+		equals: GtDiffElementTheme.
+	anIssue := (aProperty valueType issuesWithinSubThemeModel: aModel)
+			detect: [ :each | each isKindOf: GtBlocThemeConstantAssignedTooHighIssue ].
 
 	anInitializer := GtDiffElementTheme >> #initializeConstants.
-	anIssue := GtBlocThemeConstantAssignedTooHighIssue new
-			subThemeModel: aModel;
-			typedThemeProperty: aType;
-			constantAssignment: anAssignment.
 	self assert: anIssue canFixIt not.
 	self assert: (anIssue fixItForTheme: aTheme) isNil.
 	self assert: GtDiffElementTheme >> #initializeConstants == anInitializer.
