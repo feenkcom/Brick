@@ -74,7 +74,7 @@ GtBlocThemeConstantNotAssignedIssueExamples >> fixtureDestinationRetainsInitiali
 	anOriginalDestination := aDestination >> #initializeConstants.
 	aProposal := anIssue fixItForTheme: aTheme.
 	aChange := self initializerChangeIn: aProposal for: aDestination.
-	self assert: aChange methodProtocol equals: 'fixture target initialization'.
+	self assert: aChange methodProtocol equals: #'fixture target initialization'.
 	someSourceStatements := (RBParser parseMethod: anOriginalSource sourceCode)
 			body statements.
 	someDestinationStatements := (RBParser
