@@ -7,6 +7,18 @@ Class {
 { #category : #initialization }
 BrGlamorousEditorDarkTheme >> initializeConstants [
 	super initializeConstants.
+	self
+		constantAt: #defaultTextFont
+		put: (BlFont new
+				familyName: 'Source Sans Pro';
+				fontSize: 14;
+				yourself).
+	self
+		constantAt: #defaultCodeFont
+		put: (BlFont new
+				familyName: 'Source Code Pro';
+				fontSize: 12;
+				yourself).
 	self constantAt: #sourceReferenceHighlight put: BrAntColors orange2.
 
 	self constantAt: #occurrenceHighlight put: BrAntColors gray8.
@@ -34,6 +46,6 @@ BrGlamorousEditorDarkTheme >> initializeConstants [
 	self constantAt: #enabledBreakpointBackground put: BrAntColors red6.
 	self constantAt: #disabledBreakpointBackground put: BrAntColors gray7.
 	self constantAt: #disabledBreakpointForeground put: BrAntColors gray5.
-	
+
 	self constantAt: #focusedReadOnlyTextForeground put: BrAntColors gray11
 ]

@@ -18,7 +18,7 @@ BrGlamorousLabelTheme class >> isAbstract [
 { #category : #accessing }
 BrGlamorousLabelTheme >> defaultTextFont [
 	^ BlThemeableFont
-		font: (constants at: #defaultTextFont ifAbsent: [ self newDefaultTextFont ])
+		font: (self constantAtOrDefault: #defaultTextFont)
 		source: [ :aTheme | aTheme label defaultTextFont ]
 		forTheme: self theme
 ]
@@ -32,12 +32,6 @@ BrGlamorousLabelTheme >> defaultTextFont: aFont [
 { #category : #accessing }
 BrGlamorousLabelTheme >> defaultTextForeground [
 	^ defaultTextForeground
-]
-
-{ #category : #initialization }
-BrGlamorousLabelTheme >> initializeConstants [
-	super initializeConstants.
-	self constantAt: #defaultTextFont put: self newDefaultTextFont
 ]
 
 { #category : #initialization }
@@ -69,13 +63,6 @@ BrGlamorousLabelTheme >> metadataTextForeground [
 { #category : #accessing }
 BrGlamorousLabelTheme >> navigationTextForeground [
 	^ navigationTextForeground
-]
-
-{ #category : #initialization }
-BrGlamorousLabelTheme >> newDefaultTextFont [
-	^ BlThemeableFont
-		fontFamily: 'Source Sans Pro'
-		fontSize: BlFont defaultFontSize
 ]
 
 { #category : #accessing }

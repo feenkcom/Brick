@@ -36,8 +36,8 @@ BrGlamorousLabelFontExamples >> defaultFontAcceptsPlainFontAndThemeRole [
 		defaultTextFont: (BlThemeableFont fontFamily: 'Source Code Pro' fontSize: 24).
 	aPlainLabel := self newLabel.
 	aThemedLabel := self newLabel.
-	self setDefaultFont: aFont onLabel: aPlainLabel.
-	self setDefaultFont: aTheme label defaultTextFont onLabel: aThemedLabel.
+	aPlainLabel aptitude defaultFont: aFont.
+	aThemedLabel aptitude defaultFont: aTheme label defaultTextFont.
 	aParent := BrVerticalPane new
 			size: 600 @ 160;
 			theme: aTheme;
@@ -119,6 +119,30 @@ BrGlamorousLabelFontExamples >> defaultFontComponentPrecedence [
 ]
 
 { #category : #examples }
+BrGlamorousLabelFontExamples >> defaultFontResolvesForExistingThemes [
+	<gtExample>
+	<return: #Array>
+	| aSubThemes |
+	aSubThemes := {BrGlamorousLightTheme new.
+			BrGlamorousDarkTheme new}
+			flatCollect: [ :aTheme | 
+				{aTheme label.
+					aTheme button} ].
+	aSubThemes
+		do: [ :aSubTheme | 
+			| aConstants aPreviousConstants aFont |
+			aConstants := aSubTheme instVarNamed: 'constants'.
+			aConstants removeKey: #defaultTextFont.
+			aPreviousConstants := aConstants copy.
+			aFont := aSubTheme defaultTextFont.
+			self assert: aFont fontFamily equals: 'Source Sans Pro'.
+			self assert: aFont fontSize equals: 14.
+			self assert: (aSubTheme instVarNamed: 'constants') == aConstants.
+			self assert: aConstants equals: aPreviousConstants ].
+	^ aSubThemes
+]
+
+{ #category : #examples }
 BrGlamorousLabelFontExamples >> defaultFontSurvivesTextReplacement [
 	<gtExample>
 	<return: #BlScripter>
@@ -195,7 +219,6 @@ BrGlamorousLabelFontExamples >> labelFontSizePrecedence [
 	aTheme := BrGlamorousLightTheme new.
 	aTheme label
 		defaultTextFont: (BlThemeableFont fontFamily: 'Source Code Pro' fontSize: 24).
-	self setDefaultFont: aTheme label defaultTextFont onLabel: aLabel.
 	aParent := BrVerticalPane new
 			size: 600 @ 160;
 			theme: aTheme;
@@ -240,7 +263,7 @@ BrGlamorousLabelFontExamples >> labelFontSizePrecedence [
 ]
 
 { #category : #examples }
-BrGlamorousLabelFontExamples >> labelsKeepTheirDefaultFont [
+BrGlamorousLabelFontExamples >> labelsUseTheirThemeDefaultFont [
 	<gtExample>
 	<return: #BlScripter>
 	| aTheme aContainer aScripter aLabels |
@@ -267,8 +290,66 @@ BrGlamorousLabelFontExamples >> labelsKeepTheirDefaultFont [
 		do: [ :aLabel | 
 			self
 				assertFontOf: aLabel
-				family: 'Source Sans Pro'
-				size: BlFont defaultFontSize ].
+				family: 'Source Code Pro'
+				size: 24 ].
+	^ aScripter
+]
+
+{ #category : #examples }
+BrGlamorousLabelFontExamples >> liveButtonLabelFontChanges [
+	<gtExample>
+	<return: #BlScripter>
+	| aLightTheme aDarkTheme aButton aContainer aScripter aLabelElement aFont |
+	aLightTheme := BrGlamorousLightTheme new.
+	aDarkTheme := BrGlamorousDarkTheme new.
+	aDarkTheme button
+		defaultTextFont: (BlFont new
+				familyName: 'Source Code Pro';
+				fontSize: 24;
+				weightBold;
+				yourself).
+	aButton := BrButton new
+			aptitude: BrGlamorousButtonWithLabelAptitude;
+			label: 'Button label';
+			beSmallSize;
+			yourself.
+	aContainer := BrVerticalPane new
+			size: 500 @ 160;
+			theme: aLightTheme;
+			addChild: aButton;
+			yourself.
+	aScripter := BlScripter new element: aContainer.
+	aLabelElement := aButton children
+			detect: [ :anElement | anElement isKindOf: BlTextElement ].
+	aFont := self fontOfText: aLabelElement text inTheme: aLabelElement theme.
+	self
+		assertFont: aFont
+		family: 'Source Sans Pro'
+		size: 14 * 0.85.
+	self assert: aFont fontWeight value equals: 400.
+	aScripter
+		doStep: [ :aStep | 
+			aStep
+				label: 'Switch the button’s theme';
+				block: [ :aPane | aPane theme: aDarkTheme ] ].
+	aFont := self fontOfText: aLabelElement text inTheme: aLabelElement theme.
+	self
+		assertFont: aFont
+		family: 'Source Code Pro'
+		size: 24 * 0.85.
+	self assert: aFont fontWeight value equals: 400.
+	aScripter
+		doStep: [ :aStep | 
+			aStep
+				label: 'Set explicit font overrides';
+				block: [ aButton aptitude
+						fontName: 'Source Sans Pro';
+						fontSize: 19 ] ].
+	aFont := self fontOfText: aLabelElement text inTheme: aLabelElement theme.
+	self
+		assertFont: aFont
+		family: 'Source Sans Pro'
+		size: 19.
 	^ aScripter
 ]
 
@@ -279,7 +360,6 @@ BrGlamorousLabelFontExamples >> liveLabelFontChanges [
 	| aLabel aParent aLightTheme aDarkTheme aScripter aWidth |
 	aLightTheme := BrGlamorousLightTheme new.
 	aLabel := self newLabel.
-	self setDefaultFont: aLightTheme label defaultTextFont onLabel: aLabel.
 	aParent := BrVerticalPane new
 			size: 600 @ 160;
 			theme: aLightTheme;
@@ -326,16 +406,6 @@ BrGlamorousLabelFontExamples >> newLabel [
 		text: 'Wide letters WWWiii'
 ]
 
-{ #category : #support }
-BrGlamorousLabelFontExamples >> setDefaultFont: aFont onLabel: aLabel [
-	| isDefaultFontFamily |
-	isDefaultFontFamily := [ :anAttribute | anAttribute type = BlFontFamilyDefaultAttribute ].
-	aLabel aptitude attributesBuilder attributes
-		removeAllSuchThat: isDefaultFontFamily.
-	aLabel aptitude text clearAttributes: isDefaultFontFamily.
-	aLabel aptitude defaultFont: aFont
-]
-
 { #category : #examples }
 BrGlamorousLabelFontExamples >> shrinkingLabelFont [
 	<gtExample>
@@ -350,7 +420,6 @@ BrGlamorousLabelFontExamples >> shrinkingLabelFont [
 			size: 320 @ 80;
 			theme: aTheme;
 			yourself.
-	self setDefaultFont: aTheme label defaultTextFont onLabel: aLabel.
 	aScripter := BlScripter new element: aLabel.
 	self assert: (aLabel aptitude label isKindOf: BlShrinkingTextElement).
 	self

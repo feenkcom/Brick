@@ -8,6 +8,18 @@ Class {
 BrGlamorousEditorLightTheme >> initializeConstants [
 	super initializeConstants.
 	self
+		constantAt: #defaultTextFont
+		put: (BlFont new
+				familyName: 'Source Sans Pro';
+				fontSize: 14;
+				yourself).
+	self
+		constantAt: #defaultCodeFont
+		put: (BlFont new
+				familyName: 'Source Code Pro';
+				fontSize: 14;
+				yourself).
+	self
 		constantAt: #sourceReferenceHighlight
 		put: (Color fromHexString: '#FFD666').
 	self constantAt: #occurrenceHighlight put: (Color fromHexString: '#F0F0F0').
