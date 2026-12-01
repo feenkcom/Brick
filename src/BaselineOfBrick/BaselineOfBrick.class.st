@@ -45,7 +45,7 @@ BaselineOfBrick >> baseline: spec [
 			package: #'Brick-Core' with: [
 				spec requires: #('Bloc' 'BlocPac' ). ];
 			package: #'Brick-Editor' with: [
-				spec requires: #(#'Brick-Core' ). ];
+				spec requires: #(#'Brick-Core' #'Brick-Classifiers'). ];
 			package: #'Brick-Editor-Extensions' with: [
 				spec requires: #(#'Brick-Editor' ). ];
 			package: #'Brick' with: [
