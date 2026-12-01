@@ -16,8 +16,6 @@ aColumn
 Class {
 	#name : #BrColumn,
 	#superclass : #Object,
-	#traits : 'TAssertable',
-	#classTraits : 'TAssertable classTrait',
 	#instVars : [
 		'announcer',
 		'title',
