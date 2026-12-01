@@ -56,6 +56,34 @@ BrGlamorousEditorTheme >> completionPreviewBackground [
 ]
 
 { #category : #accessing }
+BrGlamorousEditorTheme >> defaultCodeFont [
+	^ BlThemeableFont
+		font: (self constantAtOrDefault: #defaultCodeFont)
+		source: [ :aTheme | aTheme editor defaultCodeFont ]
+		forTheme: self theme
+]
+
+{ #category : #accessing }
+BrGlamorousEditorTheme >> defaultCodeFont: aFont [
+	self constantAt: #defaultCodeFont put: aFont.
+	self theme themeModified
+]
+
+{ #category : #accessing }
+BrGlamorousEditorTheme >> defaultTextFont [
+	^ BlThemeableFont
+		font: (self constantAtOrDefault: #defaultTextFont)
+		source: [ :aTheme | aTheme editor defaultTextFont ]
+		forTheme: self theme
+]
+
+{ #category : #accessing }
+BrGlamorousEditorTheme >> defaultTextFont: aFont [
+	self constantAt: #defaultTextFont put: aFont.
+	self theme themeModified
+]
+
+{ #category : #accessing }
 BrGlamorousEditorTheme >> defaultTextForeground [
 	^ defaultTextForeground
 ]

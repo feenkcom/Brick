@@ -7,6 +7,12 @@ Class {
 { #category : #initialization }
 BrGlamorousButtonLightTheme >> initializeConstants [
 	super initializeConstants.
+	self
+		constantAt: #defaultTextFont
+		put: (BlFont new
+				familyName: 'Source Sans Pro';
+				fontSize: 14;
+				yourself).
 
 	self constantAt: #disabledBackgroundColor put: (Color fromHexString: #f5f5f5).
 	self

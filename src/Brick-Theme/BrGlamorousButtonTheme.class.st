@@ -57,6 +57,20 @@ BrGlamorousButtonTheme >> defaultTextColor: aColor [
 ]
 
 { #category : #accessing }
+BrGlamorousButtonTheme >> defaultTextFont [
+	^ BlThemeableFont
+		font: (self constantAtOrDefault: #defaultTextFont)
+		source: [ :aTheme | aTheme button defaultTextFont ]
+		forTheme: self theme
+]
+
+{ #category : #accessing }
+BrGlamorousButtonTheme >> defaultTextFont: aFont [
+	self constantAt: #defaultTextFont put: aFont.
+	self theme themeModified
+]
+
+{ #category : #accessing }
 BrGlamorousButtonTheme >> defaultTextForeground [
 	^ defaultTextForeground
 ]

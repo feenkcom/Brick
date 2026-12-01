@@ -7,6 +7,5 @@ Class {
 { #category : #initialization }
 BrGlamorousRegularEditorAptitude >> initialize [
 	super initialize.
-
-	self glamorousRegularDefaultFont
+	self defaultFont: self theme editor defaultTextFont
 ]

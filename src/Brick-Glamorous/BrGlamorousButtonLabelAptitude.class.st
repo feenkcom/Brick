@@ -45,11 +45,10 @@ BrGlamorousButtonLabelAptitude >> initialize [
 
 	self
 		weight: 400;
-		fontName: 'Source Sans Pro'.
+		defaultFont: self theme button defaultTextFont.
 
 	labelElement
-		addAptitude:
-			(BrSizeAdjustmentAptitude new
+		addAptitude: (BrSizeAdjustmentAptitude new
 				mini: [ :aStyle | aStyle fontSizeEm: 0.55 ];
 				tiny: [ :aStyle | aStyle fontSizeEm: 0.7 ];
 				small: [ :aStyle | aStyle fontSizeEm: 0.85 ];
@@ -57,14 +56,13 @@ BrGlamorousButtonLabelAptitude >> initialize [
 				large: [ :aStyle | aStyle fontSizeEm: 1.15 ];
 				huge: [ :aStyle | aStyle fontSizeEm: 1.55 ]).
 	self
-		add:
-			(foregroundAptitude := BrLazyStyleCommonAptitude new
-				@ labelElement;
-				default: [ :aStyle | aStyle foreground: self defaultColor ];
-				hovered: [ :aStyle | aStyle foreground: self hoveredColor ];
-				pressed: [ :aStyle | aStyle foreground: self pressedColor ];
-				disabled: [ :aStyle | aStyle foreground: self disabledTextColor ];
-				selected: [ :aStyle | aStyle foreground: self selectedColor ])
+		add: (foregroundAptitude := BrLazyStyleCommonAptitude new
+					@ labelElement;
+					default: [ :aStyle | aStyle foreground: self defaultColor ];
+					hovered: [ :aStyle | aStyle foreground: self hoveredColor ];
+					pressed: [ :aStyle | aStyle foreground: self pressedColor ];
+					disabled: [ :aStyle | aStyle foreground: self disabledTextColor ];
+					selected: [ :aStyle | aStyle foreground: self selectedColor ])
 ]
 
 { #category : #accessing }

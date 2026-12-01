@@ -8,9 +8,8 @@ Class {
 BrGlamorousShrinkingLabelAptitude >> defaultLabelElement [
 	^ BlShrinkingTextElement new
 		text: 'Label' asRopedText;
-		"labelMeasurement;"
 		padding: (BlInsets all: 1);
-		yourself.
+		yourself
 ]
 
 { #category : #initialize }

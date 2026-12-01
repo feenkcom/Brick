@@ -7,6 +7,12 @@ Class {
 { #category : #initialization }
 BrGlamorousLabelLightTheme >> initializeConstants [
 	super initializeConstants.
+	self
+		constantAt: #defaultTextFont
+		put: (BlFont new
+				familyName: 'Source Sans Pro';
+				fontSize: 14;
+				yourself).
 
 	self constantAt: #defaultTextForeground put: self theme colors primaryTextColor.
 	self

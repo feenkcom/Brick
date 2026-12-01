@@ -18,7 +18,7 @@ BrGlamorousTheme class >> gtThemePreviewEditorFor: aView [
 	self = BrGlamorousTheme ifTrue: [ ^ aView empty ].
 	^ aView explicit
 		title: 'Theme preview';
-		priority: 6;
+		priority: 10;
 		question: 'How do the colors defined by this theme class look in a World scene?';
 		stencil: [ GtBrickThemePreviewEditorElement new editThemeClass: self ]
 ]
