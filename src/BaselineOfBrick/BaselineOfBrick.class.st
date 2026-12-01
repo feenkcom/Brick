@@ -26,36 +26,29 @@ Class {
 { #category : #baseline }
 BaselineOfBrick >> baseline: spec [
 	<baseline>
-	spec for: #'common' do: [
-		spec 
-			baseline: 'Bloc' with: [
-				spec repository: 'github://feenkcom/Bloc:main/src' ];
-			baseline: 'Futures' with: [
-				spec repository: 'github://feenkcom/pharo-futures:main/src' ];
-			baseline: 'BlocPac' with: [
-				spec repository: 'github://feenkcom/bloc-pac:main/src' ];
-			baseline: 'GToolkitResourcesUtility' with: [
-				spec repository: 'github://feenkcom/gtoolkit-utility:main/src' ].
-		spec
-			package: #'Brick-Classifiers'; 
-			package: #'Brick-Core' with: [
-				spec requires: #('Bloc' 'BlocPac' ). ];
-			package: #'Brick-Editor' with: [
-				spec requires: #(#'Brick-Core' #'Brick-Classifiers'). ];
-			package: #'Brick' with: [
-				spec requires: #(#'Brick-Core' #'Brick-Editor' 'Futures'). ];
-			package: #'Brick-Theme' with: [
-				spec requires: #(#Brick ). ];
-			package: #'Brick-Glamorous' with: [
-				spec requires: #(#Brick 'GToolkitResourcesUtility' ). ];
-			"dev tools"
-			package: #'Brick-DevTool' with: [
-				spec requires: #(#Brick 'Bloc' 'BlocPac' ). ];
-			package: #'Brick-Editor-Extensions' with: [
-				spec requires: #(#'Brick-Editor' ). ];
-			package: #'Brick-Theme-Migration' with: [
-				spec requires: #(#'Brick-Theme' ). ];
-			package: #'Brick-Theme-Editor' with: [
-				spec requires: #(#'Brick-Theme' ). ] ].
-
+	spec
+		for: #common
+		do: [ spec
+				baseline: 'Bloc'
+					with: [ spec repository: 'github://feenkcom/Bloc:main/src' ];
+				baseline: 'BlocPac'
+					with: [ spec repository: 'github://feenkcom/bloc-pac:main/src' ];
+				baseline: 'GToolkitResourcesUtility'
+					with: [ spec repository: 'github://feenkcom/gtoolkit-utility:main/src' ].
+			spec
+				package: #'Brick-Classifiers';
+				package: #'Brick-Core' with: [ spec requires: #('Bloc' 'BlocPac') ];
+				package: #'Brick-Editor'
+					with: [ spec requires: #(#'Brick-Core' #'Brick-Classifiers') ];
+				package: #Brick with: [ spec requires: #(#'Brick-Core' #'Brick-Editor') ];
+				package: #'Brick-Theme' with: [ spec requires: #(#Brick) ];
+				package: #'Brick-Glamorous'
+					with: [ spec requires: #(#Brick 'GToolkitResourcesUtility') ];
+				package: #'Brick-DevTool'
+					with: [ spec requires: #(#Brick 'Bloc' 'BlocPac') ];
+				package: #'Brick-Editor-Extensions'
+					with: [ spec requires: #(#'Brick-Editor') ];
+				package: #'Brick-Theme-Migration'
+					with: [ spec requires: #(#'Brick-Theme') ];
+				package: #'Brick-Theme-Editor' with: [ spec requires: #(#'Brick-Theme') ]	"dev tools" ]
 ]
