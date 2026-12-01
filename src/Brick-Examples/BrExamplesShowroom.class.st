@@ -96,7 +96,6 @@ BrExamplesShowroom class >> allButtons [
 			self new glamorousButton.
 			self new glamorousLargeButton.
 			self new glamorousDisabledButton.
-			self new materialButton
 		}
 ]
 
@@ -544,90 +543,6 @@ BrExamplesShowroom >> glamorousToolbar [
 	aToolbar
 		addItem: (BrButton new
 				aptitude: BrGlamorousButtonWithLabelAptitude new;
-				label: 'Button 3').
-
-	^ aToolbar
-]
-
-{ #category : #buttons }
-BrExamplesShowroom >> materialButton [
-	<gtExample>
-	<return: #BrButton>
-	^ BrButton new
-		aptitude: BrMaterialButtonAptitude new;
-		label: 'Button'
-]
-
-{ #category : #buttons }
-BrExamplesShowroom >> materialDisabledButton [
-	<gtExample>
-	<return: #BrButton>
-	^ BrButton new
-		aptitude: BrMaterialButtonAptitude new;
-		label: 'Disabled';
-		disable
-]
-
-{ #category : #toggle }
-BrExamplesShowroom >> materialIconAndLabelToggle [
-	<gtExample>
-	<return: #BrToggle>
-	^ BrToggle new
-		aptitude: BrMaterialToggleWithIconAptitude + BrMaterialToggleWithLabelAptitude
-]
-
-{ #category : #toggle }
-BrExamplesShowroom >> materialIconToggle [
-	<gtExample>
-	<return: #BrToggle>
-	^ BrToggle new aptitude: BrMaterialToggleWithIconAptitude
-]
-
-{ #category : #toggle }
-BrExamplesShowroom >> materialLabelToggle [
-	<gtExample>
-	<return: #BrToggle>
-	^ BrToggle new aptitude: BrMaterialToggleWithLabelAptitude
-]
-
-{ #category : #toggle }
-BrExamplesShowroom >> materialReversedToggle [
-	<gtExample>
-	<return: #BrToggle>
-	^ BrToggle new
-		aptitude: BrMaterialToggleWithLabelAptitude + BrMaterialToggleWithIconAptitude
-]
-
-{ #category : #toggle }
-BrExamplesShowroom >> materialToggle [
-	<gtExample>
-	<return: #BrToggle>
-	^ BrToggle new
-		aptitude: BrMaterialToggleWithIconAptitude + BrMaterialToggleWithLabelAptitude
-]
-
-{ #category : #toolbar }
-BrExamplesShowroom >> materialToolbar [
-	<gtExample>
-	<description: 'Toolbar with material look'>
-	<return: #BrToolbar>
-	| aToolbar |
-	aToolbar := BrToolbar new.
-	aToolbar aptitude: BrMaterialToolbarAptitude new.
-
-	aToolbar
-		addItem: (BrButton new
-				aptitude: BrMaterialButtonAptitude new;
-				label: 'Button 1').
-
-	aToolbar
-		addItem: (BrButton new
-				aptitude: BrMaterialButtonAptitude new;
-				label: 'Button 2').
-
-	aToolbar
-		addItem: (BrButton new
-				aptitude: BrMaterialButtonAptitude new;
 				label: 'Button 3').
 
 	^ aToolbar

@@ -5,23 +5,6 @@ Class {
 }
 
 { #category : #buttons }
-BrLookChangeExamples >> buttonLookChange [
-	<gtExample>
-	<return: #BrButton>
-	^ BrButton new
-		aptitude: BrMaterialButtonAptitude;
-		label: 'I am quite materialistic...';
-		action: [ :e | 
-			(e aptitude isKindOf: BrMaterialButtonAptitude)
-				ifTrue: [ e
-						aptitude: BrGlamorousButtonWithLabelAptitude;
-						label: 'Now I am glamorous!' ]
-				ifFalse: [ e
-						aptitude: BrMaterialButtonAptitude;
-						label: 'I am quite materialistic...' ] ]
-]
-
-{ #category : #buttons }
 BrLookChangeExamples >> buttonLookPropertyChange [
 	<gtExample>
 	<return: #BrLabel>
