@@ -309,6 +309,14 @@ BrPopoverPinnableAptitude >> withAllPinActions [
 ]
 
 { #category : #'api - initialization' }
+BrPopoverPinnableAptitude >> withLeftAndRightResizers [
+	self addPinningAction: (BrMenuPinAction new
+		preEndPinBlock: [ :aContext |
+			self add: BrGlamorousWithHorizontalResizerAptitude new beLeft.
+			self add: BrGlamorousWithHorizontalResizerAptitude new beRight ])
+]
+
+{ #category : #'api - initialization' }
 BrPopoverPinnableAptitude >> withPinnedAptitude [
 	<menuPinAction>
 	self addPinningAction: (BrMenuPinAction new
@@ -340,4 +348,13 @@ BrPopoverPinnableAptitude >> withPreStartPinBlock: aOneArgBlock [
 	aContext is an BrMenuPinActionContext object."
 
 	self addPinningAction: (BrMenuPinAction new preStartPinBlock: aOneArgBlock)
+]
+
+{ #category : #'api - initialization' }
+BrPopoverPinnableAptitude >> withResizers [
+	self addPinningAction: (BrMenuPinAction new
+		preEndPinBlock: [ :aContext |
+			self add: BrGlamorousWithHorizontalResizerAptitude new beLeft.
+			self add: BrGlamorousWithHorizontalResizerAptitude new beRight.
+			self add: BrGlamorousWithVerticalResizerAptitude new beBottom ])
 ]

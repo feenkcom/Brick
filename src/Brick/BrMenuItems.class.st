@@ -274,6 +274,11 @@ BrMenuItems >> asTreeElement [
 ]
 
 { #category : #'api - initialization' }
+BrMenuItems >> beGroupedElementType [
+	self elementType: BrMenuItemsGroupedElement
+]
+
+{ #category : #'api - initialization' }
 BrMenuItems >> beListElementType [
 	self elementType: BrMenuItemsListElement
 ]
