@@ -11,6 +11,8 @@ BaselineOfBrickExamples >> baseline: spec [
 		spec 
 			baseline: 'Brick' with: [
 				spec repository: 'github://feenkcom/Brick:main/src' ];
+			baseline: 'BrickTools' with: [
+				spec repository: 'github://feenkcom/Brick:main/src' ];
 			baseline: 'BlocExamples' with: [
 				spec repository: 'github://feenkcom/Bloc:main/src' ];
 			baseline: 'BlocPacExamples' with: [
