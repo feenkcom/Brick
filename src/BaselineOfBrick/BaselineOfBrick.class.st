@@ -42,13 +42,12 @@ BaselineOfBrick >> baseline: spec [
 					with: [ spec requires: #(#'Brick-Core' #'Brick-Classifiers') ];
 				package: #Brick with: [ spec requires: #(#'Brick-Core' #'Brick-Editor') ];
 				package: #'Brick-Theme' with: [ spec requires: #(#Brick) ];
-				package: #'Brick-Glamorous'
-					with: [ spec requires: #(#Brick 'GToolkitResourcesUtility') ];
 				package: #'Brick-DevTool'
-					with: [ spec requires: #(#Brick 'Bloc' 'BlocPac') ];
+					with: [ spec requires: #(#Brick) ];
 				package: #'Brick-Editor-Extensions'
 					with: [ spec requires: #(#'Brick-Editor') ];
 				package: #'Brick-Theme-Migration'
 					with: [ spec requires: #(#'Brick-Theme') ];
-				package: #'Brick-Theme-Editor' with: [ spec requires: #(#'Brick-Theme') ]	"dev tools" ]
+				package: #'Brick-Theme-Editor'
+					with: [  spec requires: #(#'Brick-Theme') ] ]
 ]
