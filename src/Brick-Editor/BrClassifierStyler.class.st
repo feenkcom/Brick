@@ -4,7 +4,7 @@ Class {
 	#instVars : [
 		'classifier'
 	],
-	#category : #'Brick-Classifiers'
+	#category : #'Brick-Editor-Styler'
 }
 
 { #category : #'as yet unclassified' }

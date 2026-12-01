@@ -100,27 +100,6 @@ BrExamplesShowroom class >> allButtons [
 		}
 ]
 
-{ #category : #buttons }
-BrExamplesShowroom class >> allToggles [
-	<gtExample>
-
-	^ BlElement new
-		layout: (BlGridLayout new cellSpacing: 30; columnCount: 3);
-		constraintsDo: [ :c |
-			c horizontal matchParent.
-			c vertical fitContent
-		];
-		addChildren: { 
-			self new hydraToggle.
-			self new hydraWithTrackToggle.
-			self new hydraWithoutTrackToggle.
-			self new materialIconToggle.
-			self new materialLabelToggle.
-			self new materialToggle
-			
-		}
-]
-
 { #category : #accordion }
 BrExamplesShowroom >> accordion [
 	<gtExample>
@@ -568,27 +547,6 @@ BrExamplesShowroom >> glamorousToolbar [
 				label: 'Button 3').
 
 	^ aToolbar
-]
-
-{ #category : #toggle }
-BrExamplesShowroom >> hydraToggle [
-	<gtExample>
-	<return: #BrToggle>
-	^ BrToggle new aptitude: BrHydraSwitchRadioAptitude new
-]
-
-{ #category : #toggle }
-BrExamplesShowroom >> hydraWithTrackToggle [
-	<gtExample>
-	<return: #BrToggle>
-	^ BrToggle new aptitude: BrHydraSwitchWithTrackAptitude new
-]
-
-{ #category : #toggle }
-BrExamplesShowroom >> hydraWithoutTrackToggle [
-	<gtExample>
-	<return: #BrToggle>
-	^ BrToggle new aptitude: BrHydraSwitchWithoutTrackAptitude new
 ]
 
 { #category : #buttons }

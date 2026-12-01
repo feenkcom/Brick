@@ -62,19 +62,11 @@ BaselineOfBrick >> baseline: spec [
 				spec requires: #(#Brick 'GToolkitResourcesUtility' ). ];
 			package: #'Brick-Material' with: [
 				spec requires: #(#Brick ). ];
-			package: #'Brick-Hydra' with: [
-				spec requires: #(#Brick ). ];
 			package: #'Brick-DevTool' with: [
 				spec requires: #(#Brick 'Bloc' 'BlocPac' ). ];
-			package: #'Brick-Examples' with: [
-				spec requires: #('BlocExamples' #Brick #'Brick-Glamorous' #'Brick-Material' #'Brick-Hydra' #'Brick-DevTool' ). ];
-			package: #'Brick-Theme-Examples' with: [
-				spec requires: #(#'Brick-Theme' ). ];
 			package: #'Brick-Theme-Migration' with: [
 				spec requires: #(#'Brick-Theme' ). ];
 			package: #'Brick-Theme-Editor' with: [
-				spec requires: #(#'Brick-Theme' ). ];
-			package: #'Brick-Editor-Examples' with: [
-				spec requires: #(#Brick #'Brick-Editor' ). ]. ].
+				spec requires: #(#'Brick-Theme' ). ] ].
 
 ]
