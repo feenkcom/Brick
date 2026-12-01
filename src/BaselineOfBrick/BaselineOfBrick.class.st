@@ -32,11 +32,7 @@ BaselineOfBrick >> baseline: spec [
 				spec repository: 'github://feenkcom/Bloc:main/src' ];
 			baseline: 'Futures' with: [
 				spec repository: 'github://feenkcom/pharo-futures:main/src' ];
-			baseline: 'BlocExamples' with: [
-				spec repository: 'github://feenkcom/Bloc:main/src' ];
 			baseline: 'BlocPac' with: [
-				spec repository: 'github://feenkcom/bloc-pac:main/src' ];
-			baseline: 'BlocPacExamples' with: [
 				spec repository: 'github://feenkcom/bloc-pac:main/src' ];
 			baseline: 'GToolkitResourcesUtility' with: [
 				spec repository: 'github://feenkcom/gtoolkit-utility:main/src' ].
