@@ -15,28 +15,10 @@ Button can also be disabled to prevent click events
 # Toggles
 
 Toggle buttons can have radically different look, while the behaviour of all of them is exactly the same.
-{{gtExample:BrExamplesShowroom class>>#allToggles|noCode}}
 
 ## Labelled toggle
 
-To create a toggle button with a label user should the corresponding  {{gtClass:BrMaterialToggleWithIconAptitude}}
-
-{{gtExample:BrExamplesShowroom>>#materialLabelToggle}}
-
-## Iconified toggle
-
-Similarly we can use the icon look to build an iconified toggle:
-{{gtExample:BrExamplesShowroom>>#materialIconToggle}}
-
-## Iconified labelled toggle
-
-We can compose label and icon looks to create a toggle button with both label and the icon. Note that the order of looks defines the visual order of the label and icon:
-
-{{gtExample:BrExamplesShowroom>>#materialToggle}}
-
-Thus being said by swapping the label and icon look we can move the icon to the right from the label:
-
-{{gtExample:BrExamplesShowroom>>#materialReversedToggle}}
+To create a toggle button with a label user should the corresponding  {{gtClass:BrGlamorousToggleWithLabelAptitude}}
 
 # Accordion
 
@@ -54,7 +36,7 @@ The following example shows how to create a tab group widget with 3 tabs. The co
 
 The toolbar is a logical set of action buttons (either labelled or iconified).
 {{gtExample:BrExamplesShowroom>>#glamorousToolbar}}
-{{gtExample:BrExamplesShowroom>>#materialToolbar}}
+{{gtExample:BrExamplesShowroom>>#glamorousToolbar}}
 
 # List
 
