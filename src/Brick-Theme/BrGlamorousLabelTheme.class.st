@@ -16,6 +16,20 @@ BrGlamorousLabelTheme class >> isAbstract [
 ]
 
 { #category : #accessing }
+BrGlamorousLabelTheme >> defaultTextFont [
+	^ BlThemeableFont
+		font: (self constantAtOrDefault: #defaultTextFont)
+		source: [ :aTheme | aTheme label defaultTextFont ]
+		forTheme: self theme
+]
+
+{ #category : #accessing }
+BrGlamorousLabelTheme >> defaultTextFont: aFont [
+	self constantAt: #defaultTextFont put: aFont.
+	self theme themeModified
+]
+
+{ #category : #accessing }
 BrGlamorousLabelTheme >> defaultTextForeground [
 	^ defaultTextForeground
 ]

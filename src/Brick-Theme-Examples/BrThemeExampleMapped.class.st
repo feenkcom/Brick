@@ -47,8 +47,3 @@ BrThemeExampleMapped >> newLookFor: anElement [
 	cursor := cursor superclass ] doWhileTrue: [ cursor isNotNil ].
 	^ nil
 ]
-
-{ #category : #accessing }
-BrThemeExampleMapped >> newMaterialButtonLookFor: anElement [
-	^ BrMaterialButtonAptitude new
-]

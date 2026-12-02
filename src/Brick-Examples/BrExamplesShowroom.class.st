@@ -15,28 +15,10 @@ Button can also be disabled to prevent click events
 # Toggles
 
 Toggle buttons can have radically different look, while the behaviour of all of them is exactly the same.
-{{gtExample:BrExamplesShowroom class>>#allToggles|noCode}}
 
 ## Labelled toggle
 
-To create a toggle button with a label user should the corresponding  {{gtClass:BrMaterialToggleWithIconAptitude}}
-
-{{gtExample:BrExamplesShowroom>>#materialLabelToggle}}
-
-## Iconified toggle
-
-Similarly we can use the icon look to build an iconified toggle:
-{{gtExample:BrExamplesShowroom>>#materialIconToggle}}
-
-## Iconified labelled toggle
-
-We can compose label and icon looks to create a toggle button with both label and the icon. Note that the order of looks defines the visual order of the label and icon:
-
-{{gtExample:BrExamplesShowroom>>#materialToggle}}
-
-Thus being said by swapping the label and icon look we can move the icon to the right from the label:
-
-{{gtExample:BrExamplesShowroom>>#materialReversedToggle}}
+To create a toggle button with a label user should the corresponding  {{gtClass:BrGlamorousToggleWithLabelAptitude}}
 
 # Accordion
 
@@ -54,7 +36,7 @@ The following example shows how to create a tab group widget with 3 tabs. The co
 
 The toolbar is a logical set of action buttons (either labelled or iconified).
 {{gtExample:BrExamplesShowroom>>#glamorousToolbar}}
-{{gtExample:BrExamplesShowroom>>#materialToolbar}}
+{{gtExample:BrExamplesShowroom>>#glamorousToolbar}}
 
 # List
 
@@ -96,28 +78,6 @@ BrExamplesShowroom class >> allButtons [
 			self new glamorousButton.
 			self new glamorousLargeButton.
 			self new glamorousDisabledButton.
-			self new materialButton
-		}
-]
-
-{ #category : #buttons }
-BrExamplesShowroom class >> allToggles [
-	<gtExample>
-
-	^ BlElement new
-		layout: (BlGridLayout new cellSpacing: 30; columnCount: 3);
-		constraintsDo: [ :c |
-			c horizontal matchParent.
-			c vertical fitContent
-		];
-		addChildren: { 
-			self new hydraToggle.
-			self new hydraWithTrackToggle.
-			self new hydraWithoutTrackToggle.
-			self new materialIconToggle.
-			self new materialLabelToggle.
-			self new materialToggle
-			
 		}
 ]
 
@@ -565,111 +525,6 @@ BrExamplesShowroom >> glamorousToolbar [
 	aToolbar
 		addItem: (BrButton new
 				aptitude: BrGlamorousButtonWithLabelAptitude new;
-				label: 'Button 3').
-
-	^ aToolbar
-]
-
-{ #category : #toggle }
-BrExamplesShowroom >> hydraToggle [
-	<gtExample>
-	<return: #BrToggle>
-	^ BrToggle new aptitude: BrHydraSwitchRadioAptitude new
-]
-
-{ #category : #toggle }
-BrExamplesShowroom >> hydraWithTrackToggle [
-	<gtExample>
-	<return: #BrToggle>
-	^ BrToggle new aptitude: BrHydraSwitchWithTrackAptitude new
-]
-
-{ #category : #toggle }
-BrExamplesShowroom >> hydraWithoutTrackToggle [
-	<gtExample>
-	<return: #BrToggle>
-	^ BrToggle new aptitude: BrHydraSwitchWithoutTrackAptitude new
-]
-
-{ #category : #buttons }
-BrExamplesShowroom >> materialButton [
-	<gtExample>
-	<return: #BrButton>
-	^ BrButton new
-		aptitude: BrMaterialButtonAptitude new;
-		label: 'Button'
-]
-
-{ #category : #buttons }
-BrExamplesShowroom >> materialDisabledButton [
-	<gtExample>
-	<return: #BrButton>
-	^ BrButton new
-		aptitude: BrMaterialButtonAptitude new;
-		label: 'Disabled';
-		disable
-]
-
-{ #category : #toggle }
-BrExamplesShowroom >> materialIconAndLabelToggle [
-	<gtExample>
-	<return: #BrToggle>
-	^ BrToggle new
-		aptitude: BrMaterialToggleWithIconAptitude + BrMaterialToggleWithLabelAptitude
-]
-
-{ #category : #toggle }
-BrExamplesShowroom >> materialIconToggle [
-	<gtExample>
-	<return: #BrToggle>
-	^ BrToggle new aptitude: BrMaterialToggleWithIconAptitude
-]
-
-{ #category : #toggle }
-BrExamplesShowroom >> materialLabelToggle [
-	<gtExample>
-	<return: #BrToggle>
-	^ BrToggle new aptitude: BrMaterialToggleWithLabelAptitude
-]
-
-{ #category : #toggle }
-BrExamplesShowroom >> materialReversedToggle [
-	<gtExample>
-	<return: #BrToggle>
-	^ BrToggle new
-		aptitude: BrMaterialToggleWithLabelAptitude + BrMaterialToggleWithIconAptitude
-]
-
-{ #category : #toggle }
-BrExamplesShowroom >> materialToggle [
-	<gtExample>
-	<return: #BrToggle>
-	^ BrToggle new
-		aptitude: BrMaterialToggleWithIconAptitude + BrMaterialToggleWithLabelAptitude
-]
-
-{ #category : #toolbar }
-BrExamplesShowroom >> materialToolbar [
-	<gtExample>
-	<description: 'Toolbar with material look'>
-	<return: #BrToolbar>
-	| aToolbar |
-	aToolbar := BrToolbar new.
-	aToolbar aptitude: BrMaterialToolbarAptitude new.
-
-	aToolbar
-		addItem: (BrButton new
-				aptitude: BrMaterialButtonAptitude new;
-				label: 'Button 1').
-
-	aToolbar
-		addItem: (BrButton new
-				aptitude: BrMaterialButtonAptitude new;
-				label: 'Button 2').
-
-	aToolbar
-		addItem: (BrButton new
-				aptitude: BrMaterialButtonAptitude new;
 				label: 'Button 3').
 
 	^ aToolbar

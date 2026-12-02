@@ -1,23 +1,3 @@
-"
-## Playing with looks 
-
-Let's take a look at a toggle button as an example. A toggle button is made of an element and an associated view model. To have it drawn on the screen, we add a look to it, such as an icon:
-{{gtExample:BrToggleExamples>>#toogleWithMaterialIcon|previewExpanded}}
-
-Or a label:
-{{gtExample:BrToggleExamples>>#toogleWithMaterialLabel|previewExpanded}}
-
-The icon and the label can also be combined:
-{{gtExample:BrToggleExamples>>#toggleWithMaterialIconAndLabel|previewExpanded}}
-
-Changing the order of composition can also affect the rendering. In this case, the icon appears to the right of the label:
-{{gtExample:BrToggleExamples>>#toggleWithMaterialLabelAndIcon|previewExpanded}}
-
-But, looks can also influence the behavior of a widget. For example, to change the icon depending of the state of the toggle, we simply make hte look listen to the toggle event and change the icon from the view model:
-{{gtExample:BrToggleExamples>>#toggleWithMaterialChangingIcon|previewExpanded}}
-
-
-"
 Class {
 	#name : #BrToggleExamples,
 	#superclass : #Object,
@@ -246,50 +226,4 @@ BrToggleExamples >> toggleModel [
 	<gtExample>
 	<return: #BrToggleModel>
 	^ BrToggleModel new
-]
-
-{ #category : #'examples - material' }
-BrToggleExamples >> toggleWithMaterialChangingIcon [
-	<gtExample>
-	<return: #BrToggle>
-	^ self toggleButton
-		aptitude: BrMaterialToggleLabelledAptitude + BrMaterialToggleIconifiedAptitude;
-		when: BrToggleActivatedEvent
-			do: [ :anEvent | anEvent currentTarget icon: self squareIcon ];
-		when: BrToggleDeactivatedEvent
-			do: [ :anEvent | anEvent currentTarget icon: self circleIcon ]
-]
-
-{ #category : #'examples - material' }
-BrToggleExamples >> toggleWithMaterialIconAndLabel [
-	<gtExample>
-	<return: #BrToggle>
-	^ self toggleButton
-		aptitude: BrMaterialToggleIconifiedAptitude + BrMaterialToggleLabelledAptitude;
-		icon: self toggleButtonIcon
-]
-
-{ #category : #'examples - material' }
-BrToggleExamples >> toggleWithMaterialLabelAndIcon [
-	<gtExample>
-	<return: #BrToggle>
-	^ self toggleButton
-		aptitude: BrMaterialToggleLabelledAptitude + BrMaterialToggleIconifiedAptitude;
-		icon: self toggleButtonIcon
-]
-
-{ #category : #'examples - material' }
-BrToggleExamples >> toogleWithMaterialIcon [
-	<gtExample>
-	<return: #BrToggle>
-	^ self toggleButton
-		aptitude: BrMaterialToggleIconifiedAptitude new;
-		icon: self toggleButtonIcon
-]
-
-{ #category : #'examples - material' }
-BrToggleExamples >> toogleWithMaterialLabel [
-	<gtExample>
-	<return: #BrToggle>
-	^ self toggleButton aptitude: BrMaterialToggleLabelledAptitude new
 ]

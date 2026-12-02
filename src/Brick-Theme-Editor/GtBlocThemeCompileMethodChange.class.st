@@ -62,7 +62,7 @@ GtBlocThemeCompileMethodChange >> isRedundantForNamespace: aRBNamespace [
 	
 	^ existingMethod isNotNil and: [
 		existingMethod source = methodSourceCode
-			and: [ existingMethod protocols includes: methodProtocol ] ]
+			and: [ existingMethod protocols includesSameContentAs: methodProtocol ] ]
 ]
 
 { #category : #accessing }

@@ -260,9 +260,9 @@ BrSimpleListExamples >> streamingList [
 	stream := stream map: [ :eachDictionary |
 			| width height id 	maxHeight |
 
-			id := eachDictionary at: #id.
-			width := eachDictionary at: #width.
-			height := eachDictionary at: #height.
+			id := eachDictionary at: 'id'.
+			width := eachDictionary at: 'width'.
+			height := eachDictionary at: 'height'.
 
 		 	maxHeight := 200.
 			width := (width / (height / maxHeight)) rounded.
