@@ -63,7 +63,7 @@ GtBlocThemeConstantNotAssignedIssue >> initializerChange [
 	aTargetAst body addNode: anAssignment copy after: aSuperCall.
 	aProtocol := aMethod
 			ifNil: [ aSourceMethod protocolName ]
-			ifNotNil: #protocolName.
+			ifNotNil: [ :v | v protocolName ].
 	^ GtBlocThemeCompositeChange new
 		compile: aTargetAst formattedCode
 			in: subThemeClass
