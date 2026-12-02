@@ -43,7 +43,7 @@ GtBlocSubThemeModel class >> constantInitializerAstFor: aMethod [
 		parseMethod: (aMethod
 				ifNil: [ 'initializeConstants
 	super initializeConstants' ]
-				ifNotNil: #sourceCode)
+				ifNotNil: [ :v | v sourceCode ])
 ]
 
 { #category : #'private - initialization' }

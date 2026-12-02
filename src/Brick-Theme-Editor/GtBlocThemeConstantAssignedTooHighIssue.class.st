@@ -114,7 +114,9 @@ GtBlocThemeConstantAssignedTooHighIssue >> planMoveOf: anAssignment into: aClass
 		isPortableIn: aClass
 		body: aBody) ifFalse: [ ^ false ].
 	aBody addNode: anAssignment copy after: aSuperCall.
-	aProtocol := aMethod ifNil: [ aSourceProtocol ] ifNotNil: #protocolName.
+	aProtocol := aMethod
+			ifNil: [ aSourceProtocol ]
+			ifNotNil: [ :v | v protocolName ].
 	aPlan
 		at: aClass
 		put: {aMethodAst formattedCode.
