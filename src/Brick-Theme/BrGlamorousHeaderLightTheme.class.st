@@ -12,6 +12,6 @@ BrGlamorousHeaderLightTheme >> initializeConstants [
 		put: (BlFont new
 				familyName: 'Source Sans Pro';
 				fontSize: 20;
-				weightSemiBold;
+				weightBold;
 				yourself)
 ]
