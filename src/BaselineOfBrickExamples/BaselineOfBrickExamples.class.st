@@ -8,20 +8,24 @@ Class {
 BaselineOfBrickExamples >> baseline: spec [
 	<baseline>
 	spec for: #'common' do: [
-		spec 
-			baseline: 'Brick' with: [
-				spec repository: 'github://feenkcom/Brick:main/src' ];
-			baseline: 'BrickTools' with: [
-				spec repository: 'github://feenkcom/Brick:main/src' ];
-			baseline: 'BlocExamples' with: [
-				spec repository: 'github://feenkcom/Bloc:main/src' ];
-			baseline: 'BlocPacExamples' with: [
-				spec repository: 'github://feenkcom/bloc-pac:main/src' ].
 		spec
-			package: #'Brick-Examples' with: [
-				spec requires: #('BlocExamples' #Brick). ];
-			package: #'Brick-Theme-Examples' with: [
-				spec requires: #(#'Brick' ). ];
-			package: #'Brick-Editor-Examples' with: [
-				spec requires: #(#Brick ). ]. ].
+			baseline: 'Brick' with: [
+				spec repository: 'github://feenkcom/Brick:v0.9.205/src' ].
+		spec
+			baseline: 'BrickTools' with: [
+				spec repository: 'github://feenkcom/Brick:v0.9.205/src' ].
+		spec
+			baseline: 'BlocExamples' with: [
+				spec repository: 'github://feenkcom/Bloc:v0.9.145/src' ].
+		spec
+			baseline: 'BlocPacExamples' with: [
+				spec repository: 'github://feenkcom/bloc-pac:v0.7.153/src' ].
+
+		spec package: 'Brick-Examples' with: [
+			spec requires: #(#BlocExamples #Brick) ].
+		spec package: 'Brick-Theme-Examples' with: [
+			spec requires: #(#Brick) ].
+		spec package: 'Brick-Editor-Examples' with: [
+			spec requires: #(#Brick) ].
+	]
 ]

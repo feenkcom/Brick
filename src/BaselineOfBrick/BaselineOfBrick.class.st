@@ -29,57 +29,24 @@ BaselineOfBrick >> baseline: spec [
 	spec for: #'common' do: [
 		spec
 			baseline: 'Bloc' with: [
-				spec repository: 'github://feenkcom/Bloc:v0.9.144/src' ].
-		spec
-			baseline: 'Futures' with: [
-				spec repository: 'github://feenkcom/pharo-futures:v0.6.171/src' ].
-		spec
-			baseline: 'BlocExamples' with: [
-				spec repository: 'github://feenkcom/Bloc:v0.9.144/src' ].
+				spec repository: 'github://feenkcom/Bloc:v0.9.145/src' ].
 		spec
 			baseline: 'BlocPac' with: [
-				spec repository: 'github://feenkcom/bloc-pac:v0.7.152/src' ].
-		spec
-			baseline: 'BlocPacExamples' with: [
-				spec repository: 'github://feenkcom/bloc-pac:v0.7.152/src' ].
+				spec repository: 'github://feenkcom/bloc-pac:v0.7.153/src' ].
 		spec
 			baseline: 'GToolkitResourcesUtility' with: [
-				spec repository: 'github://feenkcom/gtoolkit-utility:v0.9.78/src' ].
+				spec repository: 'github://feenkcom/gtoolkit-utility:v0.9.79/src' ].
 
 		spec package: 'Brick-Classifiers'.
 		spec package: 'Brick-Core' with: [
 			spec requires: #(#Bloc #BlocPac) ].
 		spec package: 'Brick-Editor' with: [
-			spec requires: #(#'Brick-Core') ].
-		spec package: 'Brick-Editor-Extensions' with: [
-			spec requires: #(#'Brick-Editor') ].
+			spec requires: #(#'Brick-Core' #'Brick-Classifiers') ].
 		spec package: 'Brick' with: [
-			spec requires: #(#'Brick-Core' #'Brick-Editor' #Futures) ].
-		spec package: 'Brick-List' with: [
-			spec requires: #(#Brick) ].
-		spec package: 'Brick-List-Ungrouped' with: [
-			spec requires: #(#Brick #'Brick-List') ].
-		spec package: 'Brick-List-Grouped' with: [
-			spec requires: #(#Brick #'Brick-List') ].
+			spec requires: #(#'Brick-Core' #'Brick-Editor') ].
 		spec package: 'Brick-Theme' with: [
 			spec requires: #(#Brick) ].
-		spec package: 'Brick-Glamorous' with: [
-			spec requires: #(#Brick #GToolkitResourcesUtility) ].
-		spec package: 'Brick-Material' with: [
+		spec package: 'Brick-Editor-Extensions' with: [
 			spec requires: #(#Brick) ].
-		spec package: 'Brick-Hydra' with: [
-			spec requires: #(#Brick) ].
-		spec package: 'Brick-DevTool' with: [
-			spec requires: #(#Brick #Bloc #BlocPac) ].
-		spec package: 'Brick-Examples' with: [
-			spec requires: #(#BlocExamples #Brick #'Brick-Glamorous' #'Brick-Material' #'Brick-Hydra' #'Brick-DevTool') ].
-		spec package: 'Brick-Theme-Examples' with: [
-			spec requires: #(#'Brick-Theme') ].
-		spec package: 'Brick-Theme-Migration' with: [
-			spec requires: #(#'Brick-Theme') ].
-		spec package: 'Brick-Theme-Editor' with: [
-			spec requires: #(#'Brick-Theme') ].
-		spec package: 'Brick-Editor-Examples' with: [
-			spec requires: #(#Brick #'Brick-Editor') ].
 	]
 ]
