@@ -6,5 +6,12 @@ Class {
 
 { #category : #initialization }
 BrGlamorousHeaderLightTheme >> initializeConstants [
-	super initializeConstants
+	super initializeConstants.
+	self
+		constantAt: #titleFont
+		put: (BlFont new
+				familyName: 'Source Sans Pro';
+				fontSize: 20;
+				weightSemiBold;
+				yourself)
 ]

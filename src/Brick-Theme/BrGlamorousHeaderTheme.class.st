@@ -128,3 +128,17 @@ BrGlamorousHeaderTheme >> textMarkupColor: aColor [
 		put: (aColor blocResolveColorForTheme: self theme).
 	self initializeThemeable
 ]
+
+{ #category : #accessing }
+BrGlamorousHeaderTheme >> titleFont [
+	^ BlThemeableFont
+		font: (self constantAtOrDefault: #titleFont)
+		source: [ :aTheme | aTheme header titleFont ]
+		forTheme: self theme
+]
+
+{ #category : #accessing }
+BrGlamorousHeaderTheme >> titleFont: aFont [
+	self constantAt: #titleFont put: aFont.
+	self theme themeModified
+]
