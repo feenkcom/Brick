@@ -64,19 +64,6 @@ BrGlamorousHeaderTheme >> disabledTextColor: aColor [
 { #category : #initialization }
 BrGlamorousHeaderTheme >> initializeConstants [
 	super initializeConstants.
-	self constantAt: #textMarkupColor put: BrGlamorousColors textMarkupColor.
-	self
-		constantAt: #defaultBackgroundColor
-		put: BrGlamorousColors defaultHeaderBackgroundColor.
-	self
-		constantAt: #disabledTextColor
-		put: BrGlamorousColors disabledHeaderTextColor.
-	self
-		constantAt: #defaultTextColor
-		put: BrGlamorousColors defaultHeaderTextColor.
-	self
-		constantAt: #secondaryBackgroundColor
-		put: BrGlamorousColors secondaryHeaderBackgroundColor
 ]
 
 { #category : #initialization }
