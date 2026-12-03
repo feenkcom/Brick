@@ -33,7 +33,7 @@ GtBlocThemeableProperty class >> computePropertyNameSourceBlock: aBlockClosure [
 	(pattern match: aBlockClosure sourceNode inContext: match)
 		ifFalse: [ self error: 'Failed to parse' ].
 
-	^ match at: '`name'
+	^ match at: #'`name'
 ]
 
 { #category : #generation }
