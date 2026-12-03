@@ -13,13 +13,9 @@ BaselineOfBrickTools >> baseline: spec [
 			spec
 				baseline: 'Brick'
 				with: [ spec repository: 'github://feenkcom/Brick:main/src' ].
-			spec 
-				baseline: 'GToolkitExamplesTools' 
-				with: [ spec repository: 'github://feenkcom/gtoolkit-examples:main/src' ].
-		
 			spec
 				package: #'Brick-DevTool'
-					with: [ spec requires: #(#Brick #GToolkitExamplesTools) ];
+					with: [ spec requires: #(#Brick) ];
 				package: #'Brick-Theme-Migration'
 					with: [ spec requires: #(#'Brick') ];
 				package: #'Brick-Theme-Editor'

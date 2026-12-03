@@ -18,6 +18,8 @@ BaselineOfBrickExamples >> baseline: spec [
 			baseline: 'BlocPacExamples' with: [
 				spec repository: 'github://feenkcom/bloc-pac:main/src' ].
 		spec
+			package: #'Brick-Examples-Extensions' with: [
+				spec requires: #('BlocExamples' #Brick). ];
 			package: #'Brick-Examples' with: [
 				spec requires: #('BlocExamples' #Brick). ];
 			package: #'Brick-Theme-Examples' with: [
