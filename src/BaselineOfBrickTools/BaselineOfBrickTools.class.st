@@ -9,9 +9,10 @@ BaselineOfBrickTools >> baseline: spec [
 	<baseline>
 	spec
 		for: #common
-		do: [ spec
+		do: [ 
+			spec
 				baseline: 'Brick'
-					with: [ spec repository: 'github://feenkcom/Brick:main/src' ].
+				with: [ spec repository: 'github://feenkcom/Brick:main/src' ].
 			spec
 				package: #'Brick-DevTool'
 					with: [ spec requires: #(#Brick) ];
