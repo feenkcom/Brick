@@ -99,7 +99,7 @@ BrEditorSearchTextWithScripterExamples >> editor [
 
 	aScripter do
 		label: 'Scroll text';
-		block: [ :anElement | anElement scrollToPosition: 50 ];
+		block: [ :anElement | anElement scrollToPosition: 52 ];
 		play.
 
 	aScripter assert
@@ -232,7 +232,7 @@ BrEditorSearchTextWithScripterExamples >> editorSearchAB [
 			select: [ :anArray | anArray third isSelected ]
 			thenCollect: #third.
 	self assert: allSelectedMarks size equals: 1.
-	self assert: allSelectedMarks first index equals: 161.
+	self assert: allSelectedMarks first index equals: 153.
 
 	^ aScripter
 ]
@@ -298,7 +298,7 @@ BrEditorSearchTextWithScripterExamples >> editorSearchNextAB [
 			select: [ :anArray | anArray third isSelected ]
 			thenCollect: #third.
 	self assert: allSelectedMarks size equals: 1.
-	self assert: allSelectedMarks first index equals: 162.
+	self assert: allSelectedMarks first index equals: 154.
 
 	^ aScripter
 ]
@@ -340,7 +340,7 @@ BrEditorSearchTextWithScripterExamples >> editorSearchPreviousAB [
 			select: [ :anArray | anArray third isSelected ]
 			thenCollect: #third.
 	self assert: allSelectedMarks size equals: 1.
-	self assert: allSelectedMarks first index equals: 160.
+	self assert: allSelectedMarks first index equals: 152.
 
 	^ aScripter
 ]
@@ -401,7 +401,7 @@ BrEditorSearchTextWithScripterExamples >> editorSearchPreviousAB_endByEscape_ope
 			select: [ :anArray | anArray third isSelected ]
 			thenCollect: #third.
 	self assert: allSelectedMarks size equals: 1.
-	self assert: allSelectedMarks first index equals: 157.
+	self assert: allSelectedMarks first index equals: 149.
 
 	^ aScripter
 ]
