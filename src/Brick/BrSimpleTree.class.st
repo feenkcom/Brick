@@ -88,7 +88,7 @@ BrSimpleTree >> stencil: aBlock [
 
 	self nodeDataBinder: [ :aWrapperElement :anItemObject :aTreeNode :thePayload |
 		| aNodeStencil |
-		aNodeStencil := aBlock gtValueWithArgs: { anItemObject. aTreeNode indexInTree }.
+		aNodeStencil := aBlock valueWithEnoughArguments: { anItemObject. aTreeNode indexInTree }.
 		aWrapperElement
 			removeChildren;
 			addChild: aNodeStencil asElement ]

@@ -99,11 +99,6 @@ BlElement >> asBrAnchoredAnchorBounds [
 ]
 
 { #category : #'*Brick' }
-BlElement >> asStencil [
-	^ self
-]
-
-{ #category : #'*Brick' }
 BlElement >> asVerticallyResizableDo: aBlock [
 	^ aBlock value: (BlElement new
 		aptitude: BrGlamorousWithVerticalResizerAptitude;

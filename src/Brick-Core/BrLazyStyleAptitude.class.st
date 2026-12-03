@@ -76,7 +76,7 @@ BrLazyStyleAptitude >> updateWith: aBlock [
 BrLazyStyleAptitude >> when: aStateBlock style: aStyleBlock [
 	| aTargetState |
 	
-	aTargetState := aStateBlock gtValueWithArgs: { self state }.
+	aTargetState := aStateBlock valueWithEnoughArguments: { self state }.
 	styles
 		addStyleFor: aTargetState
 		computation: aStyleBlock

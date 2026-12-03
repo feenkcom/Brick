@@ -34,7 +34,7 @@ BrButton >> action: aValuable [
 ]
 
 { #category : #'api - widget' }
-BrButton >> actionWithModifiers: aBlockOrSymbolOrValuable [
+BrButton >> actionWithModifiers: aValuable [
 	"Add an action that is executed when clicked with modifiers.
 	An action can be a block with three optional parameters:
 	 - a UI element to which this button model is attached
@@ -48,7 +48,7 @@ BrButton >> actionWithModifiers: aBlockOrSymbolOrValuable [
 
 	Button action must not be nil"
 
-	self viewModel actionWithModifiers: aBlockOrSymbolOrValuable
+	self viewModel actionWithModifiers: aValuable
 ]
 
 { #category : #'api - widget' }

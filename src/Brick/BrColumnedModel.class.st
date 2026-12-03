@@ -22,15 +22,15 @@ BrColumnedModel >> column [
 	
 	model column
 		title: 'Key';
-		stencil: #key.
+		stencil: [ :anAssociation | anAssociation key ].
 	model column
 		title: 'Value';
-		stencil: #value.
+		stencil: [ :anAssociation | anAssociation value ].
 	
 	"
+
 	<return: #BrColumn>
 	| aColumn |
-	
 	aColumn := self newColumn.
 	self addColumn: aColumn.
 	^ aColumn

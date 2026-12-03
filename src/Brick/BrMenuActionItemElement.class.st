@@ -35,7 +35,7 @@ BrMenuActionItemElement >> onClick: anEvent element: anElement model: aButtonMod
 	aMenuModel := self menuModel.
 	aMenuModel ifNil: [ ^ self ].
 	aMenuModel action ifNotNil: [ :anAction | 
-		anAction gtValueWithArgs: { anElement. aButtonModel. anEvent } ].
+		anAction valueWithEnoughArguments: { anElement. aButtonModel. anEvent } ].
 	aMenuModel hideOnClick ifTrue: [ aMenuModel hideAll ].
 ]
 
@@ -45,7 +45,7 @@ BrMenuActionItemElement >> onClickWithModifiers: anEvent element: anElement mode
 	aMenuModel := self menuModel.
 	aMenuModel ifNil: [ ^ self ].
 	aMenuModel actionsWithModifiers do: [ :anAction | 
-		anAction gtValueWithArgs: {anElement. aButtonModel. anEvent} ].
+		anAction valueWithEnoughArguments: {anElement. aButtonModel. anEvent} ].
 	aMenuModel hideOnClick ifTrue: [ aMenuModel hideAll ]
 ]
 
