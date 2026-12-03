@@ -17,7 +17,7 @@ BrGlamorousEditorLightTheme >> initializeConstants [
 		constantAt: #defaultCodeFont
 		put: (BlFont new
 				familyName: 'Source Code Pro';
-				fontSize: 13;
+				fontSize: 14;
 				yourself).
 	self
 		constantAt: #sourceReferenceHighlight
