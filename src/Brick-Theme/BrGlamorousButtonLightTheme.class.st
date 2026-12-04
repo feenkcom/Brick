@@ -29,5 +29,6 @@ BrGlamorousButtonLightTheme >> initializeConstants [
 	self constantAt: #fadedBackgroundColor put: BrAntColors gray4.
 	self constantAt: #hoveredFadedBackgroundColor put: BrAntColors gray5.
 	self constantAt: #pressedFadedBackgroundColor put: BrAntColors blue4.
-	self constantAt: #focusedFadedBackgroundColor put: BrAntColors blue3
+	self constantAt: #focusedFadedBackgroundColor put: BrAntColors blue3.
+	self constantAt: #expanderWidth put: 8
 ]

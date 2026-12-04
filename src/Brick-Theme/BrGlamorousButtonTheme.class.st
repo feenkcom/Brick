@@ -115,6 +115,22 @@ BrGlamorousButtonTheme >> disabledTextColor: aColor [
 ]
 
 { #category : #accessing }
+BrGlamorousButtonTheme >> expanderWidth [
+	^ BlThemeableNumber
+		number: (self constantAtOrDefault: #expanderWidth)
+		source: [ :aTheme | aTheme button expanderWidth ]
+		forTheme: self theme
+]
+
+{ #category : #accessing }
+BrGlamorousButtonTheme >> expanderWidth: aNumber [
+	self
+		constantAt: #expanderWidth
+		put: (aNumber blocResolveNumberForTheme: self theme).
+	self theme themeModified
+]
+
+{ #category : #accessing }
 BrGlamorousButtonTheme >> fadedBackgroundColor [
 	^ fadedBackgroundColor
 ]
