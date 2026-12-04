@@ -4,6 +4,7 @@ Class {
 	#instVars : [
 		'borderColor',
 		'focusedBorderColor',
+		'focusedReadOnlyTextForeground',
 		'defaultTextForeground',
 		'pharoDeclaredVariableForeground',
 		'pharoUndeclaredVariableForeground',
@@ -26,8 +27,7 @@ Class {
 		'disabledBreakpointForeground',
 		'completionPreviewBackground',
 		'occurrenceHighlight',
-		'sourceReferenceHighlight',
-		''
+		'sourceReferenceHighlight'
 	],
 	#category : #'Brick-Theme-Glamorous'
 }
@@ -121,6 +121,12 @@ BrGlamorousEditorTheme >> focusedBorderColor: aColor [
 	self initializeThemeable
 ]
 
+{ #category : #accessing }
+BrGlamorousEditorTheme >> focusedReadOnlyTextForeground [
+	focusedReadOnlyTextForeground ifNil: [ self refreshThemeable ].
+	^ focusedReadOnlyTextForeground
+]
+
 { #category : #initialization }
 BrGlamorousEditorTheme >> initializeThemeable [
 	super initializeThemeable.
@@ -202,6 +208,9 @@ BrGlamorousEditorTheme >> initializeThemeable [
 	focusedBorderColor := self
 			color: [ :aTheme | aTheme editor constantAt: #focusedBorderColor ]
 			source: [ :aTheme | aTheme editor focusedBorderColor ].
+	focusedReadOnlyTextForeground := self
+			color: [ :aTheme | aTheme editor constantAt: #focusedReadOnlyTextForeground ]
+			source: [ :aTheme | aTheme editor focusedReadOnlyTextForeground ].
 	enabledBreakpointForeground := self
 			color: [ :aTheme | aTheme editor constantAt: #enabledBreakpointForeground ]
 			source: [ :aTheme | aTheme editor enabledBreakpointForeground ].
@@ -216,7 +225,7 @@ BrGlamorousEditorTheme >> initializeThemeable [
 			source: [ :aTheme | aTheme editor disabledBreakpointForeground ].
 	completionPreviewBackground := self
 			color: [ :aTheme | aTheme editor constantAt: #completionPreviewBackground ]
-			source: [ :aTheme | aTheme editor completionPreviewBackground ].
+			source: [ :aTheme | aTheme editor completionPreviewBackground ]
 ]
 
 { #category : #accessing }

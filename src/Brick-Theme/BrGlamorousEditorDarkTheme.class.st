@@ -27,6 +27,7 @@ BrGlamorousEditorDarkTheme >> initializeConstants [
 
 	self constantAt: #borderColor put: BrAntColors gray8.
 	self constantAt: #focusedBorderColor put: BrAntColors blue3.
+	self constantAt: #focusedReadOnlyTextForeground put: BrAntColors gray12.
 
 	self constantAt: #pharoDeclaredVariableForeground put: BrAntColors geekblue2.
 	self constantAt: #pharoUndeclaredVariableForeground put: BrAntColors geekblue3.
@@ -47,5 +48,5 @@ BrGlamorousEditorDarkTheme >> initializeConstants [
 	self constantAt: #enabledBreakpointForeground put: BrAntColors gray2.
 	self constantAt: #enabledBreakpointBackground put: BrAntColors red6.
 	self constantAt: #disabledBreakpointBackground put: BrAntColors gray7.
-	self constantAt: #disabledBreakpointForeground put: BrAntColors gray5.
+	self constantAt: #disabledBreakpointForeground put: BrAntColors gray5
 ]
