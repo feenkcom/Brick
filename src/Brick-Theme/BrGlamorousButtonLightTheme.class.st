@@ -14,37 +14,20 @@ BrGlamorousButtonLightTheme >> initializeConstants [
 				fontSize: 14;
 				yourself).
 
-	self constantAt: #disabledBackgroundColor put: (Color fromHexString: #f5f5f5).
-	self
-		constantAt: #disabledTextColor
-		put: BrGlamorousColors disabledButtonTextColor.
-	self
-		constantAt: #disabledBorderColor
-		put: BrGlamorousColors disabledButtonBorderColor.
+	self constantAt: #disabledBackgroundColor put: BrAntColors gray2.
+	self constantAt: #disabledTextColor put: BrAntColors gray5.
+	self constantAt: #disabledBorderColor put: BrAntColors gray4.
 	self constantAt: #defaultBackground put: Color white.
-	self
-		constantAt: #defaultBorderColor
-		put: BrGlamorousColors defaultButtonBorderColor.
-	self
-		constantAt: #defaultTextColor
-		put: BrGlamorousColors defaultButtonTextColor.
-	self
-		constantAt: #pressedBorderColor
-		put: BrGlamorousColors pressedButtonBorderColor.
-	self
-		constantAt: #hoveredBorderColor
-		put: BrGlamorousColors hoveredButtonBorderColor.
-	self
-		constantAt: #pressedTextColor
-		put: BrGlamorousColors pressedButtonTextColor.
-	self
-		constantAt: #hoveredTextColor
-		put: BrGlamorousColors hoveredButtonTextColor.
+	self constantAt: #defaultBorderColor put: BrAntColors gray4.
+	self constantAt: #defaultTextColor put: BrAntColors gray12.
+	self constantAt: #pressedBorderColor put: BrAntColors blue6.
+	self constantAt: #hoveredBorderColor put: BrAntColors blue4.
+	self constantAt: #pressedTextColor put: BrAntColors blue6.
+	self constantAt: #hoveredTextColor put: BrAntColors blue4.
 	self constantAt: #textHighlightColor put: BrGlamorousColors textHighlightColor.
-	self
-		constantAt: #fadedBackgroundColor
-		put: BrGlamorousColors fadedButtonBackgroundColor.
-	self
-		constantAt: #focusedFadedBackgroundColor
-		put: BrGlamorousColors hoveredButtonBorderColor
+
+	self constantAt: #fadedBackgroundColor put: BrAntColors gray4.
+	self constantAt: #hoveredFadedBackgroundColor put: BrAntColors gray5.
+	self constantAt: #pressedFadedBackgroundColor put: BrAntColors blue4.
+	self constantAt: #focusedFadedBackgroundColor put: BrAntColors blue3
 ]

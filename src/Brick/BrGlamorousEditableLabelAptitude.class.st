@@ -74,12 +74,12 @@ BrGlamorousEditableLabelAptitude >> editableBackground: aBackground [
 BrGlamorousEditableLabelAptitude >> initialize [
 	super initialize.
 
-	defaultBackground ifNil: [ defaultBackground := self theme status neutralBackgroundColor ].
-	focusedBackground ifNil: [ focusedBackground := self theme editor focusedBorderColor ].
-	defaultBorderColor ifNil: [ defaultBorderColor := self theme editor borderColor ].
-	focusedBorderColor ifNil: [ focusedBorderColor := self theme editor focusedBorderColor ].
+	defaultBackground ifNil: [ defaultBackground := self theme button fadedBackgroundColor ].
+	focusedBackground ifNil: [ focusedBackground := self theme button focusedFadedBackgroundColor ].
+	defaultBorderColor ifNil: [ defaultBorderColor := self theme button defaultBorderColor ].
+	focusedBorderColor ifNil: [ focusedBorderColor := self theme button pressedBorderColor ].
 	
-	defaultForeground := Color black.
+	defaultForeground := self theme label defaultTextForeground.
 	minWidth := 20.
 	self
 		addChangeProperty: #(widget constraints minWidth)
@@ -92,7 +92,7 @@ BrGlamorousEditableLabelAptitude >> initialize [
 					aStyle background: defaultBackground.
 					aStyle border: BlBorder empty ];
 				when: BrEditorModeState editable
-					style: [ :aStyle | aStyle background: Color white ];
+					style: [ :aStyle | aStyle background: self theme button defaultBackground ];
 				when: [ :aState | aState focused not and: BrEditorModeState editable ]
 					style: [ :aStyle | 
 					aStyle
@@ -102,13 +102,13 @@ BrGlamorousEditableLabelAptitude >> initialize [
 					aStyle
 						border: (BlBorder paint: focusedBorderColor width: 1) ];
 				when: [ :aState | aState hovered and: BrEditorModeState readOnly ]
-					style: [ :aStyle | aStyle background: defaultBackground darker ];
+					style: [ :aStyle | aStyle background: self theme button hoveredFadedBackgroundColor ];
 				when: [ :aState | aState focused and: BrEditorModeState readOnly ]
 					style: [ :aStyle | 
 					aStyle background: focusedBackground.
 					aStyle
-						do: [ self foreground: Color white ]
-						after: [ self foreground: self defaultForeground ] ])
+						do: [ self foreground: defaultForeground ]
+						after: [ self foreground: defaultForeground ] ])
 ]
 
 { #category : #initialization }

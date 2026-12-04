@@ -48,4 +48,6 @@ BrGlamorousEditorDarkTheme >> initializeConstants [
 	self constantAt: #enabledBreakpointBackground put: BrAntColors red6.
 	self constantAt: #disabledBreakpointBackground put: BrAntColors gray7.
 	self constantAt: #disabledBreakpointForeground put: BrAntColors gray5.
+	
+	self constantAt: #focusedReadOnlyTextForeground put: BrAntColors gray8
 ]

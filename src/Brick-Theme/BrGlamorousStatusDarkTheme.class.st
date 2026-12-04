@@ -19,12 +19,14 @@ BrGlamorousStatusDarkTheme >> initializeConstants [
 
 	self constantAt: #paleErrorBackgroundColor put: BrAntColors darkRed3.
 
-	self constantAt: #failureBackgroundColor put: BrAntColors orange6.
-	self constantAt: #failureBorderColor put: BrAntColors orange4.
+	self constantAt: #failureBackgroundColor put: BrAntColors yellow7.
+	self constantAt: #failureBorderColor put: BrAntColors yellow4.
 
 	self constantAt: #changesBackgroundColor put: BrAntColors orange4.
+
 	self constantAt: #errorTextForeground put: BrAntColors red3.
 	self constantAt: #successTextForeground put: BrAntColors darkGreen6.
-	self constantAt: #notificationBadgeBackground put: BrAntColors orange7.
+	
+	self constantAt: #notificationBadgeBackground put: BrAntColors gold6.
 	self constantAt: #notificationBadgeForeground put: BrAntColors gray1
 ]

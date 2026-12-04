@@ -25,3 +25,17 @@ BrGlamorousButtonIconDropdownAptitude >> initialize [
 	self
 		add: (BrGlamorousButtonIconAptitude newVectorIconColorAptitudeFor: [ self icon ])
 ]
+
+{ #category : #private }
+BrGlamorousButtonIconDropdownAptitude >> updateIcon [
+	self
+		widgetDo: [ :aWidget | 
+			self widgetContent
+				childNamed: self iconElementId
+				ifFound: [ :anInstalledIcon | 
+					anInstalledIcon == self icon
+						ifFalse: [ BrGlamorousButtonIconAptitude restoreIconForegroundOf: anInstalledIcon ] ]
+				ifNone: [  ].
+			super updateIcon.
+			BrGlamorousButtonIconAptitude updateIconForegroundOf: self icon in: aWidget ]
+]

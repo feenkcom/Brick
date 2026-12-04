@@ -7,12 +7,10 @@ Class {
 { #category : #initialization }
 BrGlamorousDefaultDarkTheme >> initializeConstants [
 	super initializeConstants.
-	self constantAt: #appBackground put: BrAntColors gray9.
-	self constantAt: #contentBackground put: BrAntColors gray10.
-	self constantAt: #backdropBackground put: BrAntColors gray10.
-	self
-		constantAt: #backdropEmphasisBackground
-		put: (Color fromHexString: '#B3B3B3').
+	self constantAt: #appBackground put: BrAntColors gray10.
+	self constantAt: #contentBackground put: BrAntColors gray9.
+	self constantAt: #backdropBackground put: BrAntColors gray9.
+	self constantAt: #backdropEmphasisBackground put: BrAntColors gray7.
 
 	self constantAt: #defaultShadowColor put: BrAntColors gray8.
 	self constantAt: #primaryShadowColor put: BrAntColors blue6.
@@ -20,15 +18,13 @@ BrGlamorousDefaultDarkTheme >> initializeConstants [
 	self constantAt: #primaryBorderColor put: BrAntColors blue6.
 	self constantAt: #strongBorderColor put: BrAntColors gray3.
 	self constantAt: #subtleBorderColor put: BrAntColors gray7.
-	self
-		constantAt: #newsBackgroundColor
-		put: BrAntColors orange2.
+	self constantAt: #newsBackgroundColor put: BrAntColors orange2.
 	self
 		constantAt: #expandCollapseTriangleBackgroundColor
 		put: BrGlamorousColors expandCollapseTriangleBackgroundColor.
 	self
 		constantAt: #distinctTenStrongColors
-		put: (OrderedCollection new				
+		put: (OrderedCollection new
 				add: BrAntColors red2;
 				add: BrAntColors blue2;
 				add: BrAntColors orange2;

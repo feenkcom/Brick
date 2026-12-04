@@ -7,14 +7,10 @@ Class {
 { #category : #initialization }
 BrGlamorousItemLightTheme >> initializeConstants [
 	super initializeConstants.
-	self constantAt: #selectedColor put: BrGlamorousColors selectedListItemColor.
-	self
-		constantAt: #deselectedColor
-		put: BrGlamorousColors deselectedListItemColor.
-	self constantAt: #hoveredColor put: BrGlamorousColors hoveredListItemColor.
-	self constantAt: #defaultColor put: BrGlamorousColors defaultListItemColor.
-	self
-		constantAt: #focusedBorderColor
-		put: BrGlamorousColors focusedListItemBorder.
-	self constantAt: #pressedColor put: BrGlamorousColors pressedListItemColor
+	self constantAt: #defaultColor put: Color transparent.
+	self constantAt: #selectedColor put: BrAntColors blue2.
+	self constantAt: #deselectedColor put: Color transparent.
+	self constantAt: #hoveredColor put: (BrAntColors gray4 alpha: 0.5).
+	self constantAt: #pressedColor put: (BrAntColors gray5 alpha: 0.5).
+	self constantAt: #focusedBorderColor put: BrAntColors blue3
 ]

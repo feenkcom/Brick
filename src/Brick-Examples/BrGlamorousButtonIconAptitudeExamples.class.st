@@ -22,6 +22,104 @@ BrGlamorousButtonIconAptitudeExamples >> assertIconColor: aSelector in: aScripte
 ]
 
 { #category : #examples }
+BrGlamorousButtonIconAptitudeExamples >> borderAndTextIconColors [
+	<gtExample>
+	<return: #BlScripter>
+	| aScripter aTheme aChat aGlyph aTextIcon assertColor |
+	aTheme := BrGlamorousDarkTheme new.
+	aScripter := self scripterWithTheme: aTheme.
+	aChat := BrGlamorousVectorIcons chat asElement.
+	aGlyph := BlTextElement new
+			defaultTextForeground: Color black;
+			text: 'i' asRopedText;
+			yourself.
+	aTextIcon := aGlyph asScalableElement size: 16 @ 16.
+	assertColor := [ :aLabel :aColorBlock :aSelector | 
+		aScripter
+			checkStep: [ :aStep | 
+				aStep
+					label: aLabel;
+					value: [ aColorBlock value blocResolveColorForTheme: aTheme ]
+						equals: ((aTheme button perform: aSelector) blocResolveColorForTheme: aTheme) ] ].
+	aScripter
+		doStep: [ :aStep | 
+			aStep
+				label: 'Use the chat icon';
+				// #button;
+				block: [ :aButton | aButton icon: aChat ] ].
+	assertColor
+		value: 'Use the default color for the chat border'
+		value: [ aChat border paint color ]
+		value: #defaultTextForeground.
+	aScripter mouseMoveOverStep: [ :aStep | aStep // #button ].
+	assertColor
+		value: 'Use the hover color for the chat border'
+		value: [ aChat border paint color ]
+		value: #hoveredTextColor.
+	self assert: aChat background isTransparent.
+	self assert: aChat border width equals: 1.5.
+	aScripter
+		doStep: [ :aStep | 
+			aStep
+				label: 'Replace the hovered icon with a text glyph';
+				// #button;
+				block: [ :aButton | aButton icon: aTextIcon ] ].
+	assertColor
+		value: 'Use the hover color for the nested glyph'
+		value: [ aGlyph defaultTextForeground ]
+		value: #hoveredTextColor.
+	aScripter mouseDown play.
+	assertColor
+		value: 'Use the pressed color for the nested glyph'
+		value: [ aGlyph defaultTextForeground ]
+		value: #pressedTextColor.
+	aScripter mouseUp play.
+	aScripter mouseMove
+		by: 0 @ 35;
+		play.
+	assertColor
+		value: 'Restore the default color when the pointer leaves'
+		value: [ aGlyph defaultTextForeground ]
+		value: #defaultTextForeground.
+	^ aScripter
+]
+
+{ #category : #examples }
+BrGlamorousButtonIconAptitudeExamples >> coloredVectorIconKeepsPaint [
+	<gtExample>
+	<return: #BlScripter>
+	| aScripter anIcon aGlyph aBackground aBorder |
+	aScripter := self darkTheme.
+	aGlyph := BlTextElement new
+			defaultTextForeground: Color green;
+			text: 'i' asRopedText;
+			yourself.
+	anIcon := BrGlamorousVectorIcons up asElement.
+	anIcon
+		background: Color red;
+		border: (BlBorder paint: Color blue width: 1);
+		addChild: aGlyph.
+	aBackground := anIcon background.
+	aBorder := anIcon border.
+
+	aScripter
+		doStep: [ :aStep | 
+			aStep
+				// #button;
+				block: [ :aButton | aButton icon: anIcon ] ].
+	aScripter mouseMoveOverStep: [ :aStep | aStep // #button ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				// #icon;
+				do: [ :anInstalledIcon | 
+					self assert: anInstalledIcon background == aBackground.
+					self assert: anInstalledIcon border == aBorder.
+					self assert: aGlyph defaultTextForeground equals: Color green ] ].
+	^ aScripter
+]
+
+{ #category : #examples }
 BrGlamorousButtonIconAptitudeExamples >> darkTheme [
 	<gtExample>
 	<return: #BlScripter>

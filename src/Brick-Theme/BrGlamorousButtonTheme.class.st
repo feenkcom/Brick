@@ -154,6 +154,21 @@ BrGlamorousButtonTheme >> hoveredBorderColor: aColor [
 ]
 
 { #category : #accessing }
+BrGlamorousButtonTheme >> hoveredFadedBackgroundColor [
+	^ self
+		color: [ :aTheme | aTheme button constantAtOrDefault: #hoveredFadedBackgroundColor ]
+		source: [ :aTheme | aTheme button hoveredFadedBackgroundColor ]
+]
+
+{ #category : #accessing }
+BrGlamorousButtonTheme >> hoveredFadedBackgroundColor: aColor [
+	self
+		constantAt: #hoveredFadedBackgroundColor
+		put: (aColor blocResolveColorForTheme: self theme).
+	self theme themeModified
+]
+
+{ #category : #accessing }
 BrGlamorousButtonTheme >> hoveredTextColor [
 	^ hoveredTextColor
 ]
@@ -170,29 +185,29 @@ BrGlamorousButtonTheme >> hoveredTextColor: aColor [
 BrGlamorousButtonTheme >> initializeThemeable [
 	super initializeThemeable.
 
+	defaultBackground := self
+			color: [ :aTheme | aTheme button constantAt: #defaultBackground ]
+			source: [ :aTheme | aTheme button defaultBackground ].
 	disabledBackgroundColor := self
 			color: [ :aTheme | aTheme button constantAt: #disabledBackgroundColor ]
 			source: [ :aTheme | aTheme button disabledBackgroundColor ].
 
-	defaultBackground := self
-			color: [ :aTheme | aTheme button constantAt: #defaultBackground ]
-			source: [ :aTheme | aTheme button defaultBackground ].
-
 	defaultTextForeground := self
 			color: [ :aTheme | aTheme colors primaryTextColor ]
 			source: [ :aTheme | aTheme button defaultTextForeground ].
-	disabledTextColor := self
-			color: [ :aTheme | aTheme button constantAt: #disabledTextColor ]
-			source: [ :aTheme | aTheme button disabledTextColor ].
-	pressedBorderColor := self
-			color: [ :aTheme | aTheme button constantAt: #pressedBorderColor ]
-			source: [ :aTheme | aTheme button pressedBorderColor ].
-	defaultBorderColor := self
-			color: [ :aTheme | aTheme button constantAt: #defaultBorderColor ]
-			source: [ :aTheme | aTheme button defaultBorderColor ].
 	defaultTextColor := self
 			color: [ :aTheme | aTheme button constantAt: #defaultTextColor ]
 			source: [ :aTheme | aTheme button defaultTextColor ].
+	disabledTextColor := self
+			color: [ :aTheme | aTheme button constantAt: #disabledTextColor ]
+			source: [ :aTheme | aTheme button disabledTextColor ].
+
+	defaultBorderColor := self
+			color: [ :aTheme | aTheme button constantAt: #defaultBorderColor ]
+			source: [ :aTheme | aTheme button defaultBorderColor ].
+	pressedBorderColor := self
+			color: [ :aTheme | aTheme button constantAt: #pressedBorderColor ]
+			source: [ :aTheme | aTheme button pressedBorderColor ].
 	hoveredBorderColor := self
 			color: [ :aTheme | aTheme button constantAt: #hoveredBorderColor ]
 			source: [ :aTheme | aTheme button hoveredBorderColor ].
@@ -227,6 +242,21 @@ BrGlamorousButtonTheme >> pressedBorderColor: aColor [
 		constantAt: #pressedBorderColor
 		put: (aColor blocResolveColorForTheme: self theme).
 	self initializeThemeable
+]
+
+{ #category : #accessing }
+BrGlamorousButtonTheme >> pressedFadedBackgroundColor [
+	^ self
+		color: [ :aTheme | aTheme button constantAtOrDefault: #pressedFadedBackgroundColor ]
+		source: [ :aTheme | aTheme button pressedFadedBackgroundColor ]
+]
+
+{ #category : #accessing }
+BrGlamorousButtonTheme >> pressedFadedBackgroundColor: aColor [
+	self
+		constantAt: #pressedFadedBackgroundColor
+		put: (aColor blocResolveColorForTheme: self theme).
+	self theme themeModified
 ]
 
 { #category : #accessing }
