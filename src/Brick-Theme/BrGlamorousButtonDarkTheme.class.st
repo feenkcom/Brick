@@ -17,7 +17,7 @@ BrGlamorousButtonDarkTheme >> initializeConstants [
 	self constantAt: #disabledBackgroundColor put: BrAntColors gray8.
 	self constantAt: #disabledTextColor put: BrAntColors gray5.
 	self constantAt: #disabledBorderColor put: BrAntColors gray8.
-	self constantAt: #defaultBackground put: BrAntColors gray10.
+	self constantAt: #defaultBackground put: BrAntColors gray9.
 	self constantAt: #defaultBorderColor put: BrAntColors gray8.
 	self constantAt: #defaultTextColor put: BrAntColors gray3.
 	self constantAt: #hoveredBorderColor put: BrAntColors blue4.
