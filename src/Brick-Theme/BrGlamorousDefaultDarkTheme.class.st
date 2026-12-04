@@ -13,8 +13,8 @@ BrGlamorousDefaultDarkTheme >> initializeConstants [
 	self constantAt: #backdropEmphasisBackground put: BrAntColors gray7.
 
 	self constantAt: #defaultShadowColor put: BrAntColors gray8.
-	self constantAt: #primaryShadowColor put: BrAntColors blue6.
-	self constantAt: #shadowColor put: BrGlamorousColors shadowColor.
+	self constantAt: #focusedShadowColor put: BrAntColors blue6.
+	self constantAt: #shadowColor put: BrAntColors yellow6.
 	self constantAt: #primaryBorderColor put: BrAntColors blue6.
 	self constantAt: #strongBorderColor put: BrAntColors gray3.
 	self constantAt: #subtleBorderColor put: BrAntColors gray7.

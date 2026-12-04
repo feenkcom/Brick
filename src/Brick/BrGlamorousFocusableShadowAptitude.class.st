@@ -13,10 +13,7 @@ BrGlamorousFocusableShadowAptitude >> initializeShadowStyle [
 			default: [ :aStyle :aTheme | 
 				aStyle
 					effect: (self shadow copyWithColor: (self shadow color blocResolveColorForTheme: aTheme)) ];
-			focused: [ :aStyle :aTheme | 
-				aStyle
-					effect: (self shadow
-							copyWithColor: (aTheme default primaryShadowColor blocResolveColorForTheme: aTheme)) ];
+			focused: [ :aStyle :aTheme | aStyle effect: (self shadow copyWithColor: aTheme default focusedShadowColor) ];
 			yourself.
 	self add: shadowStyle
 ]

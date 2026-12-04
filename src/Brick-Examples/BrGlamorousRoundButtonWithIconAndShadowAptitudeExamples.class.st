@@ -9,7 +9,7 @@ BrGlamorousRoundButtonWithIconAndShadowAptitudeExamples >> assertRoundButtonIn: 
 	| aTheme aShadowColor anIconColor |
 	aTheme := aScripter element theme.
 	aShadowColor := isFocused
-			ifTrue: [ aTheme default primaryShadowColor ]
+			ifTrue: [ aTheme default focusedShadowColor ]
 			ifFalse: [ aTheme default defaultShadowColor ].
 	anIconColor := isHovered
 			ifTrue: [ aTheme button hoveredTextColor ]
@@ -24,14 +24,14 @@ BrGlamorousRoundButtonWithIconAndShadowAptitudeExamples >> assertRoundButtonIn: 
 							aButton size.
 							aButton background paint color blocResolveColorForTheme: aTheme.
 							aButton border isTransparent.
-							aButton effect color blocResolveColorForTheme: aTheme.
+							aButton effect color pixelValueForDepth: 32.
 							aButton states hasState: BlElementState hovered.
 							aButton states hasState: BlElementState focused} ]
 					equals: {BlCircleGeometry.
 							20 @ 20.
 							aTheme default contentBackground blocResolveColorForTheme: aTheme.
 							true.
-							aShadowColor blocResolveColorForTheme: aTheme.
+							aShadowColor pixelValueForDepth: 32.
 							isHovered.
 							isFocused} ].
 	aScripter

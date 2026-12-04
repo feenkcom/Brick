@@ -36,7 +36,7 @@ GtBrickThemePreviewScenesExamples >> darkSceneSelectors [
 	self assert: (someSelectors includes: #methodCoderPrintResultColors).
 	self assert: (someSelectors includes: #worldSpotterColors).
 	self
-		assert: (someSelectors includes: #focusLepiterTextSnippetWithCustomPrimaryShadowColor).
+		assert: (someSelectors includes: #focusLepiterTextSnippetWithCustomFocusedShadowColor).
 	self assert: (someSelectors includes: #themeableColorRoles) not.
 	self assert: (someSelectors includes: #derivedThemeableColors) not.
 	^ someSelectors
@@ -54,7 +54,7 @@ GtBrickThemePreviewScenesExamples >> lightSceneSelectors [
 	self assert: (someSelectors includes: #methodCoderPrintResultColors).
 	self assert: (someSelectors includes: #worldSpotterColors).
 	self
-		assert: (someSelectors includes: #focusLepiterTextSnippetWithCustomPrimaryShadowColor)
+		assert: (someSelectors includes: #focusLepiterTextSnippetWithCustomFocusedShadowColor)
 				not.
 	self assert: (aProvider selectorsForThemeClass: BlTheme) isEmpty.
 	^ someSelectors
