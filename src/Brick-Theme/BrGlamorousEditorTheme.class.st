@@ -27,7 +27,6 @@ Class {
 		'completionPreviewBackground',
 		'occurrenceHighlight',
 		'sourceReferenceHighlight',
-		'',
 		'focusedReadOnlyTextForeground'
 	],
 	#category : #'Brick-Theme-Glamorous'

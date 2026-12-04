@@ -12,10 +12,16 @@ Class {
 }
 
 { #category : #initialization }
+BrGlamorousTabSwitcherWithIconAptitude >> createCommonStyleAptitude [
+	^ super createCommonStyleAptitude
+		default: [ :aStyle :aTheme | aStyle background: aTheme button defaultBackground ];
+		yourself
+]
+
+{ #category : #initialization }
 BrGlamorousTabSwitcherWithIconAptitude >> initialize [
 	super initialize.
 
-	self add: (BrGlamorousButtonIconAptitude new).
-	self addChangeProperty: #(widget geometry) with: [ 
-		BlCircleGeometry new ].
+	self add: BrGlamorousTabSwitcherIconAptitude new.
+	self addChangeProperty: #(widget geometry) with: [ BlCircleGeometry new ]
 ]
