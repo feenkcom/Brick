@@ -64,19 +64,6 @@ BrGlamorousHeaderTheme >> disabledTextColor: aColor [
 { #category : #initialization }
 BrGlamorousHeaderTheme >> initializeConstants [
 	super initializeConstants.
-	self constantAt: #textMarkupColor put: BrGlamorousColors textMarkupColor.
-	self
-		constantAt: #defaultBackgroundColor
-		put: BrGlamorousColors defaultHeaderBackgroundColor.
-	self
-		constantAt: #disabledTextColor
-		put: BrGlamorousColors disabledHeaderTextColor.
-	self
-		constantAt: #defaultTextColor
-		put: BrGlamorousColors defaultHeaderTextColor.
-	self
-		constantAt: #secondaryBackgroundColor
-		put: BrGlamorousColors secondaryHeaderBackgroundColor
 ]
 
 { #category : #initialization }
@@ -127,4 +114,18 @@ BrGlamorousHeaderTheme >> textMarkupColor: aColor [
 		constantAt: #textMarkupColor
 		put: (aColor blocResolveColorForTheme: self theme).
 	self initializeThemeable
+]
+
+{ #category : #accessing }
+BrGlamorousHeaderTheme >> titleFont [
+	^ BlThemeableFont
+		font: (self constantAtOrDefault: #titleFont)
+		source: [ :aTheme | aTheme header titleFont ]
+		forTheme: self theme
+]
+
+{ #category : #accessing }
+BrGlamorousHeaderTheme >> titleFont: aFont [
+	self constantAt: #titleFont put: aFont.
+	self theme themeModified
 ]

@@ -3,7 +3,9 @@ Class {
 	#superclass : #BlSubTheme,
 	#instVars : [
 		'color',
-		'errorColor'
+		'errorColor',
+		'hoveredColor',
+		'hoveredErrorColor'
 	],
 	#category : #'Brick-Theme-Glamorous'
 }
@@ -35,6 +37,32 @@ BrGlamorousLinkTheme >> errorColor: aColor [
 	self initializeThemeable
 ]
 
+{ #category : #accessing }
+BrGlamorousLinkTheme >> hoveredColor [
+	^ hoveredColor
+]
+
+{ #category : #accessing }
+BrGlamorousLinkTheme >> hoveredColor: aColor [
+	self
+		constantAt: #hoveredColor
+		put: (aColor blocResolveColorForTheme: self theme).
+	self initializeThemeable
+]
+
+{ #category : #accessing }
+BrGlamorousLinkTheme >> hoveredErrorColor [
+	^ hoveredErrorColor
+]
+
+{ #category : #accessing }
+BrGlamorousLinkTheme >> hoveredErrorColor: aColor [
+	self
+		constantAt: #hoveredErrorColor
+		put: (aColor blocResolveColorForTheme: self theme).
+	self initializeThemeable
+]
+
 { #category : #initialization }
 BrGlamorousLinkTheme >> initializeThemeable [
 	super initializeThemeable.
@@ -43,5 +71,11 @@ BrGlamorousLinkTheme >> initializeThemeable [
 			source: [ :aTheme | aTheme link color ].
 	errorColor := self
 			color: [ :aTheme | aTheme link constantAt: #errorColor ]
-			source: [ :aTheme | aTheme link errorColor ]
+			source: [ :aTheme | aTheme link errorColor ].
+	hoveredColor := self
+			color: [ :aTheme | aTheme link constantAtOrDefault: #hoveredColor ]
+			source: [ :aTheme | aTheme link hoveredColor ].
+	hoveredErrorColor := self
+			color: [ :aTheme | aTheme link constantAtOrDefault: #hoveredErrorColor ]
+			source: [ :aTheme | aTheme link hoveredErrorColor ]
 ]

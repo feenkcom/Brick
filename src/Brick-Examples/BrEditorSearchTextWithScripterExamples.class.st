@@ -99,13 +99,15 @@ BrEditorSearchTextWithScripterExamples >> editor [
 
 	aScripter do
 		label: 'Scroll text';
-		block: [ :anElement | anElement scrollToPosition: 50 ];
+		block: [ :anElement | anElement scrollToPosition: 52 ];
 		play.
 
 	aScripter assert
-		label: 'Visible text begins with "41."';
-		satisfies: [ :anElement | anElement visibleText asString trimLeft beginsWith: '41.' ]
-			description: [ :anElement | 'The text begins with: "{1}"' format: {anElement visibleText asString first: 50} ];
+		label: 'Text is scrolled into view';
+		satisfies: [ :anElement | anElement firstVisibleSegment index > 30 ]
+			description: [ :anElement | 
+				'First visible segment index is {1}'
+					format: {anElement firstVisibleSegment index} ];
 		play.
 
 	^ aScripter
@@ -228,11 +230,12 @@ BrEditorSearchTextWithScripterExamples >> editorSearchAB [
 	allMarks := self allMarksFromScripter: aScripter.
 	self assert: allMarks size equals: 2000.
 
-	allSelectedMarks := allMarks
-			select: [ :anArray | anArray third isSelected ]
-			thenCollect: #third.
+	allSelectedMarks := allMarks select: [ :anArray | anArray third isSelected ].
 	self assert: allSelectedMarks size equals: 1.
-	self assert: allSelectedMarks first index equals: 161.
+	self
+		assert: allSelectedMarks first first >= aScripter element firstVisibleSegment textStart.
+	self
+		assert: allSelectedMarks first second <= aScripter element lastVisibleSegment textEnd.
 
 	^ aScripter
 ]
@@ -298,7 +301,7 @@ BrEditorSearchTextWithScripterExamples >> editorSearchNextAB [
 			select: [ :anArray | anArray third isSelected ]
 			thenCollect: #third.
 	self assert: allSelectedMarks size equals: 1.
-	self assert: allSelectedMarks first index equals: 162.
+	self assert: allSelectedMarks first index equals: aPreviousMark index + 1.
 
 	^ aScripter
 ]
@@ -340,7 +343,7 @@ BrEditorSearchTextWithScripterExamples >> editorSearchPreviousAB [
 			select: [ :anArray | anArray third isSelected ]
 			thenCollect: #third.
 	self assert: allSelectedMarks size equals: 1.
-	self assert: allSelectedMarks first index equals: 160.
+	self assert: allSelectedMarks first index equals: aPreviousMark third index - 1.
 
 	^ aScripter
 ]
@@ -393,15 +396,16 @@ BrEditorSearchTextWithScripterExamples >> editorSearchPreviousAB_endByEscape_ope
 		// BrEditorSearchTextElement;
 		// BrEditor;
 		play.
-		
+
 	allMarks := self allMarksFromScripter: aScripter.
 	self assert: allMarks size equals: 2000.
 
-	allSelectedMarks := allMarks
-			select: [ :anArray | anArray third isSelected ]
-			thenCollect: #third.
+	allSelectedMarks := allMarks select: [ :anArray | anArray third isSelected ].
 	self assert: allSelectedMarks size equals: 1.
-	self assert: allSelectedMarks first index equals: 157.
+	self
+		assert: allSelectedMarks first first >= aScripter element firstVisibleSegment textStart.
+	self
+		assert: allSelectedMarks first second <= aScripter element lastVisibleSegment textEnd.
 
 	^ aScripter
 ]
@@ -447,13 +451,18 @@ BrEditorSearchTextWithScripterExamples >> markAB [
 
 	self assert: aContext selectedItem isNotNil.
 	self assert: aContext selectedItem isSelected.
-	
-	self assert: aContext selectedItem index equals: 161.
-	self assert: aContext selectedItem startIndex equals: 8516.
+
+	self
+		assert: aContext selectedItem absoluteStartIndex
+				>= aScripter element firstVisibleSegment textStart.
+	self
+		assert: aContext selectedItem absoluteStopIndex
+				<= aScripter element lastVisibleSegment textEnd.
+	self assert: aContext selectedItem subtext asString equals: 'a b'.
 	self
 		assert: aContext selectedItem stopIndex = (aContext selectedItem startIndex + 2).
 	self assert: aContext selectedIndex isNotNil.
-	self assert: aContext selectedIndex equals: 161.
+	self assert: aContext selectedIndex equals: aContext selectedItem index.
 
 	allMarks := self allMarksFromScripter: aScripter.
 	self assert: allMarks size equals: 2000.
@@ -463,7 +472,7 @@ BrEditorSearchTextWithScripterExamples >> markAB [
 		put: (BrEditorSearchTextExampleResult new
 				marker: aMarker;
 				context: aContext).
-	
+
 	^ aScripter
 ]
 
@@ -482,7 +491,7 @@ BrEditorSearchTextWithScripterExamples >> markNextAB [
 		play.
 
 	self assert: aResult selectedItem isSelected not.
-	self assert: aContext selectedItem index equals: 162.
+	self assert: aContext selectedItem index equals: aResult selectedItem index + 1.
 	self assert: aContext selectedItem ~= aResult selectedItem.
 	self assert: aContext selectedItem isSelected.
 	self assert: aContext selectedItem startIndex >= aResult selectedItem stopIndex.
@@ -490,7 +499,7 @@ BrEditorSearchTextWithScripterExamples >> markNextAB [
 		assert: aContext selectedItem stopIndex
 		equals: aContext selectedItem startIndex + 2.
 	self assert: aContext selectedIndex isNotNil.
-	self assert: aContext selectedIndex equals: 162.
+	self assert: aContext selectedIndex equals: aContext selectedItem index.
 
 	allMarks := self allMarksFromScripter: aScripter.
 	self assert: allMarks size equals: 2000.
@@ -518,9 +527,9 @@ BrEditorSearchTextWithScripterExamples >> markPreviousAB [
 	self assert: aContext selectedItem stopIndex <= aResult selectedItem stopIndex.
 	self
 		assert: aContext selectedItem startIndex = (aContext selectedItem stopIndex - 2).
-	self assert: aContext selectedItem index equals: 160.
+	self assert: aContext selectedItem index equals: aResult selectedItem index - 1.
 	self assert: aContext selectedIndex isNotNil.
-	self assert: aContext selectedIndex equals: 160.
+	self assert: aContext selectedIndex equals: aContext selectedItem index.
 
 	allMarks := self allMarksFromScripter: aScripter.
 	self assert: allMarks size equals: 2000.

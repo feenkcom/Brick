@@ -13,7 +13,7 @@ BrGlamorousLinkButtonLabelAptitude >> initialize [
 
 	self
 		weight: 400;
-		glamorousCodeFont.
+		defaultFont: self theme editor defaultCodeFont.
 		
 	"self add: (labelLook := BrStyleCommonLook new
 		@ labelElement;

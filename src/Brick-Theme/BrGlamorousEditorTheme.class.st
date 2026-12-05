@@ -121,7 +121,7 @@ BrGlamorousEditorTheme >> focusedBorderColor: aColor [
 	self initializeThemeable
 ]
 
-{ #category : #accessing }
+{ #category : #'as yet unclassified' }
 BrGlamorousEditorTheme >> focusedReadOnlyTextForeground [
 	^ focusedReadOnlyTextForeground
 ]

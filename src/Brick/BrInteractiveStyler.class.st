@@ -45,6 +45,6 @@ BrInteractiveStyler >> styles: theStyles [
 BrInteractiveStyler >> when: aStateBlock style: aStyleBlock [
 	| aTargetState |
 	
-	aTargetState := aStateBlock gtValueWithArgs: { self state }.
+	aTargetState := aStateBlock valueWithEnoughArguments: { self state }.
 	self addState: aTargetState action: aStyleBlock
 ]

@@ -8,7 +8,7 @@ Class {
 BrGlamorousDefaultLightTheme >> initializeConstants [
 	super initializeConstants.
 	self constantAt: #defaultShadowColor put: BrGlamorousColors defaultShadowColor.
-	self constantAt: #primaryShadowColor put: BrGlamorousColors primaryBorderColor.
+	self constantAt: #focusedShadowColor put: BrGlamorousColors primaryBorderColor.
 	self constantAt: #primaryBorderColor put: BrGlamorousColors primaryBorderColor.
 	self constantAt: #strongBorderColor put: BrGlamorousColors darkBorderColor.
 	self

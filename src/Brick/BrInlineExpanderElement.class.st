@@ -61,7 +61,7 @@ BrInlineExpanderElement >> toggleAction: aBlock [
 
 	self viewModel action: [ :aWidget :aButtonModel :anEvent |
 		self toggleExpanded.
-		aBlock gtValueWithArgs: {
+		aBlock valueWithEnoughArguments: {
 			aWidget.
 			aButtonModel.
 			anEvent

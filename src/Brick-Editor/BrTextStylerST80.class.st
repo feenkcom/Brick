@@ -94,116 +94,235 @@ BrTextStylerST80 class >> foregroundAttribute: aPaint [
 { #category : #'style tables' }
 BrTextStylerST80 class >> glamorousStyleTable [
 	<styleTable: 'Glamorous'>
-	^#(
-			"(symbol color [emphasisSymbolOrArray [textStyleName [pixelHeight]]])" 
-			(default 								black)
-			(invalid 									red)
-			(excessCode 							red)
-			(comment 								(gray darker))
-			(unfinishedComment 					(red muchDarker))
-			(#'$' 									(red muchDarker))
-			(character 								(red muchDarker))
-			(integer 								(red muchDarker))
-			(number 								(red muchDarker)) 
-			(#- 										(red muchDarker))
-			(symbol 								(magenta muchDarker)) 
-			(stringSymbol 							(magenta muchDarker)) 
-			(literalArray 							(magenta muchDarker))
-			(string 									(magenta muchDarker) normal)
-			(unfinishedString 						red normal)
-			(assignment 							nil)
-			(ansiAssignment 						nil)
-			(literal 									nil italic)
-			(keyword 								(black))
-			(binary 									(black)) 
-			(unary 									(black))
-			(incompleteIdentifier 				(gray muchDarker))
-			(incompleteKeyword 					(gray muchDarker))
-			(incompleteBinary 						(gray muchDarker)) 
-			(incompleteUnary 						(gray muchDarker))
-			(undefinedIdentifier 					red)
-			(undefinedKeyword 						red)
-			(undefinedBinary 						red) 
-			(undefinedUnary 						red) 
-			(patternKeyword 						nil bold)
-			(patternBinary 							nil bold)
-			(patternUnary 							nil bold) 
-			(#self 									(cyan muchDarker ))
-			(#super 								(cyan muchDarker ))
-			(#true 									(red muchDarker))
-			(#false 									(red muchDarker))
-			(#nil 									(red muchDarker))
-			(#thisContext 							(cyan muchDarker ))
-			(#return 								(cyan muchDarker ))
-			(patternArg 							(blue muchDarker)) 
-			(methodArg 							(blue muchDarker))
-			(blockPatternArg 						(blue muchDarker))
-			(blockArg 								(blue muchDarker))
-			(argument 								(blue muchDarker))
-			(blockArgColon 						black)
-			(leftParenthesis 						black)
-			(rightParenthesis 						black)
-			(leftParenthesis1 						(green muchDarker))
-			(rightParenthesis1 						(green muchDarker))
-			(leftParenthesis2 						(magenta muchDarker))
-			(rightParenthesis2 						(magenta muchDarker))
-			(leftParenthesis3 						(red muchDarker))
-			(rightParenthesis3 						(red muchDarker))
-			(leftParenthesis4 						(green darker))
-			(rightParenthesis4 						(green darker))
-			(leftParenthesis5 						(orange darker))
-			(rightParenthesis5 						(orange darker))
-			(leftParenthesis6 						(magenta darker))
-			(rightParenthesis6 						(magenta darker))
-			(leftParenthesis7 						blue)
-			(rightParenthesis7 						blue)
-			(blockStart 								black)
-			(blockEnd 								black)
-			(blockStart1 							(green muchDarker))
-			(blockEnd1 								(green muchDarker))
-			(blockStart2 							(magenta muchDarker))
-			(blockEnd2 								(magenta muchDarker))
-			(blockStart3 							(red muchDarker))
-			(blockEnd3 								(red muchDarker))
-			(blockStart4 							(green darker))
-			(blockEnd4 								(green darker))
-			(blockStart5 							(orange darker))
-			(blockEnd5 								(orange darker))
-			(blockStart6 							(magenta darker))
-			(blockEnd6 								(magenta darker))
-			(blockStart7 							blue)
-			(blockEnd7 								blue) 
-			(arrayStart 								black)
-			(arrayEnd 								black)
-			(arrayStart1 							black)
-			(arrayEnd1 								black)
-			(leftBrace 								black)
-			(rightBrace 								black)
-			(cascadeSeparator 					black)
-			(statementSeparator 					black)
-			(externalCallType 						black)
-			(externalCallTypePointerIndicator 		black)
-			(primitiveOrExternalCallStart 			black bold)
-			(primitiveOrExternalCallEnd 			black bold)
-			(methodTempBar 						(black))
-			(blockTempBar 						(black))
-			(blockArgsBar 							(black))
-			(primitive 								(green muchDarker))
-			(pragmaKeyword 						(green muchDarker))
-			(pragmaUnary 							(green muchDarker))
-			(pragmaBinary 							(green muchDarker)) 
-			(externalFunctionCallingConvention 	(green muchDarker) bold)
-			(module 								(green muchDarker) bold)
-			(blockTempVar 						(blue muchDarker))
-			(blockPatternTempVar 					(blue muchDarker))
-			(instVar 								(blue muchDarker))
-			(workspaceVar 							(blue muchDarker))
-			(tempVar 								(blue muchDarker))
-			(patternTempVar 						(blue muchDarker))
-			(poolConstant 							(blue muchDarker))
-			(classVar 								(blue muchDarker))
-			(globalVar 								(blue muchDarker)))
-
+	| aTheme anEditorTheme aDefaultForeground someNestingColors |
+	aTheme := BlTheme default.
+	anEditorTheme := aTheme editor.
+	aDefaultForeground := anEditorTheme defaultTextForeground.
+	someNestingColors := aTheme default distinctTenStrongColors.
+	^ {{#default.
+			aDefaultForeground}.
+		{#invalid.
+			anEditorTheme pharoErrorTokenForeground}.
+		{#excessCode.
+			anEditorTheme pharoErrorTokenForeground}.
+		{#comment.
+			anEditorTheme pharoCommentForeground}.
+		{#unfinishedComment.
+			anEditorTheme pharoErrorTokenForeground}.
+		{#'$'.
+			anEditorTheme pharoCharacterLiteralForeground}.
+		{#character.
+			anEditorTheme pharoCharacterLiteralForeground}.
+		{#integer.
+			anEditorTheme pharoNumberLiteralForeground}.
+		{#number.
+			anEditorTheme pharoNumberLiteralForeground}.
+		{#-.
+			anEditorTheme pharoNumberLiteralForeground}.
+		{#symbol.
+			anEditorTheme pharoSymbolLiteralForeground}.
+		{#stringSymbol.
+			anEditorTheme pharoSymbolLiteralForeground}.
+		{#literalArray.
+			anEditorTheme pharoSymbolLiteralForeground}.
+		{#string.
+			anEditorTheme pharoStringLiteralForeground.
+			#normal}.
+		{#unfinishedString.
+			anEditorTheme pharoErrorTokenForeground.
+			#normal}.
+		{#assignment.
+			nil}.
+		{#ansiAssignment.
+			nil}.
+		{#literal.
+			nil.
+			#italic}.
+		{#keyword.
+			aDefaultForeground}.
+		{#binary.
+			aDefaultForeground}.
+		{#unary.
+			aDefaultForeground}.
+		{#incompleteIdentifier.
+			anEditorTheme pharoUndeclaredVariableForeground}.
+		{#incompleteKeyword.
+			anEditorTheme pharoCommentForeground}.
+		{#incompleteBinary.
+			anEditorTheme pharoCommentForeground}.
+		{#incompleteUnary.
+			anEditorTheme pharoCommentForeground}.
+		{#undefinedIdentifier.
+			anEditorTheme pharoUndeclaredVariableForeground}.
+		{#undefinedKeyword.
+			anEditorTheme pharoErrorTokenForeground}.
+		{#undefinedBinary.
+			anEditorTheme pharoErrorTokenForeground}.
+		{#undefinedUnary.
+			anEditorTheme pharoErrorTokenForeground}.
+		{#patternKeyword.
+			nil.
+			#bold}.
+		{#patternBinary.
+			nil.
+			#bold}.
+		{#patternUnary.
+			nil.
+			#bold}.
+		{#self.
+			anEditorTheme pharoSelfVariableForeground}.
+		{#super.
+			anEditorTheme pharoSuperVariableForeground}.
+		{#true.
+			anEditorTheme pharoBooleanLiteralForeground}.
+		{#false.
+			anEditorTheme pharoBooleanLiteralForeground}.
+		{#nil.
+			anEditorTheme pharoNilLiteralForeground}.
+		{#thisContext.
+			anEditorTheme pharoThisContextVariableForeground}.
+		{#return.
+			anEditorTheme pharoReturnArrowForeground}.
+		{#patternArg.
+			anEditorTheme pharoDeclaredVariableForeground}.
+		{#methodArg.
+			anEditorTheme pharoDeclaredVariableForeground}.
+		{#blockPatternArg.
+			anEditorTheme pharoDeclaredVariableForeground}.
+		{#blockArg.
+			anEditorTheme pharoDeclaredVariableForeground}.
+		{#argument.
+			anEditorTheme pharoDeclaredVariableForeground}.
+		{#blockArgColon.
+			aDefaultForeground}.
+		{#leftParenthesis.
+			aDefaultForeground}.
+		{#rightParenthesis.
+			aDefaultForeground}.
+		{#leftParenthesis1.
+			someNestingColors at: 2}.
+		{#rightParenthesis1.
+			someNestingColors at: 2}.
+		{#leftParenthesis2.
+			someNestingColors at: 3}.
+		{#rightParenthesis2.
+			someNestingColors at: 3}.
+		{#leftParenthesis3.
+			someNestingColors at: 4}.
+		{#rightParenthesis3.
+			someNestingColors at: 4}.
+		{#leftParenthesis4.
+			someNestingColors at: 5}.
+		{#rightParenthesis4.
+			someNestingColors at: 5}.
+		{#leftParenthesis5.
+			someNestingColors at: 6}.
+		{#rightParenthesis5.
+			someNestingColors at: 6}.
+		{#leftParenthesis6.
+			someNestingColors at: 7}.
+		{#rightParenthesis6.
+			someNestingColors at: 7}.
+		{#leftParenthesis7.
+			someNestingColors at: 8}.
+		{#rightParenthesis7.
+			someNestingColors at: 8}.
+		{#blockStart.
+			aDefaultForeground}.
+		{#blockEnd.
+			aDefaultForeground}.
+		{#blockStart1.
+			someNestingColors at: 2}.
+		{#blockEnd1.
+			someNestingColors at: 2}.
+		{#blockStart2.
+			someNestingColors at: 3}.
+		{#blockEnd2.
+			someNestingColors at: 3}.
+		{#blockStart3.
+			someNestingColors at: 4}.
+		{#blockEnd3.
+			someNestingColors at: 4}.
+		{#blockStart4.
+			someNestingColors at: 5}.
+		{#blockEnd4.
+			someNestingColors at: 5}.
+		{#blockStart5.
+			someNestingColors at: 6}.
+		{#blockEnd5.
+			someNestingColors at: 6}.
+		{#blockStart6.
+			someNestingColors at: 7}.
+		{#blockEnd6.
+			someNestingColors at: 7}.
+		{#blockStart7.
+			someNestingColors at: 8}.
+		{#blockEnd7.
+			someNestingColors at: 8}.
+		{#arrayStart.
+			aDefaultForeground}.
+		{#arrayEnd.
+			aDefaultForeground}.
+		{#arrayStart1.
+			aDefaultForeground}.
+		{#arrayEnd1.
+			aDefaultForeground}.
+		{#leftBrace.
+			aDefaultForeground}.
+		{#rightBrace.
+			aDefaultForeground}.
+		{#cascadeSeparator.
+			aDefaultForeground}.
+		{#statementSeparator.
+			aDefaultForeground}.
+		{#externalCallType.
+			aDefaultForeground}.
+		{#externalCallTypePointerIndicator.
+			aDefaultForeground}.
+		{#primitiveOrExternalCallStart.
+			aDefaultForeground.
+			#bold}.
+		{#primitiveOrExternalCallEnd.
+			aDefaultForeground.
+			#bold}.
+		{#methodTempBar.
+			aDefaultForeground}.
+		{#blockTempBar.
+			aDefaultForeground}.
+		{#blockArgsBar.
+			aDefaultForeground}.
+		{#primitive.
+			anEditorTheme pharoPragmaForeground}.
+		{#pragmaKeyword.
+			anEditorTheme pharoPragmaForeground}.
+		{#pragmaUnary.
+			anEditorTheme pharoPragmaForeground}.
+		{#pragmaBinary.
+			anEditorTheme pharoPragmaForeground}.
+		{#externalFunctionCallingConvention.
+			anEditorTheme pharoPragmaForeground.
+			#bold}.
+		{#module.
+			anEditorTheme pharoPragmaForeground.
+			#bold}.
+		{#blockTempVar.
+			anEditorTheme pharoDeclaredVariableForeground}.
+		{#blockPatternTempVar.
+			anEditorTheme pharoDeclaredVariableForeground}.
+		{#instVar.
+			anEditorTheme pharoDeclaredVariableForeground}.
+		{#workspaceVar.
+			anEditorTheme pharoDeclaredVariableForeground}.
+		{#tempVar.
+			anEditorTheme pharoDeclaredVariableForeground}.
+		{#patternTempVar.
+			anEditorTheme pharoDeclaredVariableForeground}.
+		{#poolConstant.
+			anEditorTheme pharoDeclaredVariableForeground}.
+		{#classVar.
+			anEditorTheme pharoDeclaredVariableForeground}.
+		{#globalVar.
+			anEditorTheme pharoDeclaredVariableForeground}}
 ]
 
 { #category : #initialization }

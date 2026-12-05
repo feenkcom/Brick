@@ -59,7 +59,7 @@ BrTextHoverProtoAttribute >> performEnterAction: anEvent in: aTextEditor [
 		findAttribute: self
 		indicesDo: [ :st :nd | 
 			enterAction
-				gtValueWithArgs: {anEvent currentTarget text from: st to: nd.
+				valueWithEnoughArguments: {anEvent currentTarget text from: st to: nd.
 						anEvent currentTarget.
 						aTextEditor.
 						anEvent} ]
@@ -76,7 +76,7 @@ BrTextHoverProtoAttribute >> performLeaveAction: anEvent in: aTextEditor [
 		findAttribute: self
 		indicesDo: [ :st :nd | 
 			leaveAction
-				gtValueWithArgs: {
+				valueWithEnoughArguments: {
 						anEvent currentTarget text from: st to: nd. "first we pass text"
 						anEvent currentTarget. "then the text piece (word) element"
 						aTextEditor. "then the whole editor element"

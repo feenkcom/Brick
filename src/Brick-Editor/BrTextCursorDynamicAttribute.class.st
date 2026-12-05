@@ -59,7 +59,7 @@ BrTextCursorDynamicAttribute >> performEnterAction: anEvent in: aTextEditor [
 
 	isInside := true.
 	
-	enterAction gtValueWithArgs: {
+	enterAction valueWithEnoughArguments: {
 		aTextEditor. "then the whole editor element"
 		anEvent. "the event itself"
 		anEvent attributeStart.
@@ -73,7 +73,7 @@ BrTextCursorDynamicAttribute >> performLeaveAction: anEvent in: aTextEditor [
 
 	isInside := false.
 
-	leaveAction gtValueWithArgs: {
+	leaveAction valueWithEnoughArguments: {
 		aTextEditor. "then the whole editor element"
 		anEvent. "the event itself"
 		anEvent attributeStart.

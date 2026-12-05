@@ -34,7 +34,7 @@ BrButtonModel >> action [
 ]
 
 { #category : #'api - widget' }
-BrButtonModel >> action: aBlockOrSymbolOrValuable [
+BrButtonModel >> action: aValuable [
 	"An action can be a block with three optional parameters:
 	 - a UI element to which this button model is attached
 	 - this button model
@@ -48,14 +48,14 @@ BrButtonModel >> action: aBlockOrSymbolOrValuable [
 	Button action must not be nil"
 
 	self
-		assert: [ aBlockOrSymbolOrValuable isNotNil ]
+		assert: [ aValuable isNotNil ]
 		description: [ 'Button action must not be nil' ].
 
-	action := aBlockOrSymbolOrValuable
+	action := aValuable
 ]
 
 { #category : #'api - widget' }
-BrButtonModel >> actionWithModifiers: aBlockOrSymbolOrValuable [
+BrButtonModel >> actionWithModifiers: aValuable [
 	"Add an action that is executed when clicked with modifiers.
 	An action can be a block with three optional parameters:
 	 - a UI element to which this button model is attached
@@ -70,10 +70,10 @@ BrButtonModel >> actionWithModifiers: aBlockOrSymbolOrValuable [
 	Button action must not be nil"
 
 	self
-		assert: [ aBlockOrSymbolOrValuable isNotNil ]
+		assert: [ aValuable isNotNil ]
 		description: [ 'Button action wit modifiers must not be nil' ].
 
-	actionsWithModifiers := self actionsWithModifiers copyWith: aBlockOrSymbolOrValuable
+	actionsWithModifiers := self actionsWithModifiers copyWith: aValuable
 ]
 
 { #category : #'api - widget' }
@@ -120,7 +120,7 @@ BrButtonModel >> clickWithModifiersEvent: anEvent [
 	(self widget states hasState: BlElementState disabled) ifTrue: [ ^ self ].
 	
 	self actionsWithModifiers do: [ :eachAction |
-		eachAction gtValueWithArgs: { self widget . self . anEvent } ]
+		eachAction valueWithEnoughArguments: { self widget . self . anEvent } ]
 ]
 
 { #category : #'mouse handlers' }
@@ -129,7 +129,7 @@ BrButtonModel >> clickWithoutModifiersEvent: anEvent [
 	
 	(self widget states hasState: BlElementState disabled) ifTrue: [ ^ self ].
 	
-	self action gtValueWithArgs: { self widget . self . anEvent }
+	self action valueWithEnoughArguments: { self widget . self . anEvent }
 ]
 
 { #category : #initialization }

@@ -65,6 +65,6 @@ BrStyleAptitude >> styleFor: anElementState [
 BrStyleAptitude >> when: aStateBlock style: aStyleBlock [
 	| aTargetState |
 	
-	aTargetState := aStateBlock gtValueWithArgs: { self state }.
+	aTargetState := aStateBlock valueWithEnoughArguments: { self state }.
 	aStyleBlock value: (self styleFor: aTargetState)
 ]

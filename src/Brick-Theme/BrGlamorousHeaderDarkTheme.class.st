@@ -8,6 +8,13 @@ Class {
 BrGlamorousHeaderDarkTheme >> initializeConstants [
 	super initializeConstants.
 
+	self
+		constantAt: #titleFont
+		put: (BlFont new
+				familyName: 'Source Sans Pro';
+				fontSize: 19;
+				weightBold;
+				yourself).
 	self constantAt: #textMarkupColor put: Color gray.
 	self constantAt: #defaultBackgroundColor put: BrAntColors gray9.
 	self constantAt: #disabledTextColor put: Color gray.

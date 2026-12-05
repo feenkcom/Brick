@@ -28,7 +28,7 @@ BrGlamorousRoundButtonWithIconAndShadowAptitude >> initialize [
 					background: aTheme default contentBackground;
 					border: BlBorder empty;
 					effect: (self shadowWithColor: aTheme default defaultShadowColor) ];
-			focused: [ :aStyle :aTheme | aStyle effect: (self shadowWithColor: aTheme default primaryShadowColor) ];
+			focused: [ :aStyle :aTheme | aStyle effect: (self shadowWithColor: aTheme default focusedShadowColor) ];
 			yourself.
 	self add: buttonStyle
 ]

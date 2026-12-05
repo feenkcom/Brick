@@ -4,17 +4,93 @@ Class {
 	#category : #'Brick-Button - Support'
 }
 
+{ #category : #private }
+BrGlamorousButtonIconAptitude class >> iconForegroundRoles [
+	^ {BlElementState disabled -> #disabledTextColor.
+		BlElementState selected -> #hoveredTextColor.
+		BlElementState pressed -> #pressedTextColor.
+		BlElementState hovered -> #hoveredTextColor.
+		BlElementState default -> #defaultTextForeground}
+]
+
+{ #category : #private }
+BrGlamorousButtonIconAptitude class >> iconPaintActionsFor: anIcon [
+	| aBlackBackground |
+	aBlackBackground := Color black asBlBackground.
+	^ Array
+		streamContents: [ :aStream | 
+			anIcon
+				withAllChildrenBreadthFirstDo: [ :anElement | 
+					| aBackground aBorder |
+					aBackground := anElement background.
+					aBackground = aBlackBackground
+						ifTrue: [ aStream
+								nextPut: [ :aPaint | anElement background: (aPaint ifNil: [ aBackground ]) ] ].
+					aBorder := anElement border.
+					aBorder paint = aBlackBackground paint
+						ifTrue: [ aStream
+								nextPut: [ :aPaint | 
+									anElement
+										border: (aPaint ifNil: [ aBorder ] ifNotNil: [ aBorder copyWithPaint: aPaint ]) ] ].
+					((anElement isKindOf: BlTextElement)
+						and: [ anElement defaultTextForeground = Color black ])
+						ifTrue: [ aStream
+								nextPut: [ :aPaint | anElement defaultTextForeground: (aPaint ifNil: [ Color black ]) ] ] ] ]
+]
+
 { #category : #'instance creation' }
 BrGlamorousButtonIconAptitude class >> newVectorIconColorAptitudeFor: anIconBlock [
-	^ BrLazyStyleCommonAptitude new
-		@ anIconBlock;
-		@ [ :anIcon | anIcon geometry isKindOf: BlSvgPath ];
-		default: [ :aStyle :aTheme | aStyle background: aTheme button defaultTextForeground ];
-		hovered: [ :aStyle :aTheme | aStyle background: aTheme button hoveredTextColor ];
-		pressed: [ :aStyle :aTheme | aStyle background: aTheme button pressedTextColor ];
-		disabled: [ :aStyle :aTheme | aStyle background: aTheme button disabledTextColor ];
-		selected: [ :aStyle :aTheme | aStyle background: aTheme button hoveredTextColor ];
-		yourself
+	| anAptitude aThemeHandler |
+	anAptitude := BrAptitude new.
+	aThemeHandler := BlEventHandler
+			on: BlElementThemeChanged
+			do: [ self updateIconForegroundOf: anIconBlock value in: anAptitude widget ].
+	anAptitude
+		addChange: (BrLookChange new
+				up: [ :aLook | 
+					| aWidget |
+					aWidget := aLook widget.
+					self iconForegroundRoles
+						do: [ :aRole | 
+							aRole key
+								optionalEventHandlerDo: [ :aHandler | 
+									(aWidget hasEventHandler: aHandler)
+										ifFalse: [ aWidget addEventHandler: aHandler ] ] ].
+					aWidget states announcer
+						when: #statesChanged
+						do: [ self updateIconForegroundOf: anIconBlock value in: aWidget ]
+						for: aLook.
+					aWidget addEventHandler: aThemeHandler ];
+				down: [ :aLook | 
+					aLook widget states announcer unsubscribe: aLook.
+					aLook widget removeEventHandler: aThemeHandler.
+					self restoreIconForegroundOf: anIconBlock value ];
+				yourself).
+	^ anAptitude
+]
+
+{ #category : #private }
+BrGlamorousButtonIconAptitude class >> restoreIconForegroundOf: anIcon [
+	anIcon userData
+		at: #brIconForegroundPaintActions
+		ifPresent: [ :somePaintActions | 
+			somePaintActions do: [ :anAction | anAction value: nil ].
+			anIcon userData removeKey: #brIconForegroundPaintActions ]
+]
+
+{ #category : #private }
+BrGlamorousButtonIconAptitude class >> updateIconForegroundOf: anIcon in: aButton [
+	| somePaintActions someStates aColorRole aForeground |
+	somePaintActions := anIcon userData
+			at: #brIconForegroundPaintActions
+			ifAbsentPut: [ self iconPaintActionsFor: anIcon ].
+	somePaintActions ifEmpty: [ ^ self ].
+
+	someStates := aButton states allStates.
+	aColorRole := self iconForegroundRoles
+			detect: [ :aRole | aRole key matches: someStates ].
+	aForeground := aButton theme button perform: aColorRole value.
+	somePaintActions do: [ :anAction | anAction value: aForeground ]
 ]
 
 { #category : #initialization }
@@ -35,14 +111,14 @@ BrGlamorousButtonIconAptitude >> initialize [
 
 { #category : #private }
 BrGlamorousButtonIconAptitude >> updateIcon [
-	super updateIcon.
-	(self icon geometry isKindOf: BlSvgPath) ifTrue: [ ^ self ].
 	self
-		widgetDo: [ :aButton | 
-			self class
-				replaceBlackPaintIn: self icon
-				with: aButton theme button defaultTextForeground
-				matching: [ :anElement | 
-					(anElement geometry isKindOf: BlSvgPath)
-						or: [ anElement isKindOf: BlTextElement ] ] ]
+		widgetDo: [ :aWidget | 
+			self widgetContent
+				childNamed: #icon
+				ifFound: [ :anInstalledIcon | 
+					anInstalledIcon == self icon
+						ifFalse: [ self class restoreIconForegroundOf: anInstalledIcon ] ]
+				ifNone: [  ].
+			super updateIcon.
+			self class updateIconForegroundOf: self icon in: aWidget ]
 ]

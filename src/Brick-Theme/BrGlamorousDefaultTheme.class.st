@@ -16,7 +16,8 @@ Class {
 		'navigationBackground',
 		'appBackground',
 		'backdropEmphasisBackground',
-		'primaryShadowColor'
+		'primaryShadowColor',
+		'focusedShadowColor'
 	],
 	#category : #'Brick-Theme-Glamorous'
 }
@@ -103,6 +104,21 @@ BrGlamorousDefaultTheme >> expandCollapseTriangleBackgroundColor: aColor [
 	self initializeThemeable
 ]
 
+{ #category : #accessing }
+BrGlamorousDefaultTheme >> focusedShadowColor [
+	^ focusedShadowColor
+		ifNil: [ self initializeThemeable.
+			focusedShadowColor ]
+]
+
+{ #category : #accessing }
+BrGlamorousDefaultTheme >> focusedShadowColor: aColor [
+	self
+		constantAt: #focusedShadowColor
+		put: (aColor blocResolveColorForTheme: self theme).
+	self theme themeModified
+]
+
 { #category : #initialization }
 BrGlamorousDefaultTheme >> initializeThemeable [
 	super initializeThemeable.
@@ -129,9 +145,9 @@ BrGlamorousDefaultTheme >> initializeThemeable [
 	defaultShadowColor := self
 			color: [ :aTheme | aTheme default constantAt: #defaultShadowColor ]
 			source: [ :aTheme | aTheme default defaultShadowColor ].
-	primaryShadowColor := self
-			color: [ :aTheme | aTheme default constantAt: #primaryShadowColor ]
-			source: [ :aTheme | aTheme default primaryShadowColor ].
+	focusedShadowColor := self
+			color: [ :aTheme | aTheme default constantAtOrDefault: #focusedShadowColor ]
+			source: [ :aTheme | aTheme default focusedShadowColor ].
 	primaryBorderColor := self
 			color: [ :aTheme | aTheme default constantAt: #primaryBorderColor ]
 			source: [ :aTheme | aTheme default primaryBorderColor ].
@@ -200,15 +216,12 @@ BrGlamorousDefaultTheme >> primaryBorderColor: aColor [
 
 { #category : #accessing }
 BrGlamorousDefaultTheme >> primaryShadowColor [
-	^ primaryShadowColor
+	^ self focusedShadowColor
 ]
 
 { #category : #accessing }
 BrGlamorousDefaultTheme >> primaryShadowColor: aColor [
-	self
-		constantAt: #primaryShadowColor
-		put: (aColor blocResolveColorForTheme: self theme).
-	self initializeThemeable
+	self focusedShadowColor: aColor
 ]
 
 { #category : #accessing }
