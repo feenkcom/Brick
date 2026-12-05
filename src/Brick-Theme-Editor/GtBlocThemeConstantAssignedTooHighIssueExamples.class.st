@@ -5,27 +5,24 @@ Class {
 }
 
 { #category : #examples }
-GtBlocThemeConstantAssignedTooHighIssueExamples >> darkDiffWithInheritedSelectionBorder [
+GtBlocThemeConstantAssignedTooHighIssueExamples >> darkDiffWithSelectedBorderColor [
 	<gtExample>
 	<return: #BrGlamorousDarkTheme>
-	| aTheme aModel aProperty anIssue anInitializer |
+	| aTheme aModel aProperty |
 	aTheme := BrGlamorousDarkTheme new.
 	aModel := GtBlocSubThemeModel new
 			subTheme: aTheme diffElement
 			name: 'diffElement'.
 	aProperty := aModel themeProperties
 			detect: [ :each | each propertyName = #selectedBorderColor ].
+	self assert: aTheme diffElement class equals: GtDiffElementDarkTheme.
 	self assert: aProperty constantAssignments size equals: 1.
 	self
 		assert: aProperty constantAssignments first subThemeClass
-		equals: GtDiffElementTheme.
-	anIssue := (aProperty valueType issuesWithinSubThemeModel: aModel)
-			detect: [ :each | each isKindOf: GtBlocThemeConstantAssignedTooHighIssue ].
-
-	anInitializer := GtDiffElementTheme >> #initializeConstants.
-	self assert: anIssue canFixIt not.
-	self assert: (anIssue fixItForTheme: aTheme) isNil.
-	self assert: GtDiffElementTheme >> #initializeConstants == anInitializer.
+		equals: GtDiffElementDarkTheme.
+	self
+		assert: ((aProperty valueType issuesWithinSubThemeModel: aModel)
+				noneSatisfy: [ :each | each isKindOf: GtBlocThemeConstantAssignedTooHighIssue ]).
 	self
 		assert: aTheme diffElement selectedBorderColor rawColor
 		equals: (BrGlamorousColors primaryBorderColor blocResolveColorForTheme: aTheme).
@@ -33,16 +30,16 @@ GtBlocThemeConstantAssignedTooHighIssueExamples >> darkDiffWithInheritedSelectio
 ]
 
 { #category : #examples }
-GtBlocThemeConstantAssignedTooHighIssueExamples >> darkThemeWithRegisteredBaseDiff [
+GtBlocThemeConstantAssignedTooHighIssueExamples >> darkThemeWithRegisteredDarkDiff [
 	<gtExample>
 	<return: #BrGlamorousDarkTheme>
-	| aTheme aBaseSubTheme |
+	| aTheme aSubTheme |
 	aTheme := BrGlamorousDarkTheme new.
-	aBaseSubTheme := GtDiffElementTheme theme: aTheme.
-	aTheme diffElement: aBaseSubTheme.
-	self assert: aTheme diffElement == aBaseSubTheme.
+	aSubTheme := GtDiffElementDarkTheme theme: aTheme.
+	aTheme diffElement: aSubTheme.
+	self assert: aTheme diffElement == aSubTheme.
 	self
-		assert: aBaseSubTheme selectedBorderColor rawColor
+		assert: aSubTheme selectedBorderColor rawColor
 		equals: (BrGlamorousColors primaryBorderColor blocResolveColorForTheme: aTheme).
 	^ aTheme
 ]
