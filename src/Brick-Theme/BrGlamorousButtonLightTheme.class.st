@@ -24,7 +24,7 @@ BrGlamorousButtonLightTheme >> initializeConstants [
 	self constantAt: #hoveredBorderColor put: BrAntColors blue4.
 	self constantAt: #pressedTextColor put: BrAntColors blue6.
 	self constantAt: #hoveredTextColor put: BrAntColors blue4.
-	self constantAt: #textHighlightColor put: BrGlamorousColors textHighlightColor.
+	self constantAt: #textHighlightColor put: BrAntColors gold3.
 
 	self constantAt: #fadedBackgroundColor put: BrAntColors gray4.
 	self constantAt: #hoveredFadedBackgroundColor put: BrAntColors gray5.

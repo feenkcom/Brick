@@ -17,8 +17,10 @@ BrGlamorousLightTheme >> initialize [
 
 	link := BrGlamorousLinkLightTheme theme: self.
 	link initializeThemeable.
+
 	status := BrGlamorousStatusLightTheme theme: self.
 	status initializeThemeable.
+
 	default := BrGlamorousDefaultLightTheme theme: self.
 	default initializeThemeable.
 

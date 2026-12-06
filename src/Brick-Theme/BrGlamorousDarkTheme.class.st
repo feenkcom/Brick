@@ -12,6 +12,7 @@ BrGlamorousDarkTheme >> initialize [
 
 	link := BrGlamorousLinkDarkTheme theme: self.
 	link initializeThemeable.
+	
 	status := BrGlamorousStatusDarkTheme theme: self.
 	status initializeThemeable.
 
