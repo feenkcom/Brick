@@ -14,6 +14,7 @@ BrGlamorousStatusLightTheme >> initializeConstants [
 	self
 		constantAt: #neutralBackgroundColor
 		put: BrGlamorousColors neutralBackgroundColor.
+	self constantAt: #incompleteBackgroundColor put: (Color black alpha: 0.25).
 	self constantAt: #neutralBorderColor put: BrAntColors gray6.
 	self constantAt: #errorBorderColor put: BrGlamorousColors errorBorderColor.
 	self
@@ -23,6 +24,7 @@ BrGlamorousStatusLightTheme >> initializeConstants [
 	self
 		constantAt: #paleErrorBackgroundColor
 		put: BrGlamorousColors paleErrorBackgroundColor.
+	self constantAt: #notExecutedBackgroundColor put: BrAntColors gold1.
 	self
 		constantAt: #failureBackgroundColor
 		put: BrGlamorousColors failureBackgroundColor.

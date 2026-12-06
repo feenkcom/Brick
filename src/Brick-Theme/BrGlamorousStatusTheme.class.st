@@ -15,7 +15,9 @@ Class {
 		'errorTextForeground',
 		'successTextForeground',
 		'notificationBadgeBackground',
-		'notificationBadgeForeground'
+		'notificationBadgeForeground',
+		'notExecutedBackgroundColor',
+		'incompleteBackgroundColor'
 	],
 	#category : #'Brick-Theme-Glamorous'
 }
@@ -95,6 +97,12 @@ BrGlamorousStatusTheme >> failureBorderColor: aColor [
 	self initializeThemeable
 ]
 
+{ #category : #accessing }
+BrGlamorousStatusTheme >> incompleteBackgroundColor [
+	incompleteBackgroundColor ifNil: [ self refreshThemeable ].
+	^ incompleteBackgroundColor
+]
+
 { #category : #initialization }
 BrGlamorousStatusTheme >> initializeThemeable [
 	super initializeThemeable.
@@ -107,6 +115,10 @@ BrGlamorousStatusTheme >> initializeThemeable [
 	neutralBackgroundColor := self
 			color: [ :aTheme | aTheme status constantAt: #neutralBackgroundColor ]
 			source: [ :aTheme | aTheme status neutralBackgroundColor ].
+	(constants includesKey: #incompleteBackgroundColor)
+		ifTrue: [ incompleteBackgroundColor := self
+					color: [ :aTheme | aTheme status constantAt: #incompleteBackgroundColor ]
+					source: [ :aTheme | aTheme status incompleteBackgroundColor ] ].
 	(constants includesKey: #neutralBorderColor)
 		ifTrue: [ neutralBorderColor := self
 					color: [ :aTheme | aTheme status constantAt: #neutralBorderColor ]
@@ -123,6 +135,10 @@ BrGlamorousStatusTheme >> initializeThemeable [
 	paleErrorBackgroundColor := self
 			color: [ :aTheme | aTheme status constantAt: #paleErrorBackgroundColor ]
 			source: [ :aTheme | aTheme status paleErrorBackgroundColor ].
+	(constants includesKey: #notExecutedBackgroundColor)
+		ifTrue: [ notExecutedBackgroundColor := self
+					color: [ :aTheme | aTheme status constantAt: #notExecutedBackgroundColor ]
+					source: [ :aTheme | aTheme status notExecutedBackgroundColor ] ].
 	failureBackgroundColor := self
 			color: [ :aTheme | aTheme status constantAt: #failureBackgroundColor ]
 			source: [ :aTheme | aTheme status failureBackgroundColor ].
@@ -173,6 +189,12 @@ BrGlamorousStatusTheme >> neutralBorderColor: aColor [
 		constantAt: #neutralBorderColor
 		put: (aColor blocResolveColorForTheme: self theme).
 	self initializeThemeable
+]
+
+{ #category : #accessing }
+BrGlamorousStatusTheme >> notExecutedBackgroundColor [
+	notExecutedBackgroundColor ifNil: [ self refreshThemeable ].
+	^ notExecutedBackgroundColor
 ]
 
 { #category : #accessing }
