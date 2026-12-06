@@ -129,6 +129,76 @@ BrTabGroupByScripterExamples >> displayTabGroupContainer [
 	^ aScripter
 ]
 
+{ #category : #examples }
+BrTabGroupByScripterExamples >> hoverOnDeselectedTab [
+	<gtExample>
+	<return: #BlScripter>
+	| aScripter |
+	aScripter := self scripterWithElement: [ self tabGroupContainer ].
+	aScripter
+		mouseMoveOverStep: [ :aStep | 
+			aStep
+				label: 'Hover over the second tab';
+				// BrTabGroup;
+				/ #header;
+				// #tabbar;
+				onChildAt: 2 ];
+		assertStep: [ :aStep | 
+			aStep
+				label: 'The second tab shows a fainter underline on hover';
+				// BrTabGroup;
+				satisfies: [ :aTabGroup | 
+					| aSelectedBar aHoveredTab aHoveredBar aSelectedColor aHoveredColor hasVisibleUnderlines hasFainterColor |
+					aSelectedBar := aTabGroup tabs first widget childNamed: #bar.
+					aHoveredTab := aTabGroup tabs second widget.
+					aHoveredBar := aHoveredTab childNamed: #bar.
+					aSelectedColor := aSelectedBar background paint color
+							blocResolveColorForTheme: aSelectedBar theme.
+					aHoveredColor := aHoveredBar background paint color
+							blocResolveColorForTheme: aHoveredBar theme.
+					hasVisibleUnderlines := aSelectedBar visibility = BlVisibility visible
+							and: [ aHoveredBar visibility = BlVisibility visible ].
+					hasFainterColor := aHoveredColor alpha > 0
+							and: [ aHoveredColor alpha < aSelectedColor alpha
+									and: [ (aHoveredColor alpha: aSelectedColor alpha) = aSelectedColor ] ].
+					aHoveredTab background isTransparent
+						and: [ hasVisibleUnderlines and: [ hasFainterColor ] ] ] ];
+		mouseMoveOverStep: [ :aStep | 
+			aStep
+				label: 'Move to the selected tab';
+				// BrTabGroup;
+				/ #header;
+				// #tabbar;
+				onChildAt: 1 ];
+		assertStep: [ :aStep | 
+			aStep
+				label: 'The second tab hides its underline on mouse leave';
+				// BrTabGroup;
+				/ #header;
+				// #tabbar;
+				onChildAt: 2;
+				/ #bar;
+				value: #visibility equals: [ BlVisibility hidden ] ];
+		assertStep: [ :aStep | 
+			aStep
+				label: 'The selected tab keeps its full-color underline on hover';
+				// BrTabGroup;
+				/ #header;
+				// #tabbar;
+				onChildAt: 1;
+				satisfies: [ :aTab | 
+					| aBar anActualColor anExpectedColor |
+					aBar := aTab childNamed: #bar.
+					anActualColor := aBar background paint color
+							blocResolveColorForTheme: aBar theme.
+					anExpectedColor := aTab theme default primaryBorderColor
+							blocResolveColorForTheme: aTab theme.
+					aTab background isTransparent
+						and: [ aBar visibility = BlVisibility visible
+								and: [ anActualColor = anExpectedColor ] ] ] ].
+	^ aScripter
+]
+
 { #category : #'examples - elements' }
 BrTabGroupByScripterExamples >> tabGroupContainer [
 	<gtExample>
