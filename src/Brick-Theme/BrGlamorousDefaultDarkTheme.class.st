@@ -19,9 +19,7 @@ BrGlamorousDefaultDarkTheme >> initializeConstants [
 	self constantAt: #strongBorderColor put: BrAntColors gray3.
 	self constantAt: #subtleBorderColor put: BrAntColors gray8.
 	self constantAt: #newsBackgroundColor put: BrAntColors orange2.
-	self
-		constantAt: #expandCollapseTriangleBackgroundColor
-		put: BrAntColors gray6.
+	self constantAt: #expandCollapseTriangleBackgroundColor put: BrAntColors gray6.
 	self
 		constantAt: #distinctTenStrongColors
 		put: (OrderedCollection new
@@ -39,5 +37,6 @@ BrGlamorousDefaultDarkTheme >> initializeConstants [
 	self
 		constantAt: #distinctTenLightColors
 		put: BrGlamorousColors distinctTenLightColors.
-	self constantAt: #navigationBackground put: (Color fromHexString: '#333333')
+
+	self constantAt: #navigationBackground put: BrAntColors gray10
 ]
