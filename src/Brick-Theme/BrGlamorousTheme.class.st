@@ -165,6 +165,11 @@ BrGlamorousTheme >> privateColors [
 ]
 
 { #category : #accessing }
+BrGlamorousTheme >> spaceBackgroundColor [
+	^ self default appBackground blocResolveColorForTheme: self
+]
+
+{ #category : #accessing }
 BrGlamorousTheme >> status [
 	^ status
 ]
