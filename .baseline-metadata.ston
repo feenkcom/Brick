@@ -1,7 +1,7 @@
 {
 	"repositories" : {
 		"github://feenkcom/gtoolkit-utility/src" : "v0.9.80",
-		"github://feenkcom/bloc-pac/src" : "v0.7.156",
-		"github://feenkcom/Bloc/src" : "v0.9.148"
+		"github://feenkcom/bloc-pac/src" : "v0.7.157",
+		"github://feenkcom/Bloc/src" : "v0.9.149"
 	}
 }
