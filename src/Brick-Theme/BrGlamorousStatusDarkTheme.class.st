@@ -24,8 +24,8 @@ BrGlamorousStatusDarkTheme >> initializeConstants [
 	
 	self constantAt: #paleErrorBackgroundColor put: BrAntColors darkRed3.
 
-	self constantAt: #incompleteBackgroundColor put: BrAntColors gray6.
-	self constantAt: #notExecutedBackgroundColor put: BrAntColors gray7.
+	self constantAt: #incompleteBackgroundColor put: BrAntColors gray5.
+	self constantAt: #notExecutedBackgroundColor put: BrAntColors gray6.
 
 	self constantAt: #changesBackgroundColor put: BrAntColors orange4.
 
