@@ -29,7 +29,6 @@ BrGlamorousStatusDarkTheme >> initializeConstants [
 
 	self constantAt: #changesBackgroundColor put: BrAntColors orange4.
 
-
 	self constantAt: #notificationBadgeBackground put: BrAntColors gold6.
 	self constantAt: #notificationBadgeForeground put: BrAntColors gray1
 ]

@@ -19,8 +19,8 @@ BrGlamorousStatusLightTheme >> initializeConstants [
 	self constantAt: #errorBorderColor put: BrAntColors red6.
 	self constantAt: #errorTextForeground put: BrAntColors red7.
 
-	self constantAt: #failureBorderColor put: BrAntColors gold6.
 	self constantAt: #failureBackgroundColor put: BrAntColors gold3.
+	self constantAt: #failureBorderColor put: BrAntColors gold6.
 
 	self constantAt: #incompleteBackgroundColor put: BrAntColors gray5.
 	self constantAt: #notExecutedBackgroundColor put: BrAntColors gray2.
