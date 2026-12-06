@@ -17,11 +17,11 @@ BrGlamorousDefaultDarkTheme >> initializeConstants [
 	self constantAt: #shadowColor put: BrAntColors yellow6.
 	self constantAt: #primaryBorderColor put: BrAntColors blue6.
 	self constantAt: #strongBorderColor put: BrAntColors gray3.
-	self constantAt: #subtleBorderColor put: BrAntColors gray7.
+	self constantAt: #subtleBorderColor put: BrAntColors gray8.
 	self constantAt: #newsBackgroundColor put: BrAntColors orange2.
 	self
 		constantAt: #expandCollapseTriangleBackgroundColor
-		put: BrGlamorousColors expandCollapseTriangleBackgroundColor.
+		put: BrAntColors gray6.
 	self
 		constantAt: #distinctTenStrongColors
 		put: (OrderedCollection new

@@ -6,9 +6,10 @@ Class {
 
 { #category : #private }
 GtBlocSubThemeEditorElementExamples >> assertStatusColor: aColor forExpander: anExpander [
-	| aStatus aSidebar aTheme |
+	| aStatus aMainBar aTheme |
 	aStatus := anExpander parent childNamed: #'theme-editor--property-status'.
-	aSidebar := anExpander childNamed: #sidebar.
+	aMainBar := (anExpander childNamed: #sidebar) children first
+			childNamed: #mainBar.
 	aTheme := anExpander theme.
 	self assert: aStatus parent == anExpander parent.
 	self assert: aStatus positionInSpace x < anExpander positionInSpace x.
@@ -16,7 +17,7 @@ GtBlocSubThemeEditorElementExamples >> assertStatusColor: aColor forExpander: an
 		assert: (aStatus background paint color blocResolveColorForTheme: aTheme)
 		equals: (aColor blocResolveColorForTheme: aTheme).
 	self
-		assert: (aSidebar background paint color blocResolveColorForTheme: aTheme)
+		assert: (aMainBar background paint color blocResolveColorForTheme: aTheme)
 		equals: (aTheme button fadedBackgroundColor blocResolveColorForTheme: aTheme)
 ]
 
