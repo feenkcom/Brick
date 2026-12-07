@@ -9,6 +9,13 @@ Class {
 	#category : #'Brick-Progress - Look'
 }
 
+{ #category : #initialization }
+BrGlamorousProgressBarAptitude >> defaultPaintStencil [
+	^ super defaultPaintStencil
+		startColor: self theme button defaultBackground;
+		stopColor: self theme button defaultBorderColor
+]
+
 { #category : #'instance creation' }
 BrGlamorousProgressBarAptitude >> newProgressBarElement [
 	^ super newProgressBarElement

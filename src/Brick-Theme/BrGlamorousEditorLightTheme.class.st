@@ -20,7 +20,7 @@ BrGlamorousEditorLightTheme >> initializeConstants [
 				fontSize: 13;
 				yourself).
 	self constantAt: #sourceReferenceHighlight put: BrAntColors gold3.
-	self constantAt: #programCounterHighlight put: BrAntColors gold4.
+	self constantAt: #programCounterHighlight put: BrAntColors gold3.
 	self constantAt: #occurrenceHighlight put: (Color fromHexString: '#F0F0F0').
 	self
 		constantAt: #completionPreviewBackground

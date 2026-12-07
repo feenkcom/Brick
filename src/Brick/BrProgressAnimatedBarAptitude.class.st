@@ -23,7 +23,7 @@ BrProgressAnimatedBarAptitude >> animationDelay [
 
 { #category : #configuration }
 BrProgressAnimatedBarAptitude >> beGradientAnimation [
-	self paintStencil: BrProgressGradientPaintStencil new
+	self paintStencil: self defaultPaintStencil
 ]
 
 { #category : #configuration }
