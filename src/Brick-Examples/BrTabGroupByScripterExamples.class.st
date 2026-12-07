@@ -145,24 +145,21 @@ BrTabGroupByScripterExamples >> hoverOnDeselectedTab [
 				onChildAt: 2 ];
 		assertStep: [ :aStep | 
 			aStep
-				label: 'The second tab shows a fainter underline on hover';
+				label: 'The second tab shows a subtle border underline on hover';
 				// BrTabGroup;
 				satisfies: [ :aTabGroup | 
-					| aSelectedBar aHoveredTab aHoveredBar aSelectedColor aHoveredColor hasVisibleUnderlines hasFainterColor |
+					| aSelectedBar aHoveredTab aHoveredBar anActualColor anExpectedColor hasVisibleUnderlines |
 					aSelectedBar := aTabGroup tabs first widget childNamed: #bar.
 					aHoveredTab := aTabGroup tabs second widget.
 					aHoveredBar := aHoveredTab childNamed: #bar.
-					aSelectedColor := aSelectedBar background paint color
-							blocResolveColorForTheme: aSelectedBar theme.
-					aHoveredColor := aHoveredBar background paint color
+					anActualColor := aHoveredBar background paint color
+							blocResolveColorForTheme: aHoveredBar theme.
+					anExpectedColor := aHoveredBar theme default subtleBorderColor
 							blocResolveColorForTheme: aHoveredBar theme.
 					hasVisibleUnderlines := aSelectedBar visibility = BlVisibility visible
 							and: [ aHoveredBar visibility = BlVisibility visible ].
-					hasFainterColor := aHoveredColor alpha > 0
-							and: [ aHoveredColor alpha < aSelectedColor alpha
-									and: [ (aHoveredColor alpha: aSelectedColor alpha) = aSelectedColor ] ].
 					aHoveredTab background isTransparent
-						and: [ hasVisibleUnderlines and: [ hasFainterColor ] ] ] ];
+						and: [ hasVisibleUnderlines and: [ anActualColor = anExpectedColor ] ] ] ];
 		mouseMoveOverStep: [ :aStep | 
 			aStep
 				label: 'Move to the selected tab';
