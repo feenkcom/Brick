@@ -289,6 +289,11 @@ BrGlamorousButtonTheme >> pressedTextColor: aColor [
 ]
 
 { #category : #accessing }
+BrGlamorousButtonTheme >> selectedFadedBackgroundColor [
+	^ self focusedFadedBackgroundColor
+]
+
+{ #category : #accessing }
 BrGlamorousButtonTheme >> textHighlightColor [
 	^ textHighlightColor
 ]

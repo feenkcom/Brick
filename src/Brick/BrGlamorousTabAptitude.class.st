@@ -37,10 +37,10 @@ BrGlamorousTabAptitude >> initialize [
 					style: [ :aStyle :aTheme | 
 						aStyle
 							visible;
-							background: (aTheme default subtleBorderColor) ];
+							background: aTheme button hoveredFadedBackgroundColor ];
 				selected: [ :aStyle :aTheme | 
 					aStyle
 						visible;
-						background: aTheme default primaryBorderColor ]).
+						background: aTheme button selectedFadedBackgroundColor ]).
 	self addChangeAddChildAs: #(content bar) with: [ bar ]
 ]

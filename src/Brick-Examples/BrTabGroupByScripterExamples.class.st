@@ -145,7 +145,7 @@ BrTabGroupByScripterExamples >> hoverOnDeselectedTab [
 				onChildAt: 2 ];
 		assertStep: [ :aStep | 
 			aStep
-				label: 'The second tab shows a subtle border underline on hover';
+				label: 'The second tab shows its hover underline';
 				// BrTabGroup;
 				satisfies: [ :aTabGroup | 
 					| aSelectedBar aHoveredTab aHoveredBar anActualColor anExpectedColor hasVisibleUnderlines |
@@ -154,7 +154,7 @@ BrTabGroupByScripterExamples >> hoverOnDeselectedTab [
 					aHoveredBar := aHoveredTab childNamed: #bar.
 					anActualColor := aHoveredBar background paint color
 							blocResolveColorForTheme: aHoveredBar theme.
-					anExpectedColor := aHoveredBar theme default subtleBorderColor
+					anExpectedColor := aHoveredBar theme button hoveredFadedBackgroundColor
 							blocResolveColorForTheme: aHoveredBar theme.
 					hasVisibleUnderlines := aSelectedBar visibility = BlVisibility visible
 							and: [ aHoveredBar visibility = BlVisibility visible ].
@@ -178,7 +178,7 @@ BrTabGroupByScripterExamples >> hoverOnDeselectedTab [
 				value: #visibility equals: [ BlVisibility hidden ] ];
 		assertStep: [ :aStep | 
 			aStep
-				label: 'The selected tab keeps its full-color underline on hover';
+				label: 'The selected tab keeps its selection underline';
 				// BrTabGroup;
 				/ #header;
 				// #tabbar;
@@ -188,7 +188,7 @@ BrTabGroupByScripterExamples >> hoverOnDeselectedTab [
 					aBar := aTab childNamed: #bar.
 					anActualColor := aBar background paint color
 							blocResolveColorForTheme: aBar theme.
-					anExpectedColor := aTab theme default primaryBorderColor
+					anExpectedColor := aTab theme button selectedFadedBackgroundColor
 							blocResolveColorForTheme: aTab theme.
 					aTab background isTransparent
 						and: [ aBar visibility = BlVisibility visible
