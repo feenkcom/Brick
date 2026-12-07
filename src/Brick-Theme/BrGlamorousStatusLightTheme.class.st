@@ -7,7 +7,8 @@ Class {
 { #category : #initialization }
 BrGlamorousStatusLightTheme >> initializeConstants [
 	super initializeConstants.
-	
+	self constantAt: #activityBackgroundColor put: BrAntColors blue3.
+
 	self constantAt: #successBackgroundColor put: BrAntColors green3.
 	self constantAt: #successBorderColor put: BrAntColors green6.
 	self constantAt: #successTextForeground put: BrAntColors green7.
