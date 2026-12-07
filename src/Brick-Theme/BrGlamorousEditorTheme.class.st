@@ -27,7 +27,8 @@ Class {
 		'completionPreviewBackground',
 		'occurrenceHighlight',
 		'sourceReferenceHighlight',
-		'focusedReadOnlyTextForeground'
+		'focusedReadOnlyTextForeground',
+		'programCounterHighlight'
 	],
 	#category : #'Brick-Theme-Glamorous'
 }
@@ -142,6 +143,7 @@ BrGlamorousEditorTheme >> initializeThemeable [
 			color: [ :aTheme | aTheme editor constantAt: #sourceReferenceHighlight ]
 			source: [ :aTheme | aTheme editor sourceReferenceHighlight ].
 
+	programCounterHighlight := self newProgramCounterHighlight.
 	pharoDeclaredVariableForeground := self
 			color: [ :aTheme | aTheme editor constantAt: #pharoDeclaredVariableForeground ]
 			source: [ :aTheme | aTheme editor pharoDeclaredVariableForeground ].
@@ -227,6 +229,13 @@ BrGlamorousEditorTheme >> initializeThemeable [
 			source: [ :aTheme | aTheme editor focusedReadOnlyTextForeground ]
 ]
 
+{ #category : #initialization }
+BrGlamorousEditorTheme >> newProgramCounterHighlight [
+	^ self
+		color: [ :aTheme | aTheme editor constantAtOrDefault: #programCounterHighlight ]
+		source: [ :aTheme | aTheme editor programCounterHighlight ]
+]
+
 { #category : #accessing }
 BrGlamorousEditorTheme >> occurrenceHighlight [
 	^ occurrenceHighlight
@@ -305,6 +314,12 @@ BrGlamorousEditorTheme >> pharoThisContextVariableForeground [
 { #category : #accessing }
 BrGlamorousEditorTheme >> pharoUndeclaredVariableForeground [
 	^ pharoUndeclaredVariableForeground
+]
+
+{ #category : #accessing }
+BrGlamorousEditorTheme >> programCounterHighlight [
+	^ programCounterHighlight
+		ifNil: [ programCounterHighlight := self newProgramCounterHighlight ]
 ]
 
 { #category : #accessing }

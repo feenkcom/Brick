@@ -20,7 +20,8 @@ BrGlamorousEditorDarkTheme >> initializeConstants [
 				fontSize: 13;
 				yourself).
 
-	self constantAt: #sourceReferenceHighlight put: BrAntColors orange2.
+	self constantAt: #sourceReferenceHighlight put: BrAntColors orange4.
+	self constantAt: #programCounterHighlight put: (BrAntColors gold7).
 
 	self constantAt: #occurrenceHighlight put: BrAntColors gray8.
 	self constantAt: #completionPreviewBackground put: BrAntColors gray8.
@@ -48,6 +49,6 @@ BrGlamorousEditorDarkTheme >> initializeConstants [
 	self constantAt: #enabledBreakpointBackground put: BrAntColors red6.
 	self constantAt: #disabledBreakpointBackground put: BrAntColors gray7.
 	self constantAt: #disabledBreakpointForeground put: BrAntColors gray5.
-	
+
 	self constantAt: #focusedReadOnlyTextForeground put: BrAntColors gray8
 ]
