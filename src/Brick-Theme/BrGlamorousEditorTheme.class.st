@@ -143,7 +143,10 @@ BrGlamorousEditorTheme >> initializeThemeable [
 			color: [ :aTheme | aTheme editor constantAt: #sourceReferenceHighlight ]
 			source: [ :aTheme | aTheme editor sourceReferenceHighlight ].
 
-	programCounterHighlight := self newProgramCounterHighlight.
+	programCounterHighlight := self
+			color: [ :aTheme1 | aTheme1 editor constantAtOrDefault: #programCounterHighlight ]
+			source: [ :aTheme1 | aTheme1 editor programCounterHighlight ].
+			
 	pharoDeclaredVariableForeground := self
 			color: [ :aTheme | aTheme editor constantAt: #pharoDeclaredVariableForeground ]
 			source: [ :aTheme | aTheme editor pharoDeclaredVariableForeground ].
@@ -319,7 +322,6 @@ BrGlamorousEditorTheme >> pharoUndeclaredVariableForeground [
 { #category : #accessing }
 BrGlamorousEditorTheme >> programCounterHighlight [
 	^ programCounterHighlight
-		ifNil: [ programCounterHighlight := self newProgramCounterHighlight ]
 ]
 
 { #category : #accessing }
