@@ -5,7 +5,7 @@ GtExampleWithResult >> color [
 	<return: #Color>
 	^ self result
 		ifNotNil: [ :anExampleResult | anExampleResult color ]
-		ifNil: [ Color fromHexString: #'f0f0f0' ]
+		ifNil: [ BlTheme default status notExecutedBackgroundColor ]
 ]
 
 { #category : #'*Brick-Examples-Extensions' }
@@ -29,7 +29,7 @@ GtExampleWithResult >> gtLiveFor: aView [
 				asElementDo: [ :e | 
 					e
 						margin: (BlInsets all: 10);
-						background: Color white;
+						background: e theme default contentBackground;
 						addAptitude: BrShadowAptitude new ] ];
 		actionButtonIcon: BrGlamorousVectorIcons inspect
 			action: [ :b | b phlow spawnObject: result returnValue ]

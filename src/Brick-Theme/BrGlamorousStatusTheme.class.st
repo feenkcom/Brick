@@ -17,7 +17,8 @@ Class {
 		'notificationBadgeBackground',
 		'notificationBadgeForeground',
 		'notExecutedBackgroundColor',
-		'incompleteBackgroundColor'
+		'incompleteBackgroundColor',
+		'activityBackgroundColor'
 	],
 	#category : #'Brick-Theme-Glamorous'
 }
@@ -25,6 +26,12 @@ Class {
 { #category : #testing }
 BrGlamorousStatusTheme class >> isAbstract [
 	^ self == BrGlamorousStatusTheme
+]
+
+{ #category : #accessing }
+BrGlamorousStatusTheme >> activityBackgroundColor [
+	activityBackgroundColor ifNil: [ self refreshThemeable ].
+	^ activityBackgroundColor
 ]
 
 { #category : #accessing }
@@ -106,6 +113,9 @@ BrGlamorousStatusTheme >> incompleteBackgroundColor [
 { #category : #initialization }
 BrGlamorousStatusTheme >> initializeThemeable [
 	super initializeThemeable.
+	activityBackgroundColor := self
+			color: [ :aTheme | aTheme status constantAtOrDefault: #activityBackgroundColor ]
+			source: [ :aTheme | aTheme status activityBackgroundColor ].
 	successBackgroundColor := self
 			color: [ :aTheme | aTheme status constantAt: #successBackgroundColor ]
 			source: [ :aTheme | aTheme status successBackgroundColor ].

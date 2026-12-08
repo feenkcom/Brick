@@ -9,8 +9,10 @@ BlGlamorousExpanderShadowAptitude >> initialize [
 	super initialize.
 
 	self
-		when: (self state focused)
+		when: self state focused
 			style: [ :aStyle | aStyle effect: BrGlamorousFocusedShadowEffect new ];
 		when: (self state hovered and: self state unfocused)
-			style: [ :aStyle | aStyle effect: BrGlamorousShadowEffect new ]
+			style: [ :aStyle :aTheme | 
+				aStyle
+					effect: (BrGlamorousShadowEffect new copyWithColor: aTheme default defaultShadowColor) ]
 ]
