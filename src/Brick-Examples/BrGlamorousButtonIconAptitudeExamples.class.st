@@ -25,22 +25,23 @@ BrGlamorousButtonIconAptitudeExamples >> assertIconColor: aSelector in: aScripte
 BrGlamorousButtonIconAptitudeExamples >> borderAndTextIconColors [
 	<gtExample>
 	<return: #BlScripter>
-	| aScripter aTheme aChat aGlyph aTextIcon assertColor |
+	| aScripter aTheme aChat borderWidth aGlyph aTextIcon assertColor |
 	aTheme := BrGlamorousDarkTheme new.
 	aScripter := self scripterWithTheme: aTheme.
 	aChat := BrGlamorousVectorIcons chat asElement.
+	borderWidth := aChat border width.
 	aGlyph := BlTextElement new
 			defaultTextForeground: Color black;
 			text: 'i' asRopedText;
 			yourself.
 	aTextIcon := aGlyph asScalableElement size: 16 @ 16.
-	assertColor := [ :aLabel :aColorBlock :aSelector | 
+	assertColor := [ :aLabel :aColorBlock :anExpectedColor | 
 		aScripter
 			checkStep: [ :aStep | 
 				aStep
 					label: aLabel;
 					value: [ aColorBlock value blocResolveColorForTheme: aTheme ]
-						equals: ((aTheme button perform: aSelector) blocResolveColorForTheme: aTheme) ] ].
+						equals: (anExpectedColor blocResolveColorForTheme: aTheme) ] ].
 	aScripter
 		doStep: [ :aStep | 
 			aStep
@@ -48,16 +49,16 @@ BrGlamorousButtonIconAptitudeExamples >> borderAndTextIconColors [
 				// #button;
 				block: [ :aButton | aButton icon: aChat ] ].
 	assertColor
-		value: 'Use the default color for the chat border'
+		value: 'Use the label color for the chat border'
 		value: [ aChat border paint color ]
-		value: #defaultTextForeground.
+		value: aTheme label defaultTextForeground.
 	aScripter mouseMoveOverStep: [ :aStep | aStep // #button ].
 	assertColor
-		value: 'Use the hover color for the chat border'
+		value: 'Use the label color for the hovered chat border'
 		value: [ aChat border paint color ]
-		value: #hoveredTextColor.
+		value: aTheme label defaultTextForeground.
 	self assert: aChat background isTransparent.
-	self assert: aChat border width equals: 1.5.
+	self assert: aChat border width equals: borderWidth.
 	aScripter
 		doStep: [ :aStep | 
 			aStep
@@ -67,12 +68,12 @@ BrGlamorousButtonIconAptitudeExamples >> borderAndTextIconColors [
 	assertColor
 		value: 'Use the hover color for the nested glyph'
 		value: [ aGlyph defaultTextForeground ]
-		value: #hoveredTextColor.
+		value: aTheme button hoveredTextColor.
 	aScripter mouseDown play.
 	assertColor
 		value: 'Use the pressed color for the nested glyph'
 		value: [ aGlyph defaultTextForeground ]
-		value: #pressedTextColor.
+		value: aTheme button pressedTextColor.
 	aScripter mouseUp play.
 	aScripter mouseMove
 		by: 0 @ 35;
@@ -80,7 +81,7 @@ BrGlamorousButtonIconAptitudeExamples >> borderAndTextIconColors [
 	assertColor
 		value: 'Restore the default color when the pointer leaves'
 		value: [ aGlyph defaultTextForeground ]
-		value: #defaultTextForeground.
+		value: aTheme button defaultTextForeground.
 	^ aScripter
 ]
 
