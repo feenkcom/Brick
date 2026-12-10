@@ -31,16 +31,9 @@ BrEditorStep >> assertFullyVisibleParagraphAt: anIndexBlock hasNotText: aStringB
 				format: {anIndexBlock.
 						aStringBlock value});
 		satisfies: [ :anEditor | 
-				| anEditorBounds allVisibleParagraphs |
-				anEditorBounds := anEditor bounds inSpace bounds asRectangle.
-				allVisibleParagraphs := anEditor children
-						select: [ :eachParagraph | 
-							| isVisible |
-							isVisible := true.
-							eachParagraph
-								allParentsDo: [ :eachParent | isVisible := isVisible & (eachParagraph isVisibleFullyInParent: eachParent) ].
-							isVisible ].
-				aParagraph := anIndexBlock cull: allVisibleParagraphs.
+				aParagraph := anIndexBlock
+						cull: (anEditor children
+								select: [ :eachParagraph | self isParagraphFullyVisible: eachParagraph ]).
 				aParagraph text asString ~= aStringBlock value ]
 			description: [ :anEditor | 
 				'Paragraph line at `{1}` must not have: `{2}`'
@@ -58,16 +51,9 @@ BrEditorStep >> assertFullyVisibleParagraphAt: anIndexBlock hasText: aStringBloc
 				format: {anIndexBlock.
 						aStringBlock value});
 		satisfies: [ :anEditor | 
-				| anEditorBounds allVisibleParagraphs |
-				anEditorBounds := anEditor bounds inSpace bounds asRectangle.
-				allVisibleParagraphs := anEditor children
-						select: [ :eachParagraph | 
-							| isVisible |
-							isVisible := true.
-							eachParagraph
-								allParentsDo: [ :eachParent | isVisible := isVisible & (eachParagraph isVisibleFullyInParent: eachParent) ].
-							isVisible ].
-				aParagraph := anIndexBlock cull: allVisibleParagraphs.
+				aParagraph := anIndexBlock
+						cull: (anEditor children
+								select: [ :eachParagraph | self isParagraphFullyVisible: eachParagraph ]).
 				aParagraph text asString = aStringBlock value ]
 			description: [ :anEditor | 
 				'Paragraph line at `{1}` has `{2}`, but `{3}` is expected'
@@ -107,6 +93,24 @@ BrEditorStep >> deselectAll [
 		block: [ :anEditor | anEditor deselecter all; deselect ];
 		onParentStepTarget: self;
 		onThisOrBreadthFirstChildOfKind: BrEditor
+]
+
+{ #category : #private }
+BrEditorStep >> isParagraphFullyVisible: aParagraph [
+	"Layout can leave a paragraph within epsilon of its requested position."
+
+	| aParagraphBounds |
+	(aParagraph isAttachedToSceneGraph and: [ aParagraph isVisible ])
+		ifFalse: [ ^ false ].
+
+	aParagraphBounds := aParagraph bounds inSpace bounds asRectangle.
+	aParagraph
+		allParentsDo: [ :eachParent | 
+			| aParentBounds |
+			aParentBounds := eachParent bounds inSpace bounds asRectangle.
+			((aParentBounds expandBy: BlElement epsilon) containsRect: aParagraphBounds)
+				ifFalse: [ ^ false ] ].
+	^ true
 ]
 
 { #category : #'steps - interactions' }
