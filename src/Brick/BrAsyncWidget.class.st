@@ -21,19 +21,17 @@ BrAsyncWidget >> defaultErrorBlock [
 
 { #category : #initialization }
 BrAsyncWidget >> defaultPendingBlock [
-
 	^ [ :aFuture | 
-	  BrLabel new
-		  matchParent;
-		  alignCenter;
-		  aptitude: (BrGlamorousLabelAptitude new foreground:
-					   BrGlamorousColors disabledButtonTextColor);
-		  text: 'Rendering...';
-		  addChild: (BrButton new
-				   aptitude: BrGlamorousButtonWithIconAptitude;
-				   beSmallSize;
-				   icon: BrGlamorousVectorIcons cancel;
-				   action: [ aFuture cancelHard interrupt ]) ]
+	BrLabel new
+		matchParent;
+		alignCenter;
+		aptitude: BrGlamorousMetadataLabelAptitude;
+		text: 'Rendering...';
+		addChild: (BrButton new
+				aptitude: BrGlamorousButtonWithIconAptitude;
+				beSmallSize;
+				icon: BrGlamorousVectorIcons cancel;
+				action: [ aFuture cancelHard interrupt ]) ]
 ]
 
 { #category : #initialization }
