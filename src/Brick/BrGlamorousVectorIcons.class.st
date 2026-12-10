@@ -1364,7 +1364,7 @@ BrGlamorousVectorIcons class >> roundedChat [
 		outskirts: BlOutskirts centered;
 		border: (BlBorder builder
 				paint: anIcon theme label defaultTextForeground;
-				width: 2;
+				width: 1.5;
 				joinRound;
 				build);
 		yourself ] asStencil
