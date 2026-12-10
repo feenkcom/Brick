@@ -75,6 +75,69 @@ BrTextEditorByScripterExamples >> doNotIgnoreInputWhenShiftAndPrimaryModifierPre
 	^ scripter
 ]
 
+{ #category : #'paragraph visibility' }
+BrTextEditorByScripterExamples >> fullyVisibleParagraphAtBottomWithFractionalClipping [
+	<gtExample>
+	<return: #BlScripter>
+	| aScripter anEditor anEpsilon |
+	aScripter := self scripterWithScrollableParagraphs.
+	aScripter mouseWheel
+		downBy: 100;
+		play.
+	anEditor := aScripter element.
+	anEpsilon := BlElement epsilon.	"Use two offsets large enough to move the paragraphs, leaving half an epsilon of clipping."
+	anEditor offsetChildrenVerticallyBy: anEpsilon * 2.
+	anEditor offsetChildrenVerticallyBy: anEpsilon * -1.5.
+	self assert: (anEditor children last isVisibleFullyInParent: anEditor) not.
+
+	aScripter editor
+		assertFullyVisibleParagraphAt: #last hasText: 'Last';
+		play.
+	aScripter editor
+		assertFullyVisibleParagraphAt: #last hasNotText: 'Fourth';
+		play.
+
+	anEditor offsetChildrenVerticallyBy: anEpsilon * 2.
+	aScripter editor
+		assertFullyVisibleParagraphAt: #last hasText: 'Fourth';
+		play.
+	aScripter editor
+		assertFullyVisibleParagraphAt: #last hasNotText: 'Last';
+		play.
+
+	^ aScripter
+]
+
+{ #category : #'paragraph visibility' }
+BrTextEditorByScripterExamples >> fullyVisibleParagraphAtTopWithFractionalClipping [
+	<gtExample>
+	<return: #BlScripter>
+	| aScripter anEditor anEpsilon |
+	aScripter := self scripterWithScrollableParagraphs.
+	anEditor := aScripter element.
+	anEpsilon := BlElement epsilon.	"Use two offsets large enough to move the paragraphs, leaving half an epsilon of clipping."
+	anEditor offsetChildrenVerticallyBy: anEpsilon * -2.
+	anEditor offsetChildrenVerticallyBy: anEpsilon * 1.5.
+	self assert: (anEditor children first isVisibleFullyInParent: anEditor) not.
+
+	aScripter editor
+		assertFullyVisibleParagraphAt: #first hasText: 'First';
+		play.
+	aScripter editor
+		assertFullyVisibleParagraphAt: #first hasNotText: 'Second';
+		play.
+
+	anEditor offsetChildrenVerticallyBy: anEpsilon * -2.
+	aScripter editor
+		assertFullyVisibleParagraphAt: #first hasText: 'Second';
+		play.
+	aScripter editor
+		assertFullyVisibleParagraphAt: #first hasNotText: 'First';
+		play.
+
+	^ aScripter
+]
+
 { #category : #'as yet unclassified' }
 BrTextEditorByScripterExamples >> ignoreInputWhenOnlyPrimaryModifierPressed [
 	<gtExample>
@@ -131,6 +194,23 @@ BrTextEditorByScripterExamples >> scripterWithElement [
 				onSelf ].
 
 	^ aScripter
+]
+
+{ #category : #'instance creation' }
+BrTextEditorByScripterExamples >> scripterWithScrollableParagraphs [
+	<gtExample>
+	<return: #BlScripter>
+	| anEditor |
+	anEditor := BrEditor new
+			aptitude: BrGlamorousRegularEditorAptitude;
+			padding: BlInsets empty;
+			matchParent;
+			text: ('First' , String cr , 'Second' , String cr , 'Third' , String cr , 'Fourth'
+					, String cr , 'Last') asRopedText.
+	^ self scripter
+		extent: 200 @ 45;
+		element: anEditor;
+		yourself
 ]
 
 { #category : #'click - adornment element' }
