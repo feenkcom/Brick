@@ -5,23 +5,26 @@ Class {
 }
 
 { #category : #asserting }
-GtBrickThemePreviewScenesExamples >> assertSpotterIn: aScripter withTheme: aTheme headerColor: aColor [
-	| someElements |
+GtBrickThemePreviewScenesExamples >> assertSpotterIn: aScripter withTheme: aTheme [
+	| someElements aContentColor |
 	self assert: aScripter root theme == aTheme.
 	self assert: aScripter element theme == aTheme.
+	aContentColor := aTheme default contentBackground
+			blocResolveColorForTheme: aTheme.
 	someElements := aScripter root withAllChildrenBreadthFirst.
 	{BrMenuSteppedElement.
+		GtStreamingSpotterHeaderElement.
 		GtStreamingSpotterBreadcrumb}
-		do: [ :aClass | 
+		do: [ :anElementClass | 
 			| anElement |
 			anElement := someElements
-					detect: [ :each | each isKindOf: aClass ]
+					detect: [ :each | each isKindOf: anElementClass ]
 					ifNone: [ nil ].
 			self assert: anElement isNotNil.
 			self assert: anElement theme == aTheme.
 			self
 				assert: (anElement background paint color blocResolveColorForTheme: aTheme)
-				equals: aColor ]
+				equals: aContentColor ]
 ]
 
 { #category : #examples }
@@ -68,6 +71,12 @@ GtBrickThemePreviewScenesExamples >> refreshedWorldSpotterWithEditedDarkTheme [
 	anOriginalScripter := self worldSpotterWithEditedDarkTheme.
 	aTheme := BrGlamorousDarkTheme new.
 	aTheme header secondaryBackgroundColor: Color cyan.
+	aTheme default
+		constantAt: #contentBackground
+		put: (Color
+				r: 0.10
+				g: 0.20
+				b: 0.18).
 	aTheme themeModified.
 	aScripter := GtBrickThemePreviewScenes new
 			scripterForSelector: #worldSpotterColors
@@ -75,10 +84,7 @@ GtBrickThemePreviewScenesExamples >> refreshedWorldSpotterWithEditedDarkTheme [
 	self assert: aScripter ~~ anOriginalScripter.
 	self assert: aScripter root ~~ anOriginalScripter root.
 	self assert: aScripter root theme ~~ anOriginalScripter root theme.
-	self
-		assertSpotterIn: aScripter
-		withTheme: aTheme
-		headerColor: Color cyan.
+	self assertSpotterIn: aScripter withTheme: aTheme.
 	^ aScripter
 ]
 
@@ -90,14 +96,17 @@ GtBrickThemePreviewScenesExamples >> worldSpotterWithEditedDarkTheme [
 	aDefaultTheme := BlTheme default.
 	aTheme := BrGlamorousDarkTheme new.
 	aTheme header secondaryBackgroundColor: Color magenta.
+	aTheme default
+		constantAt: #contentBackground
+		put: (Color
+				r: 0.14
+				g: 0.12
+				b: 0.20).
 	aTheme themeModified.
 	aScripter := GtBrickThemePreviewScenes new
 			scripterForSelector: #worldSpotterColors
 			theme: aTheme.
-	self
-		assertSpotterIn: aScripter
-		withTheme: aTheme
-		headerColor: Color magenta.
+	self assertSpotterIn: aScripter withTheme: aTheme.
 	self assert: BlTheme default == aDefaultTheme.
 	^ aScripter
 ]
