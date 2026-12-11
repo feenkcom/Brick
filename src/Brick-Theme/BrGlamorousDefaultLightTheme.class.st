@@ -7,8 +7,8 @@ Class {
 { #category : #initialization }
 BrGlamorousDefaultLightTheme >> initializeConstants [
 	super initializeConstants.
-	self constantAt: #shadowColor put: BrGlamorousColors shadowColor.
-	self constantAt: #defaultShadowColor put: BrGlamorousColors defaultShadowColor.
+	self constantAt: #shadowColor put: BrAntColors gray5.
+	self constantAt: #defaultShadowColor put: BrAntColors gray5.
 	self constantAt: #focusedShadowColor put: BrGlamorousColors primaryBorderColor.
 
 	self constantAt: #primaryBorderColor put: BrGlamorousColors primaryBorderColor.
@@ -31,14 +31,14 @@ BrGlamorousDefaultLightTheme >> initializeConstants [
 
 	self
 		constantAt: #appBackground
-		put: BrGlamorousColors defaultHeaderBackgroundColor.
+		put: BrAntColors gray3.
 	self constantAt: #contentBackground put: Color white.
-	self constantAt: #backdropBackground put: BrGlamorousColors backdropColor.
+	self constantAt: #backdropBackground put: Color white.
 	self
 		constantAt: #backdropEmphasisBackground
 		put: (Color fromHexString: '#D9D9D9').
 
 	self
 		constantAt: #navigationBackground
-		put: BrGlamorousColors neutralBackgroundColor
+		put: BrAntColors gray2
 ]

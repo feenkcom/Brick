@@ -460,18 +460,13 @@ BrGlamorousVectorIcons class >> file [
 
 { #category : #icons }
 BrGlamorousVectorIcons class >> filter [
-	^ [ | aGlyph |
-	aGlyph := BlElement new.
-	aGlyph
+	^ [ BlElement new
 		size: 16 @ 16;
-		outskirts: BlOutskirts centered;
 		geometry: (BlSvgPath new
 				svg: 'M 6 7 L 6 14 L 10 12.4 L 10 7 L 14 2 L 2 2 Z'
 				viewbox: (0 @ 0 extent: 16 @ 16));
-		background: aGlyph theme label defaultTextForeground.
-	BlElement new
-		size: 16 @ 16;
-		addChild: aGlyph ] asStencil
+		background: BlElement new theme label defaultTextForeground	"outskirts: BlOutskirts centered;" ]
+		asStencil
 ]
 
 { #category : #icons }
