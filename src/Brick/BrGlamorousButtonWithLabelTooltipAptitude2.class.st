@@ -5,6 +5,20 @@ Class {
 }
 
 { #category : #initialization }
+BrGlamorousButtonWithLabelTooltipAptitude2 >> initialize [
+	| aClickFilter |
+	super initialize.
+	aClickFilter := BlEventHandler
+			on: BlClickEvent
+			do: [ :anEvent | self mouseEventHandler ifNotNil: #dismissOnAnchorClick ].
+	self
+		addChange: (BrLookChange new
+				up: [ :anAptitude | anAptitude widget addEventFilter: aClickFilter ];
+				down: [ :anAptitude | anAptitude widget removeEventFilter: aClickFilter ];
+				yourself)
+]
+
+{ #category : #initialization }
 BrGlamorousButtonWithLabelTooltipAptitude2 >> initializeListeners [
 	super initializeListeners.
 	self when: BrLabelChanged do: [ :anEvent | self text: anEvent text ]

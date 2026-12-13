@@ -17,6 +17,16 @@ BrPopoverMouseEventHandler >> canShow [
 	^ menuAptitude ifNotNil: [ :v | v canShow ] ifNil: [ false ]
 ]
 
+{ #category : #api }
+BrPopoverMouseEventHandler >> cancelShowLaterTask [
+	
+]
+
+{ #category : #api }
+BrPopoverMouseEventHandler >> dismissOnAnchorClick [
+	
+]
+
 { #category : #'api - displaying' }
 BrPopoverMouseEventHandler >> hide [
 	"Hide menu"

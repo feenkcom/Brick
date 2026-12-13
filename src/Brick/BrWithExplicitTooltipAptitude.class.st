@@ -72,6 +72,15 @@ BrWithExplicitTooltipAptitude class >> text: aLabelString shortcut: aShortcutStr
 	^ anAptitude
 ]
 
+{ #category : #testing }
+BrWithExplicitTooltipAptitude >> canShow [
+	| anEvent |
+	super canShow ifFalse: [ ^ false ].
+	anEvent := BrCheckTooltipMayShowEvent new.
+	self widget dispatchEvent: anEvent.
+	^ anEvent allowsShowing
+]
+
 { #category : #'event handling' }
 BrWithExplicitTooltipAptitude >> consumeClickedOutsideMouseUpEvent: anEvent [
 	"Tooltips do not consume click outside events since the event may trigger other actions.
@@ -84,6 +93,12 @@ BrWithExplicitTooltipAptitude >> consumeClickedOutsideMouseUpEvent: anEvent [
 { #category : #initialization }
 BrWithExplicitTooltipAptitude >> defaultMouseEventHandler [
 	^ self newMouseHoverEventHandler
+]
+
+{ #category : #'api - visibility' }
+BrWithExplicitTooltipAptitude >> hide [
+	self mouseEventHandler ifNotNil: #cancelShowLaterTask.
+	super hide
 ]
 
 { #category : #'api - initialization' }
