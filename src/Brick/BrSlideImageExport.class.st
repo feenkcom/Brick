@@ -14,14 +14,14 @@ Class {
 
 { #category : #accessing }
 BrSlideImageExport >> buildUI [
-	| alignedButton fileInputFieldContainer formatSection resolutionSection rangeSection imageDetailsContainer |
+	| pathHeader alignedButton fileInputFieldContainer formatSection resolutionSection rangeSection imageDetailsContainer |
 	formatOptionsCollection := {'JPEG'.
 			'PNG'} asOrderedCollection.
 	exportOptionsCollection := {'All'.
 			'Current Slide'.
 			'Range'} asOrderedCollection.
 
-	breadcrumb := self createBreadcrumb.
+	pathHeader := self createPathHeader.
 	table := self createTable.
 	table
 		when: BrSelectionChanged
@@ -53,13 +53,7 @@ BrSlideImageExport >> buildUI [
 
 	alignedButton := self createOkButton.
 	self
-		addChildren: {BrScrollPane new
-					aptitude: BrScrollPaneAptitude;
-					hMatchParent;
-					vFitContent;
-					content: breadcrumb;
-					when: BlElementLayoutComputedEvent
-						doOnce: [ :anEvent | anEvent currentTarget scrollBy: Float infinity negated @ 0 ]
+		addChildren: {pathHeader.
 				table.
 				fileInputFieldContainer.
 				imageDetailsContainer.
