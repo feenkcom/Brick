@@ -14,38 +14,35 @@ BrFileSelectOrCreate >> buildUI [
 	fileInputFieldContainer := self createFileInputField.
 	table
 		when: BrSelectionChanged
-		do: [ :anEvent | 
-			anEvent indices
-				ifNotEmpty: [ :theIndices | 
-					| aWidgetElement selectedObject |
-					aWidgetElement := anEvent currentTarget.
-					selectedObject := aWidgetElement viewModel itemAt: theIndices first.
-					fileInputField text: selectedObject basename ] ].
-	self addChild: fileInputFieldContainer after: table
+		do: [ :anEvent | self onFileSelectionChanged: anEvent ].
+	table
+		addEventFilterOn: BlClickEvent
+		do: [ :anEvent | self onFileRowClicked: anEvent ].
+	self addChild: fileInputFieldContainer after: tableViewport
+]
+
+{ #category : #private }
+BrFileSelectOrCreate >> canAcceptSelection [
+	^ fileInputField isNotNil and: [ fileInputField text asString isNotEmpty ]
 ]
 
 { #category : #accessing }
 BrFileSelectOrCreate >> createFileInputField [
-	|fileInputFieldLabel |
-	fileInputFieldLabel := self createFileInputFieldLabel .
-	fileInputField := BrEditableLabel new.
-	fileInputField aptitude: BrGlamorousEditableLabelAptitude.
-	fileInputField hMatchParent.
-	fileInputField switchToEditor.
+	fileInputField := BrEditableLabel new
+			aptitude: BrGlamorousEditableLabelAptitude;
+			hMatchParent;
+			switchToEditor;
+			yourself.
 	fileInputField editor
 		when: BrTextEditorModifiedEvent
-		do: [ :anEvent | 
-				(anEvent text asString size > 0) 
-						ifTrue: [ okButton enable ];
-						ifFalse: [  okButton disable ]].
-	^ BrHorizontalPane new 
-		hMatchParent; 
+		do: [ :anEvent | self refreshAcceptance ].
+	^ BrHorizontalPane new
+		hMatchParent;
 		vFitContent;
-		margin: (BlInsets top: 10); 
-		addChild:fileInputFieldLabel; 
-		addChild:fileInputField.
-
-	
+		margin: (BlInsets top: 10);
+		addChild: self createFileInputFieldLabel;
+		addChild: fileInputField;
+		yourself
 ]
 
 { #category : #accessing }
@@ -57,14 +54,34 @@ BrFileSelectOrCreate >> createFileInputFieldLabel [
 ]
 
 { #category : #accessing }
-BrFileSelectOrCreate >> executeAction [ 
-	"Execute the receiver's load action"
+BrFileSelectOrCreate >> executeAction [
 	| newFile |
-
-	newFile := (folder / fileInputField text asString).
+	newFile := folder / fileInputField text asString.
 	self updateDisplay.
-	fileInputField text: ''.
-	^ self okAction 
-				cull: newFile
-				cull: okButton.
+	self updateFileInputWith: ''.
+	^ self okAction cull: newFile cull: okButton
+]
+
+{ #category : #private }
+BrFileSelectOrCreate >> onFileRowClicked: anEvent [
+	| holder name |
+	holder := table aptitude listElement
+			childHolderContainingItemElement: anEvent target.
+	holder ifNil: [ ^ self ].
+	(table isSelectedAt: holder dataSourcePosition) ifFalse: [ ^ self ].
+	name := holder rowValue basename.
+	name = fileInputField text asString ifFalse: [ self updateFileInputWith: name ]
+]
+
+{ #category : #private }
+BrFileSelectOrCreate >> onFileSelectionChanged: anEvent [
+	self isUpdatingResults ifTrue: [ ^ self ].
+	anEvent indices
+		ifNotEmpty: [ :indices | self updateFileInputWith: (table viewModel itemAt: indices first) basename ]
+]
+
+{ #category : #private }
+BrFileSelectOrCreate >> updateFileInputWith: aString [
+	fileInputField text: aString.
+	self refreshAcceptance
 ]

@@ -478,7 +478,7 @@ BrGlamorousVectorIcons class >> folder [
 				svg: 'M 2 5.1616955 L 2 13 L 14 13 L 14 5.1616955 L 10 5.1616955 L 8.4 3 L 2 3 Z'
 				viewbox: (0 @ 0 extent: self standardSize));
 		outskirts: BlOutskirts centered;
-		background: Color black ] asStencil
+		border: Color black ] asStencil
 ]
 
 { #category : #icons }
