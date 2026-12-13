@@ -14,25 +14,13 @@ Class {
 
 { #category : #accessing }
 BrSlideImageExport >> buildUI [
-	| pathHeader alignedButton fileInputFieldContainer formatSection resolutionSection rangeSection imageDetailsContainer |
+	| formatSection resolutionSection rangeSection imageDetailsContainer |
+	super buildUI.
 	formatOptionsCollection := {'JPEG'.
 			'PNG'} asOrderedCollection.
 	exportOptionsCollection := {'All'.
 			'Current Slide'.
 			'Range'} asOrderedCollection.
-
-	pathHeader := self createPathHeader.
-	table := self createTable.
-	table
-		when: BrSelectionChanged
-		do: [ :anEvent | 
-			anEvent indices
-				ifNotEmpty: [ :theIndices | 
-					| aWidgetElement selectedObject |
-					aWidgetElement := anEvent currentTarget.
-					selectedObject := aWidgetElement viewModel itemAt: theIndices first.
-					fileInputField text: selectedObject basename ] ].
-	fileInputFieldContainer := self createFileInputField.
 
 	formatSection := self createFormatInputSection.
 	resolutionSection := self createResolutionSection.
@@ -51,13 +39,7 @@ BrSlideImageExport >> buildUI [
 					resolutionSection.
 					rangeSection}.
 
-	alignedButton := self createOkButton.
-	self
-		addChildren: {pathHeader.
-				table.
-				fileInputFieldContainer.
-				imageDetailsContainer.
-				alignedButton}
+	self addChild: imageDetailsContainer after: fileInputField parent
 ]
 
 { #category : #accessing }
@@ -190,15 +172,12 @@ BrSlideImageExport >> createResolutionSection [
 ]
 
 { #category : #accessing }
-BrSlideImageExport >> executeAction [ 
-	"Execute the receiver's load action"
+BrSlideImageExport >> executeAction [
 	| fileName |
 	fileName := fileInputField text asString.
 	self updateDisplay.
-	fileInputField text:''.
-	self okAction 
-		cull: folder
-		cull: fileName.
+	self updateFileInputWith: ''.
+	self okAction cull: folder cull: fileName
 ]
 
 { #category : #accessing }
