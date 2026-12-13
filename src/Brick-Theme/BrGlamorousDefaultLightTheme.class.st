@@ -7,13 +7,18 @@ Class {
 { #category : #initialization }
 BrGlamorousDefaultLightTheme >> initializeConstants [
 	super initializeConstants.
+
+	self constantAt: #appBackground put: BrAntColors gray3.
+	self constantAt: #backdropBackground put: Color white.
+	self constantAt: #contentBackground put: Color white.
+	
 	self constantAt: #shadowColor put: BrAntColors gray5.
 	self constantAt: #defaultShadowColor put: BrAntColors gray5.
 	self constantAt: #focusedShadowColor put: BrGlamorousColors primaryBorderColor.
 
 	self constantAt: #primaryBorderColor put: BrGlamorousColors primaryBorderColor.
 	self constantAt: #strongBorderColor put: BrGlamorousColors darkBorderColor.
-	self constantAt: #subtleBorderColor put: BrGlamorousColors lightBorderColor.
+	self constantAt: #subtleBorderColor put: BrAntColors gray3.
 
 	self
 		constantAt: #newsBackgroundColor
@@ -28,17 +33,9 @@ BrGlamorousDefaultLightTheme >> initializeConstants [
 	self
 		constantAt: #distinctTenLightColors
 		put: BrGlamorousColors distinctTenLightColors.
-
-	self
-		constantAt: #appBackground
-		put: BrAntColors gray3.
-	self constantAt: #contentBackground put: Color white.
-	self constantAt: #backdropBackground put: Color white.
 	self
 		constantAt: #backdropEmphasisBackground
 		put: (Color fromHexString: '#D9D9D9').
 
-	self
-		constantAt: #navigationBackground
-		put: BrAntColors gray2
+	self constantAt: #navigationBackground put: BrAntColors gray2
 ]

@@ -18,13 +18,13 @@ BrGlamorousHeaderLightTheme >> initializeConstants [
 	self constantAt: #textMarkupColor put: BrGlamorousColors textMarkupColor.
 	self
 		constantAt: #defaultBackgroundColor
-		put: BrGlamorousColors defaultHeaderBackgroundColor.
+		put: BrAntColors gray3.
 	self
 		constantAt: #disabledTextColor
 		put: BrGlamorousColors disabledHeaderTextColor.
 	self
 		constantAt: #defaultTextColor
-		put: BrGlamorousColors defaultHeaderTextColor.
+		put: BrAntColors gray12.
 	self
 		constantAt: #secondaryBackgroundColor
 		put: BrGlamorousColors secondaryHeaderBackgroundColor
