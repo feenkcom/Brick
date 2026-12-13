@@ -1830,6 +1830,58 @@ BrMenuWithScripterExamples >> focusedButtonWithFocusableDropdown [
 	^ aFrame
 ]
 
+{ #category : #examples }
+BrMenuWithScripterExamples >> hoverButtonWhileDropdownIsOpen [
+	<gtExample>
+	<return: #BlScripter>
+	| aScripter aButton aDropdown aTooltip |
+	aScripter := self displayButtonWithDropdownAndTooltip.
+	aButton := (aScripter element query // #'menu-dropdown-button') anyOne.
+	aDropdown := aButton aptitude
+			findActor: BrGlamorousWithExplicitDropdownAptitude.
+	aTooltip := aButton aptitude findActor: BrGlamorousWithExplicitTooltipAptitude.
+	aDropdown withoutHandle.
+
+	aScripter click
+		label: 'Open the dropdown';
+		// #'menu-dropdown-button';
+		play.
+	self assert: aDropdown visible.
+
+	aScripter mouseMoveOver
+		label: 'Move away from the button';
+		// #'outside-click';
+		play.
+	aScripter mouseMoveOver
+		label: 'Hover over the button while the dropdown is open';
+		// #'menu-dropdown-button';
+		play.
+	self assert: aDropdown visible.
+	aScripter assert
+		label: 'The tooltip stays hidden while the dropdown is open';
+		value: [ aTooltip visible ] equals: false;
+		play.
+
+	aScripter mouseMoveOver
+		label: 'Leave the button before closing the dropdown';
+		// #'outside-click';
+		play.
+	aScripter click
+		label: 'Close the dropdown';
+		// #'outside-click';
+		play.
+	self assert: aDropdown visible not.
+	aScripter mouseMoveOver
+		label: 'Hover over the button after the dropdown closes';
+		// #'menu-dropdown-button';
+		play.
+	aScripter assert
+		label: 'The tooltip appears on a new hover after closing the dropdown';
+		value: [ aTooltip visible ] equals: true;
+		play.
+	^ aScripter
+]
+
 { #category : #'examples - tooltip' }
 BrMenuWithScripterExamples >> hoverButtonWithContextMenuAndTooltip [
 	<gtExample>
@@ -1887,6 +1939,39 @@ BrMenuWithScripterExamples >> hoverButtonWithTooltip [
 		// BrMenuSteppedElement;
 		play.
 
+	^ aScripter
+]
+
+{ #category : #'examples - tooltip' }
+BrMenuWithScripterExamples >> hoverButtonWithTooltipInsideOpenDropdown [
+	<gtExample>
+	<return: #BlScripter>
+	| aMenu aScripter |
+	aMenu := BrMenuExplicit new
+			stencil: [ BrButton new
+					id: #'nested-tooltip-button';
+					aptitude: BrGlamorousButtonWithLabelAptitude;
+					label: 'Menu action';
+					addAptitude: (BrGlamorousWithExplicitTooltipAptitude text: 'About this action');
+					yourself ];
+			yourself.
+	aScripter := self scripterWithElement: [ self buttonWithDropdownMenu: aMenu ].
+	aScripter menuStep
+		openDropdown;
+		// #'menu-dropdown-button';
+		play.
+	aScripter menuStep
+		assertMenuContainerExist;
+		play.
+
+	aScripter mouseMoveOver
+		label: 'Hover over the button inside the open dropdown';
+		onSpaceRoot;
+		// #'nested-tooltip-button';
+		play.
+	aScripter menuStep
+		assertMenuContainerExist: 2;
+		play.
 	^ aScripter
 ]
 
@@ -2544,6 +2629,40 @@ BrMenuWithScripterExamples >> menuWithUpdatableMenuItems_demo [
 	aScripter := self menuWithUpdatableMenuItems.
 
 	^ aScripter elementWithoutParent
+]
+
+{ #category : #examples }
+BrMenuWithScripterExamples >> openAndCloseDropdownBeforeTooltipAppears [
+	<gtExample>
+	<return: #BlScripter>
+	| aScripter aButton aDropdown aTooltip |
+	aScripter := self displayButtonWithDropdownAndTooltip.
+	aButton := (aScripter element query // #'menu-dropdown-button') anyOne.
+	aDropdown := aButton aptitude
+			findActor: BrGlamorousWithExplicitDropdownAptitude.
+	aTooltip := aButton aptitude findActor: BrGlamorousWithExplicitTooltipAptitude.
+	aTooltip showDelay: 1 second.
+
+	aScripter mouseMoveOver
+		label: 'Hover over the button without waiting for the tooltip';
+		// #'menu-dropdown-button';
+		playNoPulse.
+	self assert: aTooltip visible not.
+
+	aScripter do
+		label: 'Open and close the dropdown before the hover delay';
+		block: [ :anAnchor | 
+			anAnchor dispatchEvent: (BrDropdownShowWish new anchor: anAnchor).
+			self assert: aDropdown visible.
+			anAnchor dispatchEvent: (BrDropdownHideWish new anchor: anAnchor).
+			self assert: aDropdown visible not ];
+		// #'menu-dropdown-button';
+		play.
+	aScripter assert
+		label: 'Closing the dropdown does not show the tooltip from the earlier hover';
+		value: [ aTooltip visible ] equals: false;
+		play.
+	^ aScripter
 ]
 
 { #category : #'examples - show and hide wish' }

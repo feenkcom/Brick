@@ -60,6 +60,11 @@ BrPopoverMouseHoverEventHandler >> defaultShowDelay [
 	^ self class defaultShowDelay
 ]
 
+{ #category : #api }
+BrPopoverMouseHoverEventHandler >> dismissOnAnchorClick [
+	self hide
+]
+
 { #category : #'api - accessing' }
 BrPopoverMouseHoverEventHandler >> eventsToHandle [
 	^ {BlMouseEnterEvent.

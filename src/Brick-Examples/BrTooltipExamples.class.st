@@ -15,6 +15,100 @@ BrTooltipExamples >> aptitude [
 	^ look
 ]
 
+{ #category : #examples }
+BrTooltipExamples >> clickBeforeButtonTooltipAppears [
+	<gtExample>
+	<return: #BlScripter>
+	| scripter button tooltip clickCount |
+	scripter := BrGlamorousButtonIconAptitudeExamples new lightTheme.
+	button := (scripter element query // #button) anyOne.
+	tooltip := button aptitude
+			findActor: BrGlamorousButtonWithLabelTooltipAptitude2.
+	tooltip showDelay: 1 second.
+	clickCount := 0.
+	button action: [ clickCount := clickCount + 1 ].
+
+	scripter mouseMoveOver
+		label: 'Hover over the button without waiting for the tooltip';
+		// #button;
+		playNoPulse.
+	self assert: tooltip visible not.
+	scripter click
+		label: 'Click before the tooltip appears';
+		// #button;
+		play.
+
+	self assert: clickCount equals: 1.
+	scripter assert
+		label: 'The tooltip stays hidden after clicking';
+		notExists;
+		onSpaceRoot;
+		// BrMenuSteppedElement;
+		play.
+
+	scripter mouseMove
+		label: 'Move within the button';
+		to: button bounds inSpace center + (1 @ 0);
+		play.
+	scripter assert
+		label: 'The tooltip stays hidden within the same hover';
+		notExists;
+		onSpaceRoot;
+		// BrMenuSteppedElement;
+		play.
+
+	scripter mouseMove
+		label: 'Leave the button';
+		to: 0 @ 0;
+		play.
+	scripter mouseMoveOver
+		label: 'Hover over the button again';
+		// #button;
+		play.
+	scripter assert
+		label: 'The tooltip appears on a new hover';
+		exists;
+		onSpaceRoot;
+		// BrMenuSteppedElement;
+		play.
+	^ scripter
+]
+
+{ #category : #examples }
+BrTooltipExamples >> clickWhileButtonTooltipIsVisible [
+	<gtExample>
+	<return: #BlScripter>
+	| scripter button clickCount |
+	scripter := BrGlamorousButtonIconAptitudeExamples new lightTheme.
+	button := (scripter element query // #button) anyOne.
+	clickCount := 0.
+	button action: [ clickCount := clickCount + 1 ].
+
+	scripter mouseMoveOver
+		label: 'Hover until the tooltip appears';
+		// #button;
+		play.
+	scripter assert
+		label: 'The tooltip is visible before clicking';
+		exists;
+		onSpaceRoot;
+		// BrMenuSteppedElement;
+		play.
+
+	scripter click
+		label: 'Click the button with its tooltip visible';
+		// #button;
+		play.
+	self assert: clickCount equals: 1.
+	scripter assert
+		label: 'The visible tooltip closes on click';
+		notExists;
+		onSpaceRoot;
+		// BrMenuSteppedElement;
+		play.
+	^ scripter
+]
+
 { #category : #accessing }
 BrTooltipExamples >> element [
 	<gtExample>

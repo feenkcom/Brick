@@ -72,7 +72,10 @@ BrWithExplicitDropdownAptitude >> initialize [
 BrWithExplicitDropdownAptitude >> initializeListeners [
 	super initializeListeners.
 	self when: BrDropdownShowWish do: [ :anEvent | self onShowWish: anEvent ].
-	self when: BrDropdownHideWish do: [ :anEvent | self onHideWish: anEvent ]
+	self when: BrDropdownHideWish do: [ :anEvent | self onHideWish: anEvent ].
+	self
+		when: BrCheckTooltipMayShowEvent
+		do: [ :anEvent | self visible ifTrue: [ anEvent preventShowing ] ]
 ]
 
 { #category : #initialization }
