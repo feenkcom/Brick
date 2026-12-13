@@ -34,6 +34,18 @@ BrFolderCreateWidget >> createLabel [
 		text: 'Double click me'
 ]
 
+{ #category : #initialization }
+BrFolderCreateWidget >> createLabelViewport [
+	^ BlScrollableElement new
+		constraintsDo: [ :c | 
+			c horizontal matchParent.
+			c vertical fitContent ];
+		addChild: label;
+		when: BlElementLayoutComputedEvent
+			do: [ :anEvent | self revealLabelCursorIn: anEvent currentTarget ];
+		yourself
+]
+
 { #category : #accessing }
 BrFolderCreateWidget >> defaultFolderName: anObject [ 
 	label text: anObject.
@@ -59,7 +71,7 @@ BrFolderCreateWidget >> initialize [
 
 	label := self createLabel.
 	button := self createButton.
-	self addChild: label.
+	self addChild: self createLabelViewport.
 	self addChild: button.
 	label editor
 		when: BrTextEditorModifiedEvent
@@ -103,4 +115,19 @@ BrFolderCreateWidget >> onTextEditorModifiedEvent: anEvent [
 { #category : #accessing }
 BrFolderCreateWidget >> requestLabelFocus [
 	label requestFocus.
+]
+
+{ #category : #private }
+BrFolderCreateWidget >> revealLabelCursorIn: aViewport [
+	| cursor cursorBounds viewportBounds |
+	label hasFocus ifFalse: [ ^ self ].
+	cursor := label withAllChildrenBreadthFirst
+			detect: [ :each | each isKindOf: BrCursorElement ]
+			ifNone: [ ^ self ].
+	cursorBounds := cursor boundsInSpace.
+	viewportBounds := aViewport boundsInSpace.
+	cursorBounds right > viewportBounds right
+		ifTrue: [ ^ aViewport scrollBy: (cursorBounds right - viewportBounds right) @ 0 ].
+	cursorBounds left < viewportBounds left
+		ifTrue: [ aViewport scrollBy: (cursorBounds left - viewportBounds left) @ 0 ]
 ]

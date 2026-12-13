@@ -41,21 +41,20 @@ Class {
 		'fileFilterBlock',
 		'okButton',
 		'okAction',
-		'scrollbar'
+		'folderAction'
 	],
 	#category : #'Brick-File - UI'
 }
 
 { #category : #initialization }
 BrFileSelector >> buildUI [
-	| alignedButton |
-	breadcrumb := self createBreadcrumb.
+	| pathHeader alignedButton |
+	pathHeader := self createPathHeader.
 	table := self createTable.
 	alignedButton := self createOkButton.
-	scrollbar := self createScrollPane.
 	self matchParent.
 	self
-		addChildren: {scrollbar.
+		addChildren: {pathHeader.
 				table.
 				alignedButton}
 ]
@@ -141,14 +140,39 @@ BrFileSelector >> createOkButton [
 ]
 
 { #category : #initialization }
+BrFileSelector >> createPathHeader [
+	breadcrumb := self createBreadcrumb.
+	folderAction := BrFrame new
+			fitContent;
+			addChild: self createAddFolderButton;
+			yourself.
+	^ BrHorizontalPane new
+		hMatchParent;
+		vFitContent;
+		cellSpacing: 4;
+		addChildren: {self createScrollPane.
+				folderAction};
+		yourself
+]
+
+{ #category : #initialization }
 BrFileSelector >> createScrollPane [
+	| lastFolder lastWidth |
 	^ BrScrollPane new
 		aptitude: BrScrollPaneAptitude;
 		hMatchParent;
 		vFitContent;
 		content: breadcrumb;
 		when: BlElementLayoutComputedEvent
-			doOnce: [ :anEvent | anEvent currentTarget scrollBy: Float infinity negated @ 0 ]
+			do: [ :anEvent | 
+				| pane width |
+				pane := anEvent currentTarget.
+				width := pane width.
+				(lastFolder ~= folder or: [ lastWidth ~= width ])
+					ifTrue: [ lastFolder := folder.
+						lastWidth := width.
+						pane scrollBy: Float infinity @ 0 ] ];
+		yourself
 ]
 
 { #category : #private }
@@ -317,22 +341,16 @@ BrFileSelector >> onPaste [
 { #category : #private }
 BrFileSelector >> replaceAddFolderWithEditor [
 	| folderCreator |
-	breadcrumb removeItemAt: breadcrumb numberOfItems.
 	folderCreator := BrFolderCreateWidget new folder: self folder.
 	folderCreator defaultFolderName: 'untitled folder'.
 	folderCreator
-		onFolderCreated: [ :aFolder |
+		onFolderCreated: [ :aFolder | 
 			self folder: aFolder.
-			okButton enable.
-			self updateDisplay ].
-	breadcrumb addItem: folderCreator.
-	folderCreator requestLabelFocus.
-	folderCreator label editor
-		when: BrTextEditorModifiedEvent
-		do: [ :anEvent | scrollbar scrollBy: Float infinity negated @ 0 ].
-	folderCreator
-		when: BlElementLayoutComputedEvent
-		doOnce: [ :anEvent | scrollbar scrollBy: Float infinity negated @ 0 ]
+			okButton enable ].
+	folderAction
+		hMatchParent;
+		replaceChild: folderAction children first with: folderCreator.
+	folderCreator requestLabelFocus
 ]
 
 { #category : #private }
@@ -350,7 +368,11 @@ BrFileSelector >> updateDisplay [
 										hovered: [ :aStyle | 
 											aStyle
 												border: (BlBorder paint: BrGlamorousColors focusedEditorBorderColor width: 1) ]);
-						padding: (BlInsets top: 2 left: 5 bottom: 2 right: 5);
+						padding: (BlInsets
+								top: 2
+								left: 5
+								bottom: 2
+								right: 5);
 						geometry: (BlRoundedRectangleGeometry cornerRadius: 4);
 						text: eachSegment basename;
 						beReadOnlyWithoutSelection;
@@ -359,5 +381,8 @@ BrFileSelector >> updateDisplay [
 								anEvent modifiers isPrimaryModifier
 									ifFalse: [ anEvent consumed: true.
 										self folder: eachSegment ] ]) ].
-	breadcrumb addItem: self createAddFolderButton
+	(folderAction children first isKindOf: BrFolderCreateWidget)
+		ifTrue: [ folderAction
+				hFitContent;
+				replaceChild: folderAction children first with: self createAddFolderButton ]
 ]
