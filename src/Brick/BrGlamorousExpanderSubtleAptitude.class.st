@@ -59,12 +59,12 @@ BrGlamorousExpanderSubtleAptitude >> cornerRadius: aNumber [
 
 { #category : #initialization }
 BrGlamorousExpanderSubtleAptitude >> defaultBorderPaint [
-	^ self theme default subtleBorderColor
+	^ self theme button fadedBackgroundColor
 ]
 
 { #category : #initialization }
 BrGlamorousExpanderSubtleAptitude >> defaultFocusedBorderPaint [
-	^ self theme default primaryBorderColor
+	^ self theme button focusedFadedBackgroundColor
 ]
 
 { #category : #accessing }

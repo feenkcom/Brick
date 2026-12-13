@@ -7,7 +7,7 @@ Class {
 { #category : #initialization }
 BrGlamorousDefaultDarkTheme >> initializeConstants [
 	super initializeConstants.
-	self constantAt: #appBackground put: BrAntColors gray10.
+	self constantAt: #appBackground put: BrAntColors gray11.
 	self constantAt: #contentBackground put: BrAntColors gray9.
 	self constantAt: #backdropBackground put: BrAntColors gray9.
 	self constantAt: #backdropEmphasisBackground put: BrAntColors gray7.

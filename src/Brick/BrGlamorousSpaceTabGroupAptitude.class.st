@@ -4,6 +4,20 @@ Class {
 	#category : #'Brick-Tabs - Look'
 }
 
+{ #category : #private }
+BrGlamorousSpaceTabGroupAptitude >> addLowerTabCornersTo: aTab [
+	aTab aptitude
+		ifNotNil: [ :anAptitude | 
+			(anAptitude hasActorOfKind: BrGlamorousSpaceTabGeometryAptitude)
+				ifTrue: [ ^ self ] ].
+	aTab addAptitude: BrGlamorousSpaceTabGeometryAptitude new
+]
+
+{ #category : #private }
+BrGlamorousSpaceTabGroupAptitude >> addSelectedTabCornersTo: aTab [
+	self addLowerTabCornersTo: aTab
+]
+
 { #category : #initialization }
 BrGlamorousSpaceTabGroupAptitude >> createTabDropHandler [
 	^ BlDropHandler new
@@ -78,14 +92,31 @@ BrGlamorousSpaceTabGroupAptitude >> dropTabs: aCollectionOfTabs at: anIndex [
 
 { #category : #initialization }
 BrGlamorousSpaceTabGroupAptitude >> initialize [
+	| aCornerRadius |
 	super initialize.
 
-	self add: (BrGlamorousTabGroupHeaderAptitude new
-		headerDo: [ :e | e padding: ((BlInsets all: 10) withBottom: 0) ];
-		tabbarDo: [ :e | e addEventHandler: self createTabDropHandler ]).
+	aCornerRadius := BrGlamorousSpaceTabGeometryAptitude bottomRadius.
+	self
+		add: (BrGlamorousTabGroupHeaderAptitude new
+				headerDo: [ :e | 
+					e
+						padding: (BlInsets
+								top: 5
+								right: 10
+								bottom: 0
+								left: 10 - aCornerRadius) ];
+				tabbarDo: [ :e | 
+					e padding: (BlInsets left: aCornerRadius right: aCornerRadius).
+					e addEventHandler: self createTabDropHandler ]).
 	self add: BrTabGroupContentAptitude new.
 
+	self addChangeProperty: #(widget layout) with: [ BlLinearLayout vertical ]
+]
+
+{ #category : #initialization }
+BrGlamorousSpaceTabGroupAptitude >> initializeListeners [
+	super initializeListeners.
 	self
-		addChangeProperty: #(widget layout)
-		with: [ BlLinearLayout vertical ]
+		when: BrTabAddedEvent
+		do: [ :anEvent | anEvent tab whenAttachedDo: [ :aTab | self addLowerTabCornersTo: aTab ] ]
 ]

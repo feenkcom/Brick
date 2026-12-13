@@ -22,16 +22,16 @@ BrGlamorousSpaceTabBasicAptitude >> initialize [
 							(BlRoundedRectangleGeometry
 								cornerRadii:
 									(BlCornerRadii new
-										topLeft: 4;
-										topRight: 4;
+										topLeft: 8;
+										topRight: 8;
 										bottomLeft: 0;
 										bottomRight: 0)).
 					aStyle
 						padding:
 							(BlInsets
-								top: 4
+								top: 2
 								left: 10
-								bottom: 4
+								bottom: 2
 								right: 10) ];
 				when: (BlElementState deselected & BlElementState hovered not)
 					style: [ :aStyle | aStyle background: Color transparent ];

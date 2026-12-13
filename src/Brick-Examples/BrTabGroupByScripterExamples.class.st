@@ -6,6 +6,39 @@ Class {
 	#category : #'Brick-Examples-Tab'
 }
 
+{ #category : #asserting }
+BrTabGroupByScripterExamples >> assertAnimatedRevealOf: aTab in: aScripter [
+	| aTabGroup aScrollTabbar aViewport aTabBounds anInitialPosition anIntermediatePosition aFinalPosition |
+	aTabGroup := aScripter element.
+	aScrollTabbar := aTabGroup childWithId: #scrolltabbar.
+	aViewport := aScrollTabbar bounds inSpace asRectangle expandBy: 0.01.
+	aTabBounds := aTab bounds inSpace.
+	self
+		assert: (aTabBounds right <= aViewport left or: [ aTabBounds left >= aViewport right ]).
+	anInitialPosition := aScrollTabbar scrollPosition x.
+	self
+		withSimulatedScrollTimeIn: aScripter
+		do: [ :aClock | 
+			aScripter do
+				label: 'Select offscreen tab ' , aTab viewModel tabLabel text asString;
+				action: [ :anActionScripter | aTab select ];
+				onScripter;
+				playNoPulse.
+			aScripter pulse.
+			self assert: aScrollTabbar scrollState equals: #settling.
+			aClock wait: 80 milliSeconds.
+			aScripter pulse.
+			anIntermediatePosition := aScrollTabbar scrollPosition x.
+			aClock wait: 1 second.
+			aScripter pulseUntilReady ].
+	aFinalPosition := aScrollTabbar scrollPosition x.
+	self assert: anIntermediatePosition > (anInitialPosition min: aFinalPosition).
+	self assert: anIntermediatePosition < (anInitialPosition max: aFinalPosition).
+	self assert: aTabGroup viewModel selectedTab widget == aTab.
+	self assert: (aViewport containsRect: aTab geometryBoundsInSpace).
+	self assert: aScrollTabbar scrollState equals: #idle
+]
+
 { #category : #'examples - scripter actions' }
 BrTabGroupByScripterExamples >> clickOnButton: aScripter [
 	<gtExample>
@@ -196,6 +229,107 @@ BrTabGroupByScripterExamples >> hoverOnDeselectedTab [
 	^ aScripter
 ]
 
+{ #category : #examples }
+BrTabGroupByScripterExamples >> retargetTabRevealAnimation [
+	<gtExample>
+	<return: #BlScripter>
+	| aScripter aTabGroup aScrollTabbar aViewport aFirstTab aRightmostTab anIntermediatePosition |
+	aScripter := self scripterWithElement: [ self tabGroupWithOverflowingTabs ].
+	aTabGroup := aScripter element.
+	aScrollTabbar := aTabGroup childWithId: #scrolltabbar.
+	aViewport := aScrollTabbar bounds inSpace asRectangle expandBy: 0.01.
+	aFirstTab := aTabGroup tabs first widget.
+	aRightmostTab := aTabGroup tabs last widget.
+	self
+		withSimulatedScrollTimeIn: aScripter
+		do: [ :aClock | 
+			aScripter do
+				label: 'Start revealing the rightmost tab';
+				action: [ :anActionScripter | aRightmostTab select ];
+				onScripter;
+				playNoPulse.
+			aScripter pulse.
+			self assert: aScrollTabbar scrollState equals: #settling.
+			aClock wait: 80 milliSeconds.
+			aScripter pulse.
+			aScripter pulse.
+			anIntermediatePosition := aScrollTabbar scrollPosition x.
+			self assert: anIntermediatePosition < 0.
+			self assert: anIntermediatePosition > aScrollTabbar scrollMinimum x.
+			self assert: aFirstTab bounds inSpace right < aViewport left.
+
+			aScripter do
+				label: 'Select the first tab before the animation finishes';
+				action: [ :anActionScripter | aFirstTab select ];
+				onScripter;
+				playNoPulse.
+			aScripter pulse.
+			self assert: aScrollTabbar scrollState equals: #settling.
+			self assert: aScrollTabbar scrollPosition x equals: anIntermediatePosition.
+			aClock wait: 1 second.
+			aScripter pulseUntilReady ].
+	self assert: (aViewport containsRect: aFirstTab geometryBoundsInSpace).
+	self assert: aTabGroup viewModel selectedTab widget == aFirstTab.
+	self assert: aScrollTabbar scrollState equals: #idle.
+	^ aScripter
+]
+
+{ #category : #examples }
+BrTabGroupByScripterExamples >> scrollNewWideTabIntoView [
+	<gtExample>
+	<return: #BlScripter>
+	| aScripter aTabGroup aWideTab aViewport aTabBounds aViewportBounds |
+	aScripter := self scripterWithElement: [ self tabGroupWithTwoTabs ].
+	aTabGroup := aScripter element.
+	aWideTab := self tabTwo
+			label: 'A newly opened tab wider than the viewport';
+			hExact: 260;
+			selected: true;
+			yourself.
+	aScripter
+		doStep: [ :aStep | 
+			aStep
+				label: 'Add a selected tab wider than the strip';
+				action: [ :anActionScripter | aTabGroup addTabAfterSelectedTab: aWideTab ];
+				onScripter ].
+	aViewport := aTabGroup childWithId: #scrolltabbar.
+	aViewportBounds := aViewport bounds inSpace.
+	aTabBounds := aWideTab geometryBoundsInSpace.
+	self assert: aTabGroup viewModel selectedTab widget == aWideTab.
+	self assert: aTabBounds width > aViewportBounds width.
+	self assert: (aTabBounds left closeTo: aViewportBounds left precision: 0.01).
+	self assert: aViewport scrollPosition x < 0.
+	^ aScripter
+]
+
+{ #category : #examples }
+BrTabGroupByScripterExamples >> scrollSelectedTabIntoView [
+	<gtExample>
+	<return: #BlScripter>
+	| aScripter aTabGroup aScrollTabbar aViewport aRightmostTab aNeighborTab aRightScrollPosition |
+	aScripter := self scripterWithElement: [ self tabGroupWithOverflowingTabs ].
+	aTabGroup := aScripter element.
+	aScrollTabbar := aTabGroup childWithId: #scrolltabbar.
+	aViewport := aScrollTabbar bounds inSpace asRectangle expandBy: 0.01.
+	aRightmostTab := aTabGroup tabs last widget.
+	self assertAnimatedRevealOf: aRightmostTab in: aScripter.
+
+	aRightScrollPosition := aScrollTabbar scrollPosition.
+	aNeighborTab := (aTabGroup tabs at: aTabGroup tabs size - 1) widget.
+	self assert: (aViewport containsRect: aNeighborTab geometryBoundsInSpace).
+	aScripter
+		doStep: [ :aStep | 
+			aStep
+				label: 'Select the neighboring tab that is already visible';
+				action: [ :anActionScripter | aNeighborTab select ];
+				onScripter ].
+	self assert: aTabGroup viewModel selectedTab widget == aNeighborTab.
+	self assert: aScrollTabbar scrollPosition equals: aRightScrollPosition.
+
+	self assertAnimatedRevealOf: aTabGroup tabs first widget in: aScripter.
+	^ aScripter
+]
+
 { #category : #'examples - elements' }
 BrTabGroupByScripterExamples >> tabGroupContainer [
 	<gtExample>
@@ -208,6 +342,23 @@ BrTabGroupByScripterExamples >> tabGroupContainer [
 	aContainer addChild: self tabGroupWithTwoTabs.
 
 	^ aContainer
+]
+
+{ #category : #examples }
+BrTabGroupByScripterExamples >> tabGroupWithOverflowingTabs [
+	<gtExample>
+	<return: #BrTabGroup>
+	| aTabGroup |
+	aTabGroup := self tabGroupWithTwoTabs.
+	3
+		to: 8
+		do: [ :anIndex | 
+			aTabGroup
+				addTab: (self tabTwo
+						label: 'Tab ' , anIndex asString;
+						hExact: 65;
+						yourself) ].
+	^ aTabGroup
 ]
 
 { #category : #'examples - elements' }
@@ -287,4 +438,19 @@ BrTabGroupByScripterExamples >> tabTwoContent [
 	^ BrFrame new
 		matchParent;
 		background: (Color orange alpha: 0.3)
+]
+
+{ #category : #support }
+BrTabGroupByScripterExamples >> withSimulatedScrollTimeIn: aScripter do: aBlock [
+	| aScroller aClock anOriginalSpaceTime anOriginalScrollerTime |
+	aScroller := (aScripter element childWithId: #scrolltabbar) scrollFlinger
+			scroller.
+	aClock := BlTime simulated.
+	anOriginalSpaceTime := aScripter space time.
+	anOriginalScrollerTime := aScroller time.
+	aScripter space time: aClock.
+	aScroller time: aClock.
+	[ aBlock value: aClock ]
+		ensure: [ aScripter space time: anOriginalSpaceTime.
+			aScroller time: anOriginalScrollerTime ]
 ]
