@@ -97,7 +97,7 @@ BrWithExplicitTooltipAptitude >> defaultMouseEventHandler [
 
 { #category : #'api - visibility' }
 BrWithExplicitTooltipAptitude >> hide [
-	self mouseEventHandler ifNotNil: #cancelShowLaterTask.
+	self mouseEventHandler ifNotNil: [ :v | v cancelShowLaterTask ].
 	super hide
 ]
 

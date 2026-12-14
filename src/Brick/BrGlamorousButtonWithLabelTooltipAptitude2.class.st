@@ -10,7 +10,7 @@ BrGlamorousButtonWithLabelTooltipAptitude2 >> initialize [
 	super initialize.
 	aClickFilter := BlEventHandler
 			on: BlClickEvent
-			do: [ :anEvent | self mouseEventHandler ifNotNil: #dismissOnAnchorClick ].
+			do: [ :anEvent | self mouseEventHandler ifNotNil: [ :v | v dismissOnAnchorClick ] ].
 	self
 		addChange: (BrLookChange new
 				up: [ :anAptitude | anAptitude widget addEventFilter: aClickFilter ];
