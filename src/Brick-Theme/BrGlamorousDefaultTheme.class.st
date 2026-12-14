@@ -17,7 +17,10 @@ Class {
 		'appBackground',
 		'backdropEmphasisBackground',
 		'primaryShadowColor',
-		'focusedShadowColor'
+		'focusedShadowColor',
+		'smallCornerRadius',
+		'defaultCornerRadius',
+		'largeCornerRadius'
 	],
 	#category : #'Brick-Theme-Glamorous'
 }
@@ -50,6 +53,11 @@ BrGlamorousDefaultTheme >> contentBackground [
 { #category : #accessing }
 BrGlamorousDefaultTheme >> darkBorderColor [
 	^ self strongBorderColor
+]
+
+{ #category : #accessing }
+BrGlamorousDefaultTheme >> defaultCornerRadius [
+	^ defaultCornerRadius
 ]
 
 { #category : #accessing }
@@ -175,7 +183,25 @@ BrGlamorousDefaultTheme >> initializeThemeable [
 			withIndexCollect: [ :aColor :anIndex | 
 				self
 					color: [ :aTheme | (aTheme default constantAt: #distinctTenLightColors) at: anIndex ]
-					source: [ :aTheme | aTheme default distinctTenLightColors at: anIndex ] ]
+					source: [ :aTheme | aTheme default distinctTenLightColors at: anIndex ] ].
+
+	smallCornerRadius := BlThemeableNumber
+			number: (self constantAt: #smallCornerRadius)
+			source: [ :aTheme | aTheme default smallCornerRadius ]
+			forTheme: self theme.
+	defaultCornerRadius := BlThemeableNumber
+			number: (self constantAt: #defaultCornerRadius)
+			source: [ :aTheme | aTheme default defaultCornerRadius ]
+			forTheme: self theme.
+	largeCornerRadius := BlThemeableNumber
+			number: (self constantAt: #largeCornerRadius)
+			source: [ :aTheme | aTheme default largeCornerRadius ]
+			forTheme: self theme
+]
+
+{ #category : #accessing }
+BrGlamorousDefaultTheme >> largeCornerRadius [
+	^ largeCornerRadius
 ]
 
 { #category : #accessing }
@@ -235,6 +261,11 @@ BrGlamorousDefaultTheme >> shadowColor: aColor [
 		constantAt: #shadowColor
 		put: (aColor blocResolveColorForTheme: self theme).
 	self initializeThemeable
+]
+
+{ #category : #accessing }
+BrGlamorousDefaultTheme >> smallCornerRadius [
+	^ smallCornerRadius
 ]
 
 { #category : #accessing }
