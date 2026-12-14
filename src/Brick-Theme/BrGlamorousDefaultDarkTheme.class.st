@@ -38,5 +38,9 @@ BrGlamorousDefaultDarkTheme >> initializeConstants [
 		constantAt: #distinctTenLightColors
 		put: BrGlamorousColors distinctTenLightColors.
 
-	self constantAt: #navigationBackground put: BrAntColors gray10
+	self constantAt: #navigationBackground put: BrAntColors gray10.
+
+	self constantAt: #smallCornerRadius put: 2.
+	self constantAt: #defaultCornerRadius put: 4.
+	self constantAt: #largeCornerRadius put: 8
 ]
