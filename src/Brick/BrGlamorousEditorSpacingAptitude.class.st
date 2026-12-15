@@ -21,7 +21,7 @@ BrGlamorousEditorSpacingAptitude >> initialize [
 	super initialize.
 	self
 		addChangeProperty: #(widgetContent background)
-		with: [ Color white ].
+		with: [ self theme default contentBackground ].
 	self
 		addChangeProperty: #(widgetContent border)
 		with: [ BlBorder paint: self theme editor borderColor width: 1 ]

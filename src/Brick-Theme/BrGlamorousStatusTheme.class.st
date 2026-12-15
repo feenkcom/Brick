@@ -18,7 +18,8 @@ Class {
 		'notificationBadgeForeground',
 		'notExecutedBackgroundColor',
 		'incompleteBackgroundColor',
-		'activityBackgroundColor'
+		'activityBackgroundColor',
+		'failureTextForeground'
 	],
 	#category : #'Brick-Theme-Glamorous'
 }
@@ -105,6 +106,20 @@ BrGlamorousStatusTheme >> failureBorderColor: aColor [
 ]
 
 { #category : #accessing }
+BrGlamorousStatusTheme >> failureTextForeground [
+	failureTextForeground ifNil: [ self refreshThemeable ].
+	^ failureTextForeground
+]
+
+{ #category : #accessing }
+BrGlamorousStatusTheme >> failureTextForeground: aColor [
+	self
+		constantAt: #failureTextForeground
+		put: (aColor blocResolveColorForTheme: self theme).
+	self initializeThemeable.
+]
+
+{ #category : #accessing }
 BrGlamorousStatusTheme >> incompleteBackgroundColor [
 	incompleteBackgroundColor ifNil: [ self refreshThemeable ].
 	^ incompleteBackgroundColor
@@ -152,6 +167,9 @@ BrGlamorousStatusTheme >> initializeThemeable [
 	failureBackgroundColor := self
 			color: [ :aTheme | aTheme status constantAt: #failureBackgroundColor ]
 			source: [ :aTheme | aTheme status failureBackgroundColor ].
+	failureTextForeground := self
+			color: [ :aTheme | aTheme status constantAtOrDefault: #failureTextForeground ]
+			source: [ :aTheme | aTheme status failureTextForeground ].
 	changesBackgroundColor := self
 			color: [ :aTheme | aTheme status constantAt: #changesBackgroundColor ]
 			source: [ :aTheme | aTheme status changesBackgroundColor ].
