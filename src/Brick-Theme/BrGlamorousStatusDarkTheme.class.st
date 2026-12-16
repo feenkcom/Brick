@@ -22,6 +22,7 @@ BrGlamorousStatusDarkTheme >> initializeConstants [
 
 	self constantAt: #failureBackgroundColor put: BrAntColors yellow7.
 	self constantAt: #failureBorderColor put: BrAntColors yellow4.
+	self constantAt: #failureTextForeground put: BrAntColors yellow4.
 
 	self constantAt: #paleErrorBackgroundColor put: BrAntColors darkRed3.
 
