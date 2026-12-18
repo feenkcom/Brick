@@ -1,6 +1,8 @@
 Class {
 	#name : #BrGridListAptitude,
 	#superclass : #BrAptitude,
+	#traits : 'TBrListElementReveal',
+	#classTraits : 'TBrListElementReveal classTrait',
 	#instVars : [
 		'items',
 		'itemElements',
@@ -20,40 +22,50 @@ BrGridListAptitude >> columnCount: aNumber [
 { #category : #initialization }
 BrGridListAptitude >> initialize [
 	super initialize.
-	
+
 	items := #().
 	itemElements := #().
 	selection := BlSelection empty.
-	
+
 	listElement := BlElement new.
 	listElement layout: (BlGridLayout horizontal columnCount: 2).
 	listElement
 		constraintsDo: [ :c | 
 			c horizontal matchParent.
 			c vertical fitContent ].
-	
+
 	scrollableElement := BlScrollableElement new.
 	scrollableElement
 		constraintsDo: [ :c | 
 			c horizontal matchParent.
 			c vertical matchParent ].
 	scrollableElement addChild: listElement as: #list.
-	
+
 	self add: (BrLayoutResizerAptitude new inherit: scrollableElement).
-	scrollableElement addAptitude: (BrLayoutResizerAptitude new hInherit: listElement).
-	
+	scrollableElement
+		addAptitude: (BrLayoutResizerAptitude new hInherit: listElement).
+
 	self itemStencilBuilder: BrSimpleListRowStencilBuilder new.
-	self
-		addChangeAddChildAs: #(content scrollable)
-		with: [ scrollableElement ]
+	self addChangeAddChildAs: #(content scrollable) with: [ scrollableElement ].
+	self installItemRevealHandlers
 ]
 
 { #category : #initialization }
 BrGridListAptitude >> initializeListeners [
 	super initializeListeners.
 
-	self when: BrItemsProviderItemsChangedEvent do: [ :anEvent | self onModelItemsChanged: anEvent ].
-	self when: BrSelectionChanged do: [ :anEvent | self onSelectionChanged: anEvent indices ]
+	self
+		when: BrItemsProviderItemsChangedEvent
+		do: [ :anEvent | self onModelItemsChanged: anEvent ].
+	self
+		when: BrSelectionChanged
+		do: [ :anEvent | self onSelectionChanged: anEvent indices ].
+	self when: BrRevealItemWish do: [ :aWish | self onRevealItem: aWish ]
+]
+
+{ #category : #accessing }
+BrGridListAptitude >> itemRevealViewport [
+	^ scrollableElement
 ]
 
 { #category : #accessing }
@@ -82,17 +94,24 @@ BrGridListAptitude >> onSelectionChanged: aCollectionOfIndices [
 	self updateSelection
 ]
 
+{ #category : #accessing }
+BrGridListAptitude >> revealItemElementAt: anIndex [
+	^ itemElements at: anIndex ifAbsent: [ nil ]
+]
+
 { #category : #updating }
 BrGridListAptitude >> updateList [
+	self cancelItemReveal.
 	listElement removeChildren.
-	
-	itemElements := items withIndexCollect: [ :eachItem :eachIndex |
-		(itemStencilBuilder
-			rowValue: eachItem;
-			rowIndex: eachIndex;
-			listElement: self listElement;
-			build) asElement ].
-		
+
+	itemElements := items
+			withIndexCollect: [ :eachItem :eachIndex | 
+				(itemStencilBuilder
+					rowValue: eachItem;
+					rowIndex: eachIndex;
+					listElement: self listElement;
+					build) asElement ].
+
 	listElement addChildren: itemElements
 ]
 

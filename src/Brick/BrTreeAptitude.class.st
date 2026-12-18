@@ -50,13 +50,13 @@ BrTreeAptitude >> initializeRequests [
 
 { #category : #initialization }
 BrTreeAptitude >> initializeScrollListeners [
-	self
-		when: BrScrollByWish
-		do: [ :aWish | self onScrollBy: aWish ].
+	self when: BrScrollByWish do: [ :aWish | self onScrollBy: aWish ].
+
+	self when: BrScrollToItemWish do: [ :aWish | self onScrollToItem: aWish ].
 
 	self
-		when: BrScrollToItemWish
-		do: [ :aWish | self onScrollToItem: aWish ]
+		when: BrRevealItemWish
+		do: [ :aWish | treeElement revealPosition: aWish index smooth: aWish smooth ]
 ]
 
 { #category : #hooks }

@@ -5,18 +5,20 @@ Trait {
 
 { #category : #initialization }
 TBrListInfiniteElementScroll >> initializeScrollListeners [
-	self
-		when: BrScrollByWish
-		do: [ :aWish | self onScrollBy: aWish ].
-	
-	self
-		when: BrScrollToItemWish
-		do: [ :aWish | self onScrollToItem: aWish ]
+	self when: BrScrollByWish do: [ :aWish | self onScrollBy: aWish ].
+
+	self when: BrScrollToItemWish do: [ :aWish | self onScrollToItem: aWish ].
+	self when: BrRevealItemWish do: [ :aWish | self onRevealItem: aWish ]
 ]
 
 { #category : #accessing }
 TBrListInfiniteElementScroll >> listElement [
 	self explicitRequirement
+]
+
+{ #category : #scrolling }
+TBrListInfiniteElementScroll >> onRevealItem: aWish [
+	self listElement revealPosition: aWish index smooth: aWish smooth
 ]
 
 { #category : #scrolling }
