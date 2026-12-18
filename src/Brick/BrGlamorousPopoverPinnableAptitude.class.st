@@ -16,7 +16,7 @@ Class {
 { #category : #initialization }
 BrGlamorousPopoverPinnableAptitude >> newCloseButton [
 	^ GtInspectorRoundButtonStencil small asElement
-		icon: (BrPlusIconStencil close radius: 3) asElement;
+		icon: (BrGlamorousVectorIcons close) asElement;
 		action: [ :aButton |
 			self onCloseFrom: aButton ];
 		zIndex: 10;
