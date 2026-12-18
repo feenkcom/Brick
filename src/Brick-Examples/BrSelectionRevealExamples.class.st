@@ -26,18 +26,55 @@ BrSelectionRevealExamples >> assertAnimatedClippedSelectionIn: aScripter [
 ]
 
 { #category : #private }
+BrSelectionRevealExamples >> assertConcreteAlignmentsIn: aScripter [
+	| aViewport |
+	aViewport := self viewportIn: aScripter.
+	self
+		checkAlignmentsOf: 9
+		in: aScripter
+		expectedStarts: #(0 22.5 45)
+		verifying: [ :anExpectedStart | 
+			self
+				assertLeadingEdgeOf: (aViewport scrolledElement childAt: 9)
+				in: aViewport
+				using: [ :aRectangle | aRectangle top ]
+				equals: anExpectedStart ].
+	^ aScripter
+]
+
+{ #category : #private }
+BrSelectionRevealExamples >> assertLeadingEdgeOf: aRow in: aViewport using: aCoordinateBlock equals: anExpectedStart [
+	| aRowStart aViewportStart |
+	self assert: (self isRow: aRow fullyVisibleIn: aViewport).
+	aRowStart := aCoordinateBlock value: aRow bounds inSpace bounds asRectangle.
+	aViewportStart := aCoordinateBlock
+			value: aViewport bounds inSpace bounds asRectangle.
+	self assert: (aRowStart - aViewportStart - anExpectedStart) abs <= 0.5
+]
+
+{ #category : #private }
 BrSelectionRevealExamples >> assertMinimumRevealIn: aList [
 	| aScripter aViewport aVisiblePosition |
 	aList
 		stencil: [ :anItem | 
 			BrLabel new
-				aptitude: BrGlamorousLabelAptitude;
+				aptitude: BrGlamorousLabelAptitude + BrGlamorousListItemAptitude;
 				text: anItem asString;
 				hExact: 36;
 				vExact: 30 ];
 		items: (1 to: 14).
 	aScripter := self scripterOn: aList extent: 100 @ 75.
 	aViewport := self viewportIn: aScripter.
+	aList
+		when: BrSelectionChanged
+		do: [ :anEvent | 
+			| theIndices |
+			theIndices := anEvent indices.
+			aViewport scrolledElement children
+				withIndexDo: [ :aRow :anIndex | 
+					(theIndices includes: anIndex)
+						ifTrue: [ aRow states addState: BlElementState selected ]
+						ifFalse: [ aRow states removeState: BlElementState selected ] ] ].
 	aList selectOne: 4.
 	self
 		assert: (self isRow: (aViewport scrolledElement childAt: 5) fullyVisibleIn: aViewport)
@@ -70,6 +107,65 @@ BrSelectionRevealExamples >> assertMinimumRevealIn: aList [
 ]
 
 { #category : #private }
+BrSelectionRevealExamples >> assertVirtualListAlignmentsIn: aScripter leadingEdge: aCoordinateBlock expectedStarts: somePositions [
+	| aViewport aList verifyStart |
+	aViewport := self viewportIn: aScripter.
+	aList := aScripter element.
+	aList selectOne: 1.
+	verifyStart := [ :anExpectedStart | 
+		self
+			assertLeadingEdgeOf: (aViewport layout childAtPosition: 8)
+			in: aViewport
+			using: aCoordinateBlock
+			equals: anExpectedStart ].
+	self assert: (aViewport layout childAtPosition: 8) isNil.
+	aScripter
+		doStep: [ :aStep | 
+			aStep
+				label: 'Position the item using the original offset API';
+				block: [ aList scrollToIndex: 8 offset: 13 ] ].
+	verifyStart value: somePositions fourth.
+	self assert: aList selectedIndices equals: #(1).
+
+	self
+		checkAlignmentsOf: 8
+		in: aScripter
+		expectedStarts: somePositions
+		verifying: verifyStart.
+	^ aScripter
+]
+
+{ #category : #private }
+BrSelectionRevealExamples >> checkAlignmentsOf: anIndex in: aScripter expectedStarts: somePositions verifying: aBlock [
+	aScripter
+		doStep: [ :aStep | 
+			aStep
+				label: 'Select the item to align';
+				block: [ aScripter element selectOne: anIndex ] ].
+	self
+		scrollItem: anIndex
+		snap: BlInfiniteSnapState start
+		smooth: false
+		in: aScripter.
+	aBlock value: somePositions first.
+	self
+		scrollItem: anIndex
+		snap: BlInfiniteSnapState end
+		smooth: false
+		in: aScripter.
+	aBlock value: somePositions third.
+	self
+		scrollItem: anIndex
+		snap: BlInfiniteSnapState center
+		smooth: true
+		in: aScripter.
+	aBlock value: somePositions second.
+	self assert: aScripter element selectedIndices equals: {anIndex}.
+	self
+		assert: (self itemElementAt: anIndex in: (self viewportIn: aScripter)) states isSelected
+]
+
+{ #category : #private }
 BrSelectionRevealExamples >> expandedTreeScripter [
 	| aTree |
 	aTree := BrSimpleTree new
@@ -85,10 +181,24 @@ BrSelectionRevealExamples >> expandedTreeScripter [
 ]
 
 { #category : #examples }
+BrSelectionRevealExamples >> flowListAlignsItemsInItsViewport [
+	<gtExample>
+	<return: #BlScripter>
+	^ self assertConcreteAlignmentsIn: self flowListRevealsWithMinimumScroll
+]
+
+{ #category : #examples }
 BrSelectionRevealExamples >> flowListRevealsWithMinimumScroll [
 	<gtExample>
 	<return: #BlScripter>
 	^ self assertMinimumRevealIn: BrFlowList new
+]
+
+{ #category : #examples }
+BrSelectionRevealExamples >> gridListAlignsItemsInItsViewport [
+	<gtExample>
+	<return: #BlScripter>
+	^ self assertConcreteAlignmentsIn: self gridListRevealsWithMinimumScroll
 ]
 
 { #category : #examples }
@@ -133,6 +243,27 @@ BrSelectionRevealExamples >> holdArrow: aKey visiting: someIndices in: aScripter
 ]
 
 { #category : #examples }
+BrSelectionRevealExamples >> horizontalListAlignsItemsInItsPaddedViewport [
+	<gtExample>
+	<return: #BlScripter>
+	| aScripter |
+	aScripter := self
+			scripterOn: (self numberedList: BrSimpleList horizontal)
+			extent: 120 @ 70.
+	(self viewportIn: aScripter)
+		padding: (BlInsets
+				top: 0
+				left: 12
+				bottom: 0
+				right: 18).
+	aScripter pulseUntilReady.
+	^ self
+		assertVirtualListAlignmentsIn: aScripter
+		leadingEdge: [ :aRectangle | aRectangle left ]
+		expectedStarts: #(12 37 62 25)
+]
+
+{ #category : #examples }
 BrSelectionRevealExamples >> horizontalListAnimatesClippedSelection [
 	<gtExample>
 	<return: #BlScripter>
@@ -146,6 +277,73 @@ BrSelectionRevealExamples >> isRow: aRow fullyVisibleIn: aViewport [
 	^ aRow isVisibleInSpace
 		and: [ (aViewport bounds inSpace bounds asRectangle expandBy: 0.5)
 				containsRect: aRow bounds inSpace bounds asRectangle ]
+]
+
+{ #category : #private }
+BrSelectionRevealExamples >> itemElementAt: anIndex in: aViewport [
+	(aViewport isKindOf: BlInfiniteElement)
+		ifTrue: [ ^ aViewport layout childAtPosition: anIndex ].
+	^ aViewport scrolledElement childAt: anIndex
+]
+
+{ #category : #examples }
+BrSelectionRevealExamples >> listClearsPendingSnapState [
+	<gtExample>
+	<return: #BlScripter>
+	| aList aViewport aLayout aNoSnap aCenter aScripter |
+	aList := self numberedList: BrSimpleList vertical.
+	aViewport := aList childNamed: #scrollable.
+	aLayout := aViewport layout.
+	aNoSnap := BlInfiniteSnapState none.
+	aCenter := BlInfiniteSnapState center.
+
+	self assert: aNoSnap isNone.
+	self assert: (aNoSnap deltaFor: 10 @ 130 in: 20 @ 120) equals: 0.
+	self assert: aLayout pendingSnapState == aNoSnap.
+	self assert: aLayout hasPendingScrollPosition not.
+	aList
+		scrollToIndex: 8
+		snap: aCenter
+		smooth: false.
+	self assert: aLayout pendingSnapState == aCenter.
+	self assert: aLayout hasPendingScrollPosition.
+	self assert: aLayout hasPendingScrollPositionOffset not.
+
+	aScripter := self scripterOn: aList extent: 160 @ 90.
+	self assert: aLayout pendingSnapState == aNoSnap.
+	self assert: aLayout hasPendingScrollPosition not.
+	self
+		assertLeadingEdgeOf: (aLayout childAtPosition: 8)
+		in: aViewport
+		using: [ :aRectangle | aRectangle top ]
+		equals: 30.
+
+	aScripter
+		doStep: [ :aStep | 
+			aStep
+				label: 'Cancel a queued alignment and preserve the original offset request';
+				block: [ aList
+						scrollToIndex: 12
+						snap: BlInfiniteSnapState end
+						smooth: false.
+					self assert: aLayout pendingSnapState == BlInfiniteSnapState end.
+					aViewport cancelPositionReveal.
+					self assert: aLayout pendingSnapState == aNoSnap.
+					self assert: aLayout hasPendingScrollPosition not.
+
+					aList scrollToIndex: 4 offset: 12.
+					self assert: aLayout pendingSnapState == aNoSnap.
+					aViewport cancelPositionReveal.
+					self assert: aLayout hasPendingScrollPositionOffset ] ].
+
+	self assert: aLayout pendingSnapState == aNoSnap.
+	self assert: aLayout hasPendingScrollPosition not.
+	self
+		assertLeadingEdgeOf: (aLayout childAtPosition: 4)
+		in: aViewport
+		using: [ :aRectangle | aRectangle top ]
+		equals: 12.
+	^ aScripter
 ]
 
 { #category : #examples }
@@ -239,6 +437,94 @@ BrSelectionRevealExamples >> scripterOn: aWidget extent: anExtent [
 	aScripter extent: anExtent.
 	aWidget requestFocus.
 	aScripter element: aWidget.
+	^ aScripter
+]
+
+{ #category : #private }
+BrSelectionRevealExamples >> scrollItem: anIndex snap: aState smooth: shouldAnimate in: aScripter [
+	| aWidget |
+	aWidget := aScripter element.
+	aScripter
+		doStep: [ :aStep | 
+			aStep
+				label: 'Scroll the item to its requested alignment';
+				block: [ shouldAnimate
+						ifFalse: [ aWidget
+								scrollToIndex: anIndex
+								snap: aState
+								smooth: false ]
+						ifTrue: [ self
+								withFrameClock: BlTime simulated
+								in: aScripter
+								do: [ :aClock | 
+									aWidget
+										scrollToIndex: anIndex
+										snap: aState
+										smooth: true.
+									aScripter pulse.
+									self assert: (self viewportIn: aScripter) scrollState equals: #settling.
+									aClock wait: 40 milliSeconds.
+									aScripter pulse.
+									self
+										assert: (self itemElementAt: anIndex in: (self viewportIn: aScripter)) states isSelected.
+									aClock wait: 1 second.
+									aScripter pulse ] ] ] ]
+]
+
+{ #category : #examples }
+BrSelectionRevealExamples >> scrollToItemWishUsesNoSnapStateByDefault [
+	<gtExample>
+	<return: #BrScrollToItemWish>
+	| aWish aNoSnap aCenter wasNilRejected |
+	aWish := BrScrollToItemWish new index: 12.
+	aNoSnap := BlInfiniteSnapState none.
+	aCenter := BlInfiniteSnapState center.
+	self assert: aWish snapState == aNoSnap.
+	self assert: aWish hasSnapState not.
+	aWish offset: 17.
+	aWish snapState: aCenter.
+	self assert: aWish snapState == aCenter.
+	self assert: aWish hasSnapState.
+	wasNilRejected := [ aWish snapState: nil.
+		false ] on: Error do: [ :anError | true ].
+	self assert: wasNilRejected.
+	self assert: aWish snapState == aCenter.
+	aWish snapState: aNoSnap.
+	self assert: aWish snapState == aNoSnap.
+	self assert: aWish hasSnapState not.
+	self assert: aWish hasOffset.
+	self assert: aWish offset equals: 17.
+	^ aWish
+]
+
+{ #category : #examples }
+BrSelectionRevealExamples >> treeAlignsItemsInItsViewport [
+	<gtExample>
+	<return: #BlScripter>
+	| aScripter aViewport verifyStart |
+	aScripter := self expandedTreeScripter.
+	aViewport := self viewportIn: aScripter.
+	aScripter element selectOne: 1.
+	verifyStart := [ :anExpectedStart | 
+		self
+			assertLeadingEdgeOf: (aViewport layout childAtPosition: 10)
+			in: aViewport
+			using: [ :aRectangle | aRectangle top ]
+			equals: anExpectedStart ].
+
+	self assert: (aViewport layout childAtPosition: 10) isNil.
+	self
+		scrollItem: 10
+		snap: BlInfiniteSnapState center
+		smooth: false
+		in: aScripter.
+	verifyStart value: 30.
+	self assert: aScripter element selectedIndices equals: #(1).
+	self
+		checkAlignmentsOf: 10
+		in: aScripter
+		expectedStarts: #(0 30 60)
+		verifying: verifyStart.
 	^ aScripter
 ]
 
@@ -336,6 +622,27 @@ BrSelectionRevealExamples >> treeRevealsUnrealizedSelectionsAfterDelayedFrames [
 		with: someOffsets allButLast
 		do: [ :each :previous | self assert: each <= previous ].
 	^ aScripter
+]
+
+{ #category : #examples }
+BrSelectionRevealExamples >> verticalListAlignsItemsInItsPaddedViewport [
+	<gtExample>
+	<return: #BlScripter>
+	| aScripter |
+	aScripter := self
+			scripterOn: (self numberedList: BrSimpleList vertical)
+			extent: 160 @ 100.
+	(self viewportIn: aScripter)
+		padding: (BlInsets
+				top: 10
+				left: 0
+				bottom: 20
+				right: 0).
+	aScripter pulseUntilReady.
+	^ self
+		assertVirtualListAlignmentsIn: aScripter
+		leadingEdge: [ :aRectangle | aRectangle top ]
+		expectedStarts: #(10 30 50 23)
 ]
 
 { #category : #examples }

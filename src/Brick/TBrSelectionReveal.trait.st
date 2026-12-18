@@ -6,10 +6,9 @@ Trait {
 { #category : #scrolling }
 TBrSelectionReveal >> revealIndex: anIndex smooth: shouldAnimate [
 	self
-		dispatchEvent: (BrRevealItemWish new
-				index: anIndex;
-				smooth: shouldAnimate;
-				yourself)
+		scrollToIndex: anIndex
+		snap: BlInfiniteSnapState any
+		smooth: shouldAnimate
 ]
 
 { #category : #navigation }

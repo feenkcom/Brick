@@ -40,14 +40,13 @@ BrFlowListAptitude >> initialize [
 { #category : #initialization }
 BrFlowListAptitude >> initializeListeners [
 	super initializeListeners.
-
 	self
 		when: BrItemsProviderItemsChangedEvent
 		do: [ :anEvent | self onModelItemsChanged: anEvent ].
 	self
 		when: BrSelectionChanged
 		do: [ :anEvent | self onSelectionChanged: anEvent indices ].
-	self when: BrRevealItemWish do: [ :aWish | self onRevealItem: aWish ]
+	self when: BrScrollToItemWish do: [ :aWish | self onScrollToItem: aWish ]
 ]
 
 { #category : #accessing }
