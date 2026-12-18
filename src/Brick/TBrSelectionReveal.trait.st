@@ -7,7 +7,7 @@ Trait {
 TBrSelectionReveal >> revealIndex: anIndex smooth: shouldAnimate [
 	self
 		scrollToIndex: anIndex
-		snap: BlInfiniteSnapState any
+		snap: BlInfiniteSnapStrategy any
 		smooth: shouldAnimate
 ]
 

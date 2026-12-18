@@ -31,11 +31,11 @@ TBrScrollable >> scrollToIndex: anIndex offset: anOffset [
 ]
 
 { #category : #scrolling }
-TBrScrollable >> scrollToIndex: anIndex snap: aSnapState smooth: shouldAnimate [
+TBrScrollable >> scrollToIndex: anIndex snap: aSnapStrategy smooth: shouldAnimate [
 	self
-		dispatchEvent: (BrScrollToItemWish new
+		dispatchEvent: (BrAlignedScrollToItemWish new
 				index: anIndex;
-				snapState: aSnapState;
+				snapStrategy: aSnapStrategy;
 				smooth: shouldAnimate;
 				yourself)
 ]

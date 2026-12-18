@@ -40,7 +40,8 @@ TBrListElementReveal >> itemRevealViewport [
 
 { #category : #scrolling }
 TBrListElementReveal >> onScrollToItem: aWish [
-	aWish hasSnapState ifFalse: [ ^ self ].
+	aWish hasOffset ifTrue: [ ^ self ].
+	aWish hasSnapStrategy ifFalse: [ ^ self ].
 	(self revealItemElementAt: aWish index) ifNil: [ ^ self ].
 	self cancelItemReveal.
 	pendingItemReveal := aWish.
@@ -54,7 +55,7 @@ TBrListElementReveal >> revealItemElementAt: anIndex [
 
 { #category : #scrolling }
 TBrListElementReveal >> revealPendingItem [
-	| aWish aViewport anItem aBounds aSnapState aDistance aPosition aTarget aDelta |
+	| aWish aViewport anItem aBounds aSnapStrategy aDistance aPosition aTarget aDelta |
 	aWish := pendingItemReveal ifNil: [ ^ self ].
 	aViewport := self itemRevealViewport.
 	(aViewport width isZero or: [ aViewport height isZero ]) ifTrue: [ ^ self ].
@@ -65,11 +66,11 @@ TBrListElementReveal >> revealPendingItem [
 	aBounds := aViewport
 			localBoundsToMine: (anItem geometryBounds: BlBounds new)
 			fromChild: anItem.
-	aSnapState := aWish snapState.
-	aDistance := (aSnapState
+	aSnapStrategy := aWish snapStrategy.
+	aDistance := (aSnapStrategy
 			deltaFor: aBounds left @ aBounds right
 			in: 0 @ aViewport width)
-			@ (aSnapState deltaFor: aBounds top @ aBounds bottom in: 0 @ aViewport height).
+			@ (aSnapStrategy deltaFor: aBounds top @ aBounds bottom in: 0 @ aViewport height).
 	aPosition := aViewport scrollPosition.
 	aTarget := (aPosition + aDistance max: aViewport scrollMinimum)
 			min: aViewport scrollMaximum.

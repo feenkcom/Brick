@@ -1,61 +1,20 @@
 Class {
 	#name : #BrScrollToItemWish,
-	#superclass : #BrScrollWish,
-	#instVars : [
-		'index',
-		'offset',
-		'snapState'
-	],
+	#superclass : #BrIndexedScrollWish,
 	#category : #'Brick-Scrollable - Events'
 }
 
-{ #category : #testing }
-BrScrollToItemWish >> hasOffset [
-	<return: #Boolean>
-	
-	^ offset ~= BlInfiniteLinearLayout invalidOffset
-]
-
-{ #category : #testing }
-BrScrollToItemWish >> hasSnapState [
-	^ self snapState isNone not
-]
-
-{ #category : #accessing }
-BrScrollToItemWish >> index [
-	^ index
+{ #category : #scrolling }
+BrScrollToItemWish >> scrollWithoutOffsetIn: anInfiniteElement [
+	^ self smooth
+		ifTrue: [ anInfiniteElement
+				scrollToPosition: self index
+				snap: self snapStrategy
+				smooth: true ]
+		ifFalse: [ anInfiniteElement scrollToPosition: self index ]
 ]
 
 { #category : #accessing }
-BrScrollToItemWish >> index: anObject [
-	index := anObject
-]
-
-{ #category : #initialization }
-BrScrollToItemWish >> initialize [
-	super initialize.
-	offset := BlInfiniteLinearLayout invalidOffset.
-	snapState := BlInfiniteSnapState none
-]
-
-{ #category : #accessing }
-BrScrollToItemWish >> offset [
-	^ offset
-]
-
-{ #category : #accessing }
-BrScrollToItemWish >> offset: anObject [
-	offset := anObject
-]
-
-{ #category : #accessing }
-BrScrollToItemWish >> snapState [
-	^ snapState ifNil: [ snapState := BlInfiniteSnapState none ]
-]
-
-{ #category : #accessing }
-BrScrollToItemWish >> snapState: aSnapState [
-	aSnapState
-		ifNil: [ self error: 'Pass BlInfiniteSnapState none to use default scrolling' ].
-	snapState := aSnapState
+BrScrollToItemWish >> snapStrategy [
+	^ BlInfiniteSnapStrategy any
 ]

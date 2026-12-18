@@ -46,7 +46,9 @@ BrFlowListAptitude >> initializeListeners [
 	self
 		when: BrSelectionChanged
 		do: [ :anEvent | self onSelectionChanged: anEvent indices ].
-	self when: BrScrollToItemWish do: [ :aWish | self onScrollToItem: aWish ]
+	self
+		when: BrIndexedScrollWish
+		do: [ :aWish | self onScrollToItem: aWish ]
 ]
 
 { #category : #accessing }
