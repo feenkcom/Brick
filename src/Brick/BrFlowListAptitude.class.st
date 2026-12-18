@@ -1,6 +1,8 @@
 Class {
 	#name : #BrFlowListAptitude,
 	#superclass : #BrAptitude,
+	#traits : 'TBrListElementReveal',
+	#classTraits : 'TBrListElementReveal classTrait',
 	#instVars : [
 		'items',
 		'itemElements',
@@ -31,17 +33,27 @@ BrFlowListAptitude >> initialize [
 			c vertical matchParent ].
 	scrollableElement addChild: listElement as: #list.
 	self itemStencilBuilder: BrSimpleListRowStencilBuilder new.
-	self
-		addChangeAddChildAs: #(content scrollable)
-		with: [ scrollableElement ]
+	self addChangeAddChildAs: #(content scrollable) with: [ scrollableElement ].
+	self installItemRevealHandlers
 ]
 
 { #category : #initialization }
 BrFlowListAptitude >> initializeListeners [
 	super initializeListeners.
+	self
+		when: BrItemsProviderItemsChangedEvent
+		do: [ :anEvent | self onModelItemsChanged: anEvent ].
+	self
+		when: BrSelectionChanged
+		do: [ :anEvent | self onSelectionChanged: anEvent indices ].
+	self
+		when: BrIndexedScrollWish
+		do: [ :aWish | self onScrollToItem: aWish ]
+]
 
-	self when: BrItemsProviderItemsChangedEvent do: [ :anEvent | self onModelItemsChanged: anEvent ].
-	self when: BrSelectionChanged do: [ :anEvent | self onSelectionChanged: anEvent indices ]
+{ #category : #accessing }
+BrFlowListAptitude >> itemRevealViewport [
+	^ scrollableElement
 ]
 
 { #category : #accessing }
@@ -70,17 +82,24 @@ BrFlowListAptitude >> onSelectionChanged: aCollectionOfIndices [
 	self updateSelection
 ]
 
+{ #category : #accessing }
+BrFlowListAptitude >> revealItemElementAt: anIndex [
+	^ itemElements at: anIndex ifAbsent: [ nil ]
+]
+
 { #category : #updating }
 BrFlowListAptitude >> updateList [
+	self cancelItemReveal.
 	listElement removeChildren.
-	
-	itemElements := items withIndexCollect: [ :eachItem :eachIndex |
-		(itemStencilBuilder
-			rowValue: eachItem;
-			rowIndex: eachIndex;
-			listElement: self listElement;
-			build) asElement ].
-		
+
+	itemElements := items
+			withIndexCollect: [ :eachItem :eachIndex | 
+				(itemStencilBuilder
+					rowValue: eachItem;
+					rowIndex: eachIndex;
+					listElement: self listElement;
+					build) asElement ].
+
 	listElement addChildren: itemElements
 ]
 

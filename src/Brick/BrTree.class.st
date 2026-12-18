@@ -1,8 +1,8 @@
 Class {
 	#name : #BrTree,
 	#superclass : #BlElement,
-	#traits : 'TBrLayoutResizable + TBrSelectable + TBrScrollable',
-	#classTraits : 'TBrLayoutResizable classTrait + TBrSelectable classTrait + TBrScrollable classTrait',
+	#traits : 'TBrLayoutResizable + TBrSelectable + TBrScrollable + TBrSelectionReveal',
+	#classTraits : 'TBrLayoutResizable classTrait + TBrSelectable classTrait + TBrScrollable classTrait + TBrSelectionReveal classTrait',
 	#instVars : [
 		'selectionCallback',
 		'selectionModel',
@@ -122,20 +122,21 @@ BrTree >> initializeAptitude: aGroupedListAptitude [
 BrTree >> initializeEventHandlers [
 	"shortcuts only work when tree has focus.
 	click handler must not be added as a filter"
+
 	self
 		when: BlClickEvent do: [ :anEvent | anEvent currentTarget requestFocus ];
 		addShortcut: (BlShortcutWithAction new
-			combination: (BlKeyCombination arrowDown);
-			action: [ self selectNext ] );
+				combination: BlKeyCombination arrowDown;
+				action: [ :anEvent | self selectAndRevealUsing: [ :aTree | aTree selectNext ] dueTo: anEvent ]);
 		addShortcut: (BlShortcutWithAction new
-			combination: (BlKeyCombination arrowUp);
-			action: [ self selectPrevious ] );
+				combination: BlKeyCombination arrowUp;
+				action: [ :anEvent | self selectAndRevealUsing: [ :aTree | aTree selectPrevious ] dueTo: anEvent ]);
 		addShortcut: (BlShortcutWithAction new
-			combination: (BlKeyCombination arrowLeft);
-			action: [ self selectedNodeDo: #collapse ] );
+				combination: BlKeyCombination arrowLeft;
+				action: [ self selectedNodeDo: #collapse ]);
 		addShortcut: (BlShortcutWithAction new
-			combination: (BlKeyCombination arrowRight);
-			action: [ self selectedNodeDo: #expand ] )
+				combination: BlKeyCombination arrowRight;
+				action: [ self selectedNodeDo: #expand ])
 ]
 
 { #category : #accessing }
@@ -259,16 +260,27 @@ BrTree >> scrollToItemSuchThat: aBlock [
 ]
 
 { #category : #'api - selection' }
+BrTree >> selectAndRevealNode: aTreeNode [
+	(aTreeNode hasParent and: [ aTreeNode isInTreeRootedAt: self viewModel root ])
+		ifFalse: [ ^ self ].
+	self forgetHiddenSelection.
+	aTreeNode
+		withAllParentNodesDo: [ :aNode | 
+			(aTreeNode isInTreeRootedAt: self viewModel root) ifFalse: [ ^ self ].
+			aNode expand ].
+	(self visibleIndexOfNode: aTreeNode)
+		ifNotNil: [ :anIndex | 
+			(self isSelectedAt: anIndex) ifFalse: [ self selectOne: anIndex ].
+			(self visibleIndexOfNode: aTreeNode)
+				ifNotNil: [ :aCurrentIndex | self revealIndex: aCurrentIndex smooth: false ] ]
+]
+
+{ #category : #'api - selection' }
 BrTree >> selectAndScrollTo: anObject [
 	self viewModel root
 		allChildrenNodesBreadthFirstDo: [ :treeNode | 
 			treeNode ensureChildrenNodes.
-			anObject = treeNode value
-				ifTrue: [ self forgetHiddenSelection.
-					treeNode withAllParentNodesDo: [ :node | node expand ].
-					(self isSelectedAt: treeNode indexInTree)
-						ifFalse: [ self selectOne: treeNode indexInTree ].
-					self scrollToIndex: treeNode indexInTree ] ]
+			anObject = treeNode value ifTrue: [ self selectAndRevealNode: treeNode ] ]
 ]
 
 { #category : #selection }
@@ -328,4 +340,13 @@ BrTree >> selectionCallback [
 { #category : #accessing }
 BrTree >> selectionCallback: aBlock [
 	selectionCallback := aBlock
+]
+
+{ #category : #private }
+BrTree >> visibleIndexOfNode: aNode [
+	| anIndex |
+	anIndex := aNode indexInTree.
+	((anIndex between: 1 and: self maxSelectionIndex)
+		and: [ (self nodeAt: anIndex) == aNode ]) ifTrue: [ ^ anIndex ].
+	^ nil
 ]

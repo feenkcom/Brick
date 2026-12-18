@@ -1,8 +1,8 @@
 Class {
 	#name : #BrList,
 	#superclass : #BlElement,
-	#traits : 'TBrLayoutResizable + TBrSelectable + TBrScrollable + TSignalNonUIProcess',
-	#classTraits : 'TBrLayoutResizable classTrait + TBrSelectable classTrait + TBrScrollable classTrait + TSignalNonUIProcess classTrait',
+	#traits : 'TBrLayoutResizable + TBrSelectable + TBrScrollable + TBrSelectionReveal + TSignalNonUIProcess',
+	#classTraits : 'TBrLayoutResizable classTrait + TBrSelectable classTrait + TBrScrollable classTrait + TBrSelectionReveal classTrait + TSignalNonUIProcess classTrait',
 	#instVars : [
 		'selectionCallback'
 	],
@@ -48,35 +48,44 @@ BrList >> initialize [
 BrList >> initializeEventHandlers [
 	"shortcuts only work when list has focus.
 	click handler must not be added as a filter"
+
 	self
 		when: BlClickEvent do: [ :anEvent | anEvent currentTarget requestFocus ];
-		when: BrListItemElementAttached do: [ :anEvent |
-			(self isSelectedAt: anEvent rowIndex)
-				ifTrue: [ self dispatchEvent: (BrListSelectedItemAttached new
-					itemElement: anEvent itemElement;
-					rowIndex: anEvent rowIndex;
-					rowValue: anEvent rowValue) ] ];
-		when: BrListItemElementDetached do: [ :anEvent |
-			(self isSelectedAt: anEvent rowIndex)
-				ifTrue: [ self dispatchEvent: (BrListSelectedItemDetached new
-					rowIndex: anEvent rowIndex;
-					rowValue: anEvent rowValue) ] ];
+		when: BrListItemElementAttached
+			do: [ :anEvent | 
+				(self isSelectedAt: anEvent rowIndex)
+					ifTrue: [ self
+							dispatchEvent: (BrListSelectedItemAttached new
+									itemElement: anEvent itemElement;
+									rowIndex: anEvent rowIndex;
+									rowValue: anEvent rowValue) ] ];
+		when: BrListItemElementDetached
+			do: [ :anEvent | 
+				(self isSelectedAt: anEvent rowIndex)
+					ifTrue: [ self
+							dispatchEvent: (BrListSelectedItemDetached new
+									rowIndex: anEvent rowIndex;
+									rowValue: anEvent rowValue) ] ];
 		addShortcut: (BlShortcutWithAction new
-			name: 'Select next list item';
-			combination: BlKeyCombination builder arrowDown build;
-			action: [ self selectNext; scrollToSelection ]);
+				name: 'Select next list item';
+				combination: BlKeyCombination builder arrowDown build;
+				action: [ :anEvent | self selectAndRevealUsing: [ :aList | aList selectNext ] dueTo: anEvent ]);
 		addShortcut: (BlShortcutWithAction new
-			name: 'Select previous list item';
-			combination: BlKeyCombination builder arrowUp build;
-			action: [ self selectPrevious; scrollToSelection ]);
+				name: 'Select previous list item';
+				combination: BlKeyCombination builder arrowUp build;
+				action: [ :anEvent | self selectAndRevealUsing: [ :aList | aList selectPrevious ] dueTo: anEvent ]);
 		addShortcut: (BlShortcutWithAction new
-			name: 'Select the first menu item';
-			combination: BlKeyCombination builder primary home build;
-			action: [ self selectFirst; scrollToSelection ]);
+				name: 'Select the first menu item';
+				combination: BlKeyCombination builder primary home build;
+				action: [ self
+						selectFirst;
+						scrollToSelection ]);
 		addShortcut: (BlShortcutWithAction new
-			name: 'Select the last menu item';
-			combination: BlKeyCombination builder primary end build;
-			action: [ self selectLast; scrollToSelection ] )
+				name: 'Select the last menu item';
+				combination: BlKeyCombination builder primary end build;
+				action: [ self
+						selectLast;
+						scrollToSelection ])
 ]
 
 { #category : #'api - selection' }
