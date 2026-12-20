@@ -24,6 +24,75 @@ BrInfiniteScrollbarExamples >> assertInitialScrollbarIn: aWidget [
 ]
 
 { #category : #examples }
+BrInfiniteScrollbarExamples >> draggingThumbSeeksInEnumeratedList [
+	<gtExample>
+	<return: #BlScripter>
+	| rowBindings list scripter scrollbar scrollable travel scrollDistance bindingsBeforeDrag |
+	rowBindings := 0.
+	list := BrSimpleList new
+			itemStencil: [ :aType | self rowLabel ];
+			itemDataBinder: [ :aLabel :aNumber | 
+				rowBindings := rowBindings + 1.
+				aLabel text: aNumber asString ];
+			items: (1 to: 2000).
+	scripter := BlScripter new.
+	scripter extent: 200 @ 240.
+	scripter element: (list background: Color white).
+	scrollbar := self verticalScrollbarIn: list.
+	scrollable := list childNamed: #scrollable.
+	travel := scrollbar height - scrollbar thumb height.
+	scrollDistance := scrollable computeVerticalScrollRange
+			- scrollable computeVerticalScrollExtent.
+	bindingsBeforeDrag := rowBindings.
+
+	scripter mouseMoveOver
+		onBreadthFirstChildOfClass: BlVerticalScrollbarElement;
+		id: #thumb;
+		play.
+	scripter mouseDown play.
+	[ scripter mouseMove
+		by: 0 @ 12;
+		play.
+	scripter mouseMove
+		by: 0 @ (travel / 2 - 12);
+		play.
+	scripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Seek halfway through the scroll range';
+				value: [ scrollable computeVerticalScrollOffset
+							closeTo: scrollDistance / 2
+							epsilon: 0.01 ]
+					equals: true ].
+	scripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Lay out rows near the destination and keep the thumb under the pointer';
+				value: [ rowBindings - bindingsBeforeDrag < 100
+							and: [ scrollbar thumb position y closeTo: travel / 2 epsilon: 0.01 ] ]
+					equals: true ].
+
+	scripter mouseMove
+		by: 0 @ (travel / -2);
+		play.
+	scripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Reach the top of the list';
+				value: [ scrollable computeVerticalScrollOffset ] equals: 0.0 ].
+	scripter mouseMove
+		by: 0 @ travel;
+		play.
+	scripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Reach the bottom of the list';
+				value: [ scrollable computeVerticalScrollOffset closeTo: scrollDistance epsilon: 0.01 ]
+					equals: true ] ] ensure: [ scripter mouseUp play ].
+	^ scripter
+]
+
+{ #category : #examples }
 BrInfiniteScrollbarExamples >> firstLayoutOfEnumeratedList [
 	<gtExample>
 	<return: #BlScripter>
