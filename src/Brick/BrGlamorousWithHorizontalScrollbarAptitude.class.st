@@ -33,9 +33,7 @@ BrGlamorousWithHorizontalScrollbarAptitude >> initialize [
 
 { #category : #initialization }
 BrGlamorousWithHorizontalScrollbarAptitude >> scrollBarHoverAptitude [
-	^ BrLazyStyleCommonAptitude new
-		default: [ :s :aTheme | s background: aTheme button fadedBackgroundColor ];
-		hovered: [ :s :aTheme | s background: aTheme button hoveredBorderColor ]
+	^ BrGlamorousFadedButtonExteriourAptitude new
 ]
 
 { #category : #'private - accessing' }

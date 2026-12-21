@@ -134,6 +134,43 @@ BrScrollPaneExamples >> horizontalScrollbarThumbHasOnePullHandler [
 	^ aScripter
 ]
 
+{ #category : #'examples - scrollbar' }
+BrScrollPaneExamples >> scrollbarThumbUsesFadedButtonColors [
+	<gtExample>
+	<return: #Array>
+	^ self scrollbarTracksShowOnHover
+		collect: [ :scripter | 
+			| pane thumb track bar scrollable buttonTheme vertical offset initialOffset assertColor |
+			pane := scripter element.
+			thumb := pane childNamed: #thumb.
+			bar := thumb parent parent.
+			track := bar childNamed: #track.
+			scrollable := pane childNamed: #scrollable.
+			buttonTheme := thumb theme button.
+			vertical := thumb parent isKindOf: BlVerticalScrollbarElement.
+			offset := vertical
+					ifTrue: [ #computeVerticalScrollOffset ]
+					ifFalse: [ #computeHorizontalScrollOffset ].
+			initialOffset := scrollable perform: offset.
+			assertColor := [ :aColor | 
+				self assert: thumb background paint color rawColor = aColor rawColor.
+				self assert: track background paint color rawColor = aColor rawColor ].
+			assertColor value: buttonTheme hoveredFadedBackgroundColor.
+			scripter mouseDown playNoPulse.
+			scripter pulse.
+			[ assertColor value: buttonTheme pressedFadedBackgroundColor.
+			scripter mouseMove
+				by: (vertical ifTrue: [ -60 @ 45 ] ifFalse: [ 45 @ -60 ]);
+				playNoPulse.
+			scripter pulse.
+			self assert: (scrollable perform: offset) > initialOffset.
+			assertColor value: buttonTheme pressedFadedBackgroundColor ]
+				ensure: [ scripter mouseUp playNoPulse.
+					scripter pulse ].
+			self assert: (bar states hasState: BlElementState pressed) not.
+			scripter ]
+]
+
 { #category : #examples }
 BrScrollPaneExamples >> scrollbarTracksShowOnHover [
 	<gtExample>
