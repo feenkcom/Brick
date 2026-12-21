@@ -10,19 +10,22 @@ BaselineOfBrickExamples >> baseline: spec [
 	spec for: #'common' do: [
 		spec
 			baseline: 'Brick' with: [
-				spec repository: 'github://feenkcom/Brick:v0.9.229/src' ].
+				spec repository: 'github://feenkcom/Brick:v0.9.230/src' ].
 		spec
 			baseline: 'BrickTools' with: [
-				spec repository: 'github://feenkcom/Brick:v0.9.229/src' ].
+				spec repository: 'github://feenkcom/Brick:v0.9.230/src' ].
 		spec
 			baseline: 'BlocExamples' with: [
-				spec repository: 'github://feenkcom/Bloc:v0.9.158/src' ].
+				spec repository: 'github://feenkcom/Bloc:v0.9.159/src' ].
 		spec
 			baseline: 'BlocPacExamples' with: [
-				spec repository: 'github://feenkcom/bloc-pac:v0.7.166/src' ].
+				spec repository: 'github://feenkcom/bloc-pac:v0.7.167/src' ].
+		spec
+			baseline: 'GToolkitExamplesReturnPragmas' with: [
+				spec repository: 'github://feenkcom/gtoolkit-examples:v0.8.164/src' ].
 
 		spec package: 'Brick-Examples-Extensions' with: [
-			spec requires: #(#BlocExamples #Brick) ].
+			spec requires: #(#BlocExamples #Brick #GToolkitExamplesReturnPragmas) ].
 		spec package: 'Brick-Examples' with: [
 			spec requires: #(#BlocExamples #Brick) ].
 		spec package: 'Brick-Theme-Examples' with: [
