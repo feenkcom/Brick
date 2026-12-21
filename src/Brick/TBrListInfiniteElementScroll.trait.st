@@ -5,12 +5,10 @@ Trait {
 
 { #category : #initialization }
 TBrListInfiniteElementScroll >> initializeScrollListeners [
+	self when: BrScrollByWish do: [ :aWish | self onScrollBy: aWish ].
+
 	self
-		when: BrScrollByWish
-		do: [ :aWish | self onScrollBy: aWish ].
-	
-	self
-		when: BrScrollToItemWish
+		when: BrIndexedScrollWish
 		do: [ :aWish | self onScrollToItem: aWish ]
 ]
 
@@ -28,12 +26,5 @@ TBrListInfiniteElementScroll >> onScrollBy: aWish [
 
 { #category : #scrolling }
 TBrListInfiniteElementScroll >> onScrollToItem: aWish [
-	aWish smooth
-		ifTrue: [ self listElement smoothScrollToPosition: aWish index ]
-		ifFalse: [ 
-			aWish hasOffset
-				ifFalse: [
-					self listElement scrollToPosition: aWish index ]
-				ifTrue: [
-					self listElement scrollToPosition: aWish index offset: aWish offset ] ]
+	aWish scrollIn: self listElement
 ]

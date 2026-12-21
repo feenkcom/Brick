@@ -1,43 +1,20 @@
 Class {
 	#name : #BrScrollToItemWish,
-	#superclass : #BrScrollWish,
-	#instVars : [
-		'index',
-		'offset'
-	],
+	#superclass : #BrIndexedScrollWish,
 	#category : #'Brick-Scrollable - Events'
 }
 
-{ #category : #testing }
-BrScrollToItemWish >> hasOffset [
-	<return: #Boolean>
-	
-	^ offset ~= BlInfiniteLinearLayout invalidOffset
+{ #category : #scrolling }
+BrScrollToItemWish >> scrollWithoutOffsetIn: anInfiniteElement [
+	^ self smooth
+		ifTrue: [ anInfiniteElement
+				scrollToPosition: self index
+				snap: self snapStrategy
+				smooth: true ]
+		ifFalse: [ anInfiniteElement scrollToPosition: self index ]
 ]
 
 { #category : #accessing }
-BrScrollToItemWish >> index [
-	^ index
-]
-
-{ #category : #accessing }
-BrScrollToItemWish >> index: anObject [
-	index := anObject
-]
-
-{ #category : #initialization }
-BrScrollToItemWish >> initialize [
-	super initialize.
-	
-	offset := BlInfiniteLinearLayout invalidOffset
-]
-
-{ #category : #accessing }
-BrScrollToItemWish >> offset [
-	^ offset
-]
-
-{ #category : #accessing }
-BrScrollToItemWish >> offset: anObject [
-	offset := anObject
+BrScrollToItemWish >> snapStrategy [
+	^ BlInfiniteSnapStrategy any
 ]

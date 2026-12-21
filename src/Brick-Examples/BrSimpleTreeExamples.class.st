@@ -667,6 +667,53 @@ BrSimpleTreeExamples >> scripterOnTreeWithCollapsibleBranch [
 ]
 
 { #category : #examples }
+BrSimpleTreeExamples >> scripterRevealsKnownNodeInCollapsedBranch [
+	<gtExample>
+	<return: #BlScripter>
+	| aTree aBranch aTarget aScripter |
+	aTree := BrSimpleTree new
+			nodeStencil: [ BrLabel new aptitude: BrGlamorousLabelAptitude ];
+			nodeDataBinder: [ :aLabel :anItem | aLabel text: anItem asString ];
+			items: #(branch sibling)
+				lazy: [ :anItem | 
+					anItem == #branch
+						ifTrue: [ 1 to: 25 ]
+						ifFalse: [ anItem = 23 ifTrue: [ #(detail) ] ifFalse: [ #() ] ] ].
+	aBranch := aTree nodeAt: 1.
+	aBranch expand.
+	aTarget := aTree nodeAt: 24.
+	aBranch collapse.
+
+	aScripter := BlScripter new.
+	aScripter extent: 250 @ 120.
+	aScripter element: aTree.
+	aScripter
+		assertStep: [ :aStep | 
+			aStep
+				label: 'The known node is hidden by its collapsed parent';
+				satisfies: [ :theTree | aBranch isCollapsed and: [ theTree selectedNodes isEmpty ] ] ];
+		doStep: [ :aStep | 
+			aStep
+				label: 'Select and reveal the known node';
+				block: [ :theTree | theTree selectAndRevealNode: aTarget ] ];
+		assertStep: [ :aStep | 
+			aStep
+				label: 'The branch and target expand and the same node is selected';
+				satisfies: [ :theTree | 
+					(aBranch isExpanded and: [ aTarget isExpanded ])
+						and: [ theTree selectedNodes = {aTarget} ] ] ];
+		assertStep: [ :aStep | 
+			aStep
+				label: 'The selected row is fully visible';
+				id: #scrollable;
+				satisfies: [ :aViewport | 
+					(aViewport layout childAtPosition: aTarget indexInTree)
+						ifNil: [ false ]
+						ifNotNil: [ :aRow | aRow isVisibleFullyInParent: aViewport ] ] ].
+	^ aScripter
+]
+
+{ #category : #examples }
 BrSimpleTreeExamples >> subclassesOfCollection [
 	<gtExample>
 	<return: #BrSimpleTree>

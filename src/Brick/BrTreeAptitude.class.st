@@ -50,12 +50,10 @@ BrTreeAptitude >> initializeRequests [
 
 { #category : #initialization }
 BrTreeAptitude >> initializeScrollListeners [
-	self
-		when: BrScrollByWish
-		do: [ :aWish | self onScrollBy: aWish ].
+	self when: BrScrollByWish do: [ :aWish | self onScrollBy: aWish ].
 
 	self
-		when: BrScrollToItemWish
+		when: BrIndexedScrollWish
 		do: [ :aWish | self onScrollToItem: aWish ]
 ]
 
@@ -78,9 +76,7 @@ BrTreeAptitude >> onScrollBy: aWish [
 
 { #category : #hooks }
 BrTreeAptitude >> onScrollToItem: aWish [
-	aWish smooth
-		ifTrue: [ treeElement smoothScrollToPosition: aWish index ]
-		ifFalse: [ treeElement scrollToPosition: aWish index ]
+	aWish scrollIn: treeElement
 ]
 
 { #category : #hooks }
