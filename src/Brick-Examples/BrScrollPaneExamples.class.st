@@ -134,6 +134,71 @@ BrScrollPaneExamples >> horizontalScrollbarThumbHasOnePullHandler [
 	^ aScripter
 ]
 
+{ #category : #examples }
+BrScrollPaneExamples >> scrollbarTracksShowOnHover [
+	<gtExample>
+	<return: #Array>
+	^ {#verticalScrollbar -> self scrollpaneWithContentAndScrollbar.
+		#horizontalScrollbar -> self scrollpaneWithContentAndHorizontalScrollbar}
+		collect: [ :each | 
+			| scripter originalTime bar track thumb halfDuration axis alongAxis initialExtent initialThickness growingThickness shrinkingThickness |
+			scripter := BlDevScripter new.
+			originalTime := scripter time.
+			scripter space time: BlTime simulated.
+			scripter
+				extent: 240 @ 200;
+				element: each value.
+			bar := each value childNamed: each key.
+			track := bar childNamed: #track.
+			thumb := bar childNamed: #thumb.
+			halfDuration := BrGlamorousScrollbarThumbAptitude hoverTransitionDuration / 2.
+			axis := each key = #verticalScrollbar ifTrue: [ #x ] ifFalse: [ #y ].
+			alongAxis := axis = #x ifTrue: [ #y ] ifFalse: [ #x ].
+			initialExtent := thumb extent.
+			initialThickness := initialExtent perform: axis.
+			self assert: bar margin = (BlInsets right: 2).
+			self assert: track visibility = BlVisibility hidden.
+			self assert: thumb visibility = BlVisibility visible.
+			scripter mouseMoveOver
+				id: #scrollbar;
+				playNoPulse.
+			scripter pulse.
+			self assert: track visibility = BlVisibility visible.
+			self assert: thumb extent = initialExtent.
+			scripter time wait: halfDuration.
+			scripter pulse.
+			growingThickness := thumb extent perform: axis.
+			self assert: growingThickness > initialThickness.
+			self
+				assert: (thumb extent perform: alongAxis) = (initialExtent perform: alongAxis).
+			scripter mouseMove
+				to: 40 @ 100;
+				playNoPulse.
+			scripter pulse.
+			self assert: track visibility = BlVisibility hidden.
+			self assert: thumb visibility = BlVisibility visible.
+			self assert: (thumb extent perform: axis) = growingThickness.
+			scripter time wait: halfDuration.
+			scripter pulse.
+			shrinkingThickness := thumb extent perform: axis.
+			self assert: shrinkingThickness < growingThickness.
+			self assert: shrinkingThickness > initialThickness.
+			scripter time wait: halfDuration.
+			scripter pulse.
+			self assert: thumb extent = initialExtent.
+			scripter mouseMoveOver
+				id: #thumb;
+				playNoPulse.
+			scripter pulse.
+			scripter time wait: halfDuration * 2.
+			scripter pulse.
+			self assert: (thumb extent perform: axis) > growingThickness.
+			self
+				assert: (thumb extent perform: alongAxis) = (initialExtent perform: alongAxis).
+			scripter space time: originalTime.
+			scripter ]
+]
+
 { #category : #'examples - scrollpane' }
 BrScrollPaneExamples >> scrollpaneWithContentAndHorizontalScrollbar [
 	<gtExample>

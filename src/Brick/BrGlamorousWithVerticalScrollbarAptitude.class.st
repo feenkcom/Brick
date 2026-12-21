@@ -23,7 +23,9 @@ BrGlamorousWithVerticalScrollbarAptitude >> initialize [
 			thumb: [ BlElement new aptitude: BrGlamorousScrollbarThumbAptitude new ];
 			track: [ BlElement new aptitude: BrGlamorousScrollbarTrackAptitude new ];
 			aptitude: BrScrollbarAptitude new + (self scrollBarHoverAptitude // #track)
-					+ (self scrollBarHoverAptitude // #thumb);
+					+ (BrGlamorousScrollbarTrackAptitude hoverVisibilityAptitude // #track)
+					+ (self scrollBarHoverAptitude // #thumb)
+					+ (BrGlamorousScrollbarThumbAptitude hoverThicknessAptitude // #thumb);
 			constraintsDo: [ :c | 
 				c ignoreByLayout.
 				c margin: (BlInsets right: 2).
