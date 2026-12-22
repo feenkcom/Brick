@@ -19,13 +19,30 @@ BrScrollbar >> beVertical [
 { #category : #initialization }
 BrScrollbar >> initialize [
 	super initialize.
-	
-	self viewModel: (BrScrollbarModel new).
-	
-	self vLocal; hLocal.
-	
+
+	self viewModel: BrScrollbarModel new.
+
+	self
+		vLocal;
+		hLocal.
+
 	self beVertical.
-	self beInSeparateCompositionLayer
+	self beInSeparateCompositionLayer.
+	self
+		addEventFilter: (BlEventHandler
+				on: BlDragStartEvent
+				do: [ :anEvent | 
+					anEvent primaryButtonPressed
+						ifTrue: [ self states
+								addState: BlElementState hovered;
+								addState: BlElementState pressed ] ]).
+	self
+		when: BlMouseLeaveEvent
+			do: [ self states removeState: BlElementState pressed ];
+		when: BlDragEndEvent
+			do: [ :anEvent | 
+				(self boundsInLocal containsPoint: anEvent localPosition)
+					ifFalse: [ self states removeState: BlElementState hovered ] ]
 ]
 
 { #category : #'api - scrollbar' }

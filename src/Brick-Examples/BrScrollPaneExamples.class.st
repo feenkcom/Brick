@@ -135,6 +135,14 @@ BrScrollPaneExamples >> horizontalScrollbarThumbHasOnePullHandler [
 ]
 
 { #category : #'examples - scrollbar' }
+BrScrollPaneExamples >> horizontalTrackPressCentersThumbAndContinuesDragging [
+	<gtExample>
+	<return: #BlDevScripter>
+	^ self
+		trackPressCentersThumbAndContinuesDraggingIn: self scrollpaneWithContentAndHorizontalScrollbar
+]
+
+{ #category : #'examples - scrollbar' }
 BrScrollPaneExamples >> scrollbarThumbUsesFadedButtonColors [
 	<gtExample>
 	<return: #Array>
@@ -168,6 +176,13 @@ BrScrollPaneExamples >> scrollbarThumbUsesFadedButtonColors [
 				ensure: [ scripter mouseUp playNoPulse.
 					scripter pulse ].
 			self assert: (bar states hasState: BlElementState pressed) not.
+			self assert: (bar states hasState: BlElementState hovered) not.
+			self assert: track visibility = BlVisibility hidden.
+			scripter pulseUntilReady.
+			self
+				assert: (vertical ifTrue: [ thumb width ] ifFalse: [ thumb height ])
+						= BrGlamorousScrollbarThumbAptitude defaultThickness.
+			assertColor value: buttonTheme fadedBackgroundColor.
 			scripter ]
 ]
 
@@ -263,62 +278,73 @@ BrScrollPaneExamples >> scrollpaneWithContentWithoutScrollbar [
 		content: self content
 ]
 
-{ #category : #'examples - scrollbar' }
-BrScrollPaneExamples >> trackPressCentersThumbAndContinuesDragging [
-	<gtExample>
-	<return: #Array>
-	^ {#verticalScrollbar -> self scrollpaneWithContentAndScrollbar.
-		#horizontalScrollbar -> self scrollpaneWithContentAndHorizontalScrollbar}
-		collect: [ :each | 
-			| scripter native thumb scrollable vertical axis offset initialOffset press delta dragOffset bounds edge |
-			scripter := BlDevScripter new.
-			scripter
-				extent: 240 @ 200;
-				element: each value.
-			native := (each value childNamed: each key) childNamed: #scrollbar.
-			thumb := native thumb.
-			scrollable := each value childNamed: #scrollable.
-			vertical := each key = #verticalScrollbar.
-			axis := vertical ifTrue: [ #y ] ifFalse: [ #x ].
-			offset := vertical
-					ifTrue: [ #computeVerticalScrollOffset ]
-					ifFalse: [ #computeHorizontalScrollOffset ].
-			initialOffset := scrollable perform: offset.
-			scripter mouseMoveOver
-				id: #scrollbar;
-				play.
-			press := native bounds inSpace center.
-			scripter mouseDown play.
-			[ self assert: (scrollable perform: offset) > initialOffset.
-			self
-				assert: ((thumb bounds inSpace center perform: axis)
-						closeTo: (press perform: axis)
-						epsilon: 0.5).
-			initialOffset := scrollable perform: offset.
-			delta := vertical ifTrue: [ -45 @ 24 ] ifFalse: [ 24 @ -45 ].
-			scripter mouseMove
-				by: delta;
-				play.
-			dragOffset := scrollable perform: offset.
-			self assert: dragOffset > initialOffset.
-			self
-				assert: ((thumb bounds inSpace center perform: axis)
-						closeTo: (press + delta perform: axis)
-						epsilon: 0.5) ] ensure: [ scripter mouseUp play ].
-			self assert: (scrollable perform: offset) = dragOffset.
-			bounds := native bounds inSpace.
-			edge := vertical ifTrue: [ #bottom ] ifFalse: [ #right ].
-			scripter mouseMove
-				to: (vertical
-						ifTrue: [ bounds center x @ (bounds bottom - 1) ]
-						ifFalse: [ (bounds right - 1) @ bounds center y ]);
-				play.
-			scripter mouseDown play.
-			[ self
-				assert: ((thumb bounds inSpace perform: edge)
-						closeTo: (native bounds inSpace perform: edge)
-						epsilon: 0.5) ] ensure: [ scripter mouseUp play ].
-			scripter ]
+{ #category : #'private - scrollbar' }
+BrScrollPaneExamples >> trackPressCentersThumbAndContinuesDraggingIn: aPane [
+	| scripter native thumb scrollable vertical axis offset initialOffset press delta dragOffset bounds edge |
+	scripter := BlDevScripter new.
+	scripter
+		extent: 240 @ 200;
+		element: aPane.
+	native := aPane childNamed: #scrollbar.
+	thumb := native thumb.
+	scrollable := aPane childNamed: #scrollable.
+	vertical := native isKindOf: BlVerticalScrollbarElement.
+	axis := vertical ifTrue: [ #y ] ifFalse: [ #x ].
+	offset := vertical
+			ifTrue: [ #computeVerticalScrollOffset ]
+			ifFalse: [ #computeHorizontalScrollOffset ].
+	initialOffset := scrollable perform: offset.
+	scripter mouseMoveOver
+		id: #scrollbar;
+		play.
+	press := native bounds inSpace center.
+	scripter mouseDown play.
+	[ self assert: (scrollable perform: offset) > initialOffset.
+	self
+		assert: ((thumb bounds inSpace center perform: axis)
+				closeTo: (press perform: axis)
+				epsilon: 0.5).
+	initialOffset := scrollable perform: offset.
+	delta := vertical ifTrue: [ -45 @ 24 ] ifFalse: [ 24 @ -45 ].
+	scripter mouseMove
+		by: delta;
+		play.
+	dragOffset := scrollable perform: offset.
+	self assert: dragOffset > initialOffset.
+	self
+		assert: ((thumb bounds inSpace center perform: axis)
+				closeTo: (press + delta perform: axis)
+				epsilon: 0.5) ] ensure: [ scripter mouseUp play ].
+	self assert: (scrollable perform: offset) = dragOffset.
+	scripter mouseMoveOver
+		id: #scrollbar;
+		play.
+	bounds := native bounds inSpace.
+	scripter mouseMove
+		to: (vertical
+				ifTrue: [ (bounds left + 1) @ bounds center y ]
+				ifFalse: [ bounds center x @ (bounds top + 1) ]);
+		play.
+	scripter mouseDown play.
+	[ self assert: (native parent states hasState: BlElementState pressed).
+	scripter mouseMove
+		by: (vertical ifTrue: [ -2 @ 0 ] ifFalse: [ 0 @ -2 ]);
+		play ] ensure: [ scripter mouseUp play ].
+	self assert: (native parent states hasState: BlElementState pressed) not.
+	self assert: native track visibility = BlVisibility hidden.
+	bounds := native bounds inSpace.
+	edge := vertical ifTrue: [ #bottom ] ifFalse: [ #right ].
+	scripter mouseMove
+		to: (vertical
+				ifTrue: [ bounds center x @ (bounds bottom - 1) ]
+				ifFalse: [ (bounds right - 1) @ bounds center y ]);
+		play.
+	scripter mouseDown play.
+	[ self
+		assert: ((thumb bounds inSpace perform: edge)
+				closeTo: (native bounds inSpace perform: edge)
+				epsilon: 0.5) ] ensure: [ scripter mouseUp play ].
+	^ scripter
 ]
 
 { #category : #'examples - scrollbar' }
@@ -345,4 +371,12 @@ BrScrollPaneExamples >> verticalScrollbarThumbAndTrackHaveBackground [
 			/ #track ].
 
 	^ aScripter
+]
+
+{ #category : #'examples - scrollbar' }
+BrScrollPaneExamples >> verticalTrackPressCentersThumbAndContinuesDragging [
+	<gtExample>
+	<return: #BlDevScripter>
+	^ self
+		trackPressCentersThumbAndContinuesDraggingIn: self scrollpaneWithContentAndScrollbar
 ]
