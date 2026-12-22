@@ -134,6 +134,108 @@ BrScrollPaneExamples >> horizontalScrollbarThumbHasOnePullHandler [
 	^ aScripter
 ]
 
+{ #category : #'examples - scrollbar' }
+BrScrollPaneExamples >> scrollbarThumbUsesFadedButtonColors [
+	<gtExample>
+	<return: #Array>
+	^ self scrollbarTracksShowOnHover
+		collect: [ :scripter | 
+			| pane thumb track bar scrollable buttonTheme vertical offset initialOffset assertColor |
+			pane := scripter element.
+			thumb := pane childNamed: #thumb.
+			bar := thumb parent parent.
+			track := bar childNamed: #track.
+			scrollable := pane childNamed: #scrollable.
+			buttonTheme := thumb theme button.
+			vertical := thumb parent isKindOf: BlVerticalScrollbarElement.
+			offset := vertical
+					ifTrue: [ #computeVerticalScrollOffset ]
+					ifFalse: [ #computeHorizontalScrollOffset ].
+			initialOffset := scrollable perform: offset.
+			assertColor := [ :aColor | 
+				self assert: thumb background paint color rawColor = aColor rawColor.
+				self assert: track background paint color rawColor = aColor rawColor ].
+			assertColor value: buttonTheme hoveredFadedBackgroundColor.
+			scripter mouseDown playNoPulse.
+			scripter pulse.
+			[ assertColor value: buttonTheme pressedFadedBackgroundColor.
+			scripter mouseMove
+				by: (vertical ifTrue: [ -60 @ 45 ] ifFalse: [ 45 @ -60 ]);
+				playNoPulse.
+			scripter pulse.
+			self assert: (scrollable perform: offset) > initialOffset.
+			assertColor value: buttonTheme pressedFadedBackgroundColor ]
+				ensure: [ scripter mouseUp playNoPulse.
+					scripter pulse ].
+			self assert: (bar states hasState: BlElementState pressed) not.
+			scripter ]
+]
+
+{ #category : #examples }
+BrScrollPaneExamples >> scrollbarTracksShowOnHover [
+	<gtExample>
+	<return: #Array>
+	^ {#verticalScrollbar -> self scrollpaneWithContentAndScrollbar.
+		#horizontalScrollbar -> self scrollpaneWithContentAndHorizontalScrollbar}
+		collect: [ :each | 
+			| scripter originalTime bar track thumb halfDuration axis alongAxis initialExtent initialThickness growingThickness shrinkingThickness |
+			scripter := BlDevScripter new.
+			originalTime := scripter time.
+			scripter space time: BlTime simulated.
+			scripter
+				extent: 240 @ 200;
+				element: each value.
+			bar := each value childNamed: each key.
+			track := bar childNamed: #track.
+			thumb := bar childNamed: #thumb.
+			halfDuration := BrGlamorousScrollbarThumbAptitude hoverTransitionDuration / 2.
+			axis := each key = #verticalScrollbar ifTrue: [ #x ] ifFalse: [ #y ].
+			alongAxis := axis = #x ifTrue: [ #y ] ifFalse: [ #x ].
+			initialExtent := thumb extent.
+			initialThickness := initialExtent perform: axis.
+			self assert: bar margin = (BlInsets right: 2).
+			self assert: track visibility = BlVisibility hidden.
+			self assert: thumb visibility = BlVisibility visible.
+			scripter mouseMoveOver
+				id: #scrollbar;
+				playNoPulse.
+			scripter pulse.
+			self assert: track visibility = BlVisibility visible.
+			self assert: thumb extent = initialExtent.
+			scripter time wait: halfDuration.
+			scripter pulse.
+			growingThickness := thumb extent perform: axis.
+			self assert: growingThickness > initialThickness.
+			self
+				assert: (thumb extent perform: alongAxis) = (initialExtent perform: alongAxis).
+			scripter mouseMove
+				to: 40 @ 100;
+				playNoPulse.
+			scripter pulse.
+			self assert: track visibility = BlVisibility hidden.
+			self assert: thumb visibility = BlVisibility visible.
+			self assert: (thumb extent perform: axis) = growingThickness.
+			scripter time wait: halfDuration.
+			scripter pulse.
+			shrinkingThickness := thumb extent perform: axis.
+			self assert: shrinkingThickness < growingThickness.
+			self assert: shrinkingThickness > initialThickness.
+			scripter time wait: halfDuration.
+			scripter pulse.
+			self assert: thumb extent = initialExtent.
+			scripter mouseMoveOver
+				id: #thumb;
+				playNoPulse.
+			scripter pulse.
+			scripter time wait: halfDuration * 2.
+			scripter pulse.
+			self assert: (thumb extent perform: axis) > growingThickness.
+			self
+				assert: (thumb extent perform: alongAxis) = (initialExtent perform: alongAxis).
+			scripter space time: originalTime.
+			scripter ]
+]
+
 { #category : #'examples - scrollpane' }
 BrScrollPaneExamples >> scrollpaneWithContentAndHorizontalScrollbar [
 	<gtExample>
@@ -159,6 +261,64 @@ BrScrollPaneExamples >> scrollpaneWithContentWithoutScrollbar [
 	^ BrScrollPane new
 		aptitude: BrScrollPaneAptitude;
 		content: self content
+]
+
+{ #category : #'examples - scrollbar' }
+BrScrollPaneExamples >> trackPressCentersThumbAndContinuesDragging [
+	<gtExample>
+	<return: #Array>
+	^ {#verticalScrollbar -> self scrollpaneWithContentAndScrollbar.
+		#horizontalScrollbar -> self scrollpaneWithContentAndHorizontalScrollbar}
+		collect: [ :each | 
+			| scripter native thumb scrollable vertical axis offset initialOffset press delta dragOffset bounds edge |
+			scripter := BlDevScripter new.
+			scripter
+				extent: 240 @ 200;
+				element: each value.
+			native := (each value childNamed: each key) childNamed: #scrollbar.
+			thumb := native thumb.
+			scrollable := each value childNamed: #scrollable.
+			vertical := each key = #verticalScrollbar.
+			axis := vertical ifTrue: [ #y ] ifFalse: [ #x ].
+			offset := vertical
+					ifTrue: [ #computeVerticalScrollOffset ]
+					ifFalse: [ #computeHorizontalScrollOffset ].
+			initialOffset := scrollable perform: offset.
+			scripter mouseMoveOver
+				id: #scrollbar;
+				play.
+			press := native bounds inSpace center.
+			scripter mouseDown play.
+			[ self assert: (scrollable perform: offset) > initialOffset.
+			self
+				assert: ((thumb bounds inSpace center perform: axis)
+						closeTo: (press perform: axis)
+						epsilon: 0.5).
+			initialOffset := scrollable perform: offset.
+			delta := vertical ifTrue: [ -45 @ 24 ] ifFalse: [ 24 @ -45 ].
+			scripter mouseMove
+				by: delta;
+				play.
+			dragOffset := scrollable perform: offset.
+			self assert: dragOffset > initialOffset.
+			self
+				assert: ((thumb bounds inSpace center perform: axis)
+						closeTo: (press + delta perform: axis)
+						epsilon: 0.5) ] ensure: [ scripter mouseUp play ].
+			self assert: (scrollable perform: offset) = dragOffset.
+			bounds := native bounds inSpace.
+			edge := vertical ifTrue: [ #bottom ] ifFalse: [ #right ].
+			scripter mouseMove
+				to: (vertical
+						ifTrue: [ bounds center x @ (bounds bottom - 1) ]
+						ifFalse: [ (bounds right - 1) @ bounds center y ]);
+				play.
+			scripter mouseDown play.
+			[ self
+				assert: ((thumb bounds inSpace perform: edge)
+						closeTo: (native bounds inSpace perform: edge)
+						epsilon: 0.5) ] ensure: [ scripter mouseUp play ].
+			scripter ]
 ]
 
 { #category : #'examples - scrollbar' }

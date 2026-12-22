@@ -4,6 +4,13 @@ Class {
 	#category : #'Brick-Scrollbar - Look'
 }
 
+{ #category : #styling }
+BrGlamorousScrollbarTrackAptitude class >> hoverVisibilityAptitude [
+	^ BrStyleCommonAptitude new
+		default: [ :aStyle | aStyle visibility: BlVisibility hidden ];
+		hovered: [ :aStyle | aStyle visibility: BlVisibility visible ]
+]
+
 { #category : #initialization }
 BrGlamorousScrollbarTrackAptitude >> initialize [
 	super initialize.

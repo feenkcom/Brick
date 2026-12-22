@@ -166,3 +166,38 @@ BrInfiniteScrollbarExamples >> verticalScrollbarIn: aWidget [
 	^ (aWidget childNamed: #verticalScrollbar) children
 		detect: [ :each | each isKindOf: BlVerticalScrollbarElement ]
 ]
+
+{ #category : #examples }
+BrInfiniteScrollbarExamples >> wheelScrollsOverListThumbAndTrack [
+	<gtExample>
+	<return: #BlScripter>
+	| scripter list scrollable initialOffset trackOffset bubbled |
+	scripter := self firstLayoutOfEnumeratedList.
+	list := scripter element.
+	scrollable := list childNamed: #scrollable.
+	initialOffset := scrollable computeVerticalScrollOffset.
+	bubbled := 0.
+	list when: BlMouseWheelEvent do: [ :anEvent | bubbled := bubbled + 1 ].
+	scripter mouseMoveOver
+		id: #track;
+		play.
+	scripter mouseWheel
+		id: #track;
+		by: 0 @ 5;
+		play.
+	self assert: scrollable computeVerticalScrollOffset = initialOffset.
+	self assert: bubbled = 1.
+	scripter mouseWheel
+		id: #track;
+		by: 0 @ -5;
+		play.
+	trackOffset := scrollable computeVerticalScrollOffset.
+	self assert: trackOffset > initialOffset.
+	scripter mouseWheel
+		id: #thumb;
+		by: 0 @ -5;
+		play.
+	self assert: scrollable computeVerticalScrollOffset > trackOffset.
+	self assert: bubbled = 1.
+	^ scripter
+]
