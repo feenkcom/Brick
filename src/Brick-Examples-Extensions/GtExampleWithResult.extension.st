@@ -1,6 +1,15 @@
 Extension { #name : #GtExampleWithResult }
 
 { #category : #'*Brick-Examples-Extensions' }
+GtExampleWithResult >> asIconElement [
+	<return: #BlElement>
+	^ BlElement new
+		size: 16 @ 16;
+		geometry: BlEllipseGeometry new;
+		background: self statusIconColor
+]
+
+{ #category : #'*Brick-Examples-Extensions' }
 GtExampleWithResult >> color [
 	<return: #Color>
 	^ self result
@@ -36,9 +45,9 @@ GtExampleWithResult >> gtLiveFor: aView [
 ]
 
 { #category : #'*Brick-Examples-Extensions' }
-GtExampleWithResult >> icon [
-	<return: #Form>
+GtExampleWithResult >> statusIconColor [
+	<return: #Color>
 	^ self result
-		ifNotNil: [ :anExampleResult | anExampleResult icon ]
-		ifNil: [ ThemeIcons current iconNamed: #testNotRun ]
+		ifNotNil: [ :anExampleResult | anExampleResult statusIconColor ]
+		ifNil: [ BlTheme default status notExecutedBackgroundColor ]
 ]
