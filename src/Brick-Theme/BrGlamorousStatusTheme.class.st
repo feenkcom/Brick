@@ -137,6 +137,9 @@ BrGlamorousStatusTheme >> initializeThemeable [
 	successBorderColor := self
 			color: [ :aTheme | aTheme status constantAt: #successBorderColor ]
 			source: [ :aTheme | aTheme status successBorderColor ].
+	neutralBorderColor := self
+			color: [ :aTheme | aTheme status constantAt: #neutralBorderColor ]
+			source: [ :aTheme | aTheme status neutralBorderColor ].
 	neutralBackgroundColor := self
 			color: [ :aTheme | aTheme status constantAt: #neutralBackgroundColor ]
 			source: [ :aTheme | aTheme status neutralBackgroundColor ].
@@ -203,11 +206,6 @@ BrGlamorousStatusTheme >> neutralBackgroundColor: aColor [
 
 { #category : #accessing }
 BrGlamorousStatusTheme >> neutralBorderColor [
-	neutralBorderColor
-		ifNil: [ self refreshThemeable.
-			neutralBorderColor
-				ifNil: [ self
-						neutralBorderColor: (self theme class new status constantAt: #neutralBorderColor) ] ].
 	^ neutralBorderColor
 ]
 
