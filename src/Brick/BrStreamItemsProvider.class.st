@@ -6,7 +6,10 @@ Class {
 		'buffer',
 		'preloadAmount',
 		'loadSinglesUntil',
-		'executionConfiguration'
+		'executionConfiguration',
+		'scrollbarItemCountHint',
+		'nextScrollbarItemCountHint',
+		'scrollbarCountStream'
 	],
 	#category : #'Brick-! Core - Item Providers'
 }
@@ -116,14 +119,14 @@ BrStreamItemsProvider >> loadSinglesUntil: aNumber [
 
 { #category : #'private - event handling' }
 BrStreamItemsProvider >> onBufferChanged: anAnnouncement [
-	self
-		notifyItemsLoaded: anAnnouncement newItems size
-		at: anAnnouncement index.
-
-	listModel ifNotNil: [ :aListModel | 
-		aListModel dispatchEvent: (BrListModelItemsAddedEvent new
-				 addedItemsCount: anAnnouncement newItems size;
-				 firstAddedItemIndex: anAnnouncement index) ]
+	self notifyItemsLoaded: anAnnouncement newItems size at: anAnnouncement index.
+	listModel
+		ifNotNil: [ :aListModel | 
+			aListModel
+				dispatchEvent: (BrItemsProviderItemsAddedEvent new
+						originatingItemsProvider: self;
+						addedItemsCount: anAnnouncement newItems size;
+						firstAddedItemIndex: anAnnouncement index) ]
 ]
 
 { #category : #'private - event handling' }
@@ -166,22 +169,39 @@ BrStreamItemsProvider >> preloadUntilFoundSuchThat: aBlock [
 		then: [ :anAsyncStreamBufferItem | anAsyncStreamBufferItem index ]
 ]
 
+{ #category : #private }
+BrStreamItemsProvider >> privateSetScrollbarItemCount: aCount forBuffer: aTargetBuffer loadingBuffer: aLoadingBuffer [
+	monitor
+		critical: [ buffer == aTargetBuffer
+				ifTrue: [ scrollbarCountStream := nil.
+					scrollbarItemCountHint := aCount.
+					listModel
+						ifNotNil: [ :aListModel | aListModel dispatchEvent: BrItemsProviderScrollbarItemCountChangedEvent new ] ]
+				ifFalse: [ buffer == aLoadingBuffer
+						ifTrue: [ scrollbarCountStream := nil.
+							nextScrollbarItemCountHint := aCount ] ] ]
+]
+
 { #category : #'private - accessing' }
 BrStreamItemsProvider >> privateSetStreamBuffer: aStreamBuffer [
-
-	monitor critical: [ 
-		buffer := aStreamBuffer.
-		self notifyItemsChangedSynchronously: false.
-		buffer
-			when: AsyncStreamBufferStartedLoading
-			send: #onBufferStartedLoading:
-			to: self.
-		buffer
-			when: AsyncStreamBufferChanged
-			send: #onBufferChanged:
-			to: self.
-		buffer when: AsyncStreamBufferDone send: #onBufferDone: to: self.
-		self isDone ifTrue: [ self notifyItemsDone ] ]
+	monitor
+		critical: [ buffer := aStreamBuffer.
+			scrollbarItemCountHint := nextScrollbarItemCountHint.
+			nextScrollbarItemCountHint := nil.
+			self notifyItemsChangedSynchronously: false.
+			buffer
+				when: AsyncStreamBufferStartedLoading
+				send: #onBufferStartedLoading:
+				to: self.
+			buffer
+				when: AsyncStreamBufferChanged
+				send: #onBufferChanged:
+				to: self.
+			buffer
+				when: AsyncStreamBufferDone
+				send: #onBufferDone:
+				to: self.
+			self isDone ifTrue: [ self notifyItemsDone ] ]
 ]
 
 { #category : #'private - accessing' }
@@ -196,6 +216,11 @@ BrStreamItemsProvider >> privateSetTransitionBuffer: aStreamTransitionBuffer [
 					ifTrue: [ 
 						self privateSetStreamBuffer: buffer newBuffer.
 						aStreamTransitionBuffer fulfillPendingScanPromises ] ] ] ]
+]
+
+{ #category : #accessing }
+BrStreamItemsProvider >> scrollbarItemCount [
+	^ self itemCount max: (scrollbarItemCountHint ifNil: [ 0 ])
 ]
 
 { #category : #accessing }
@@ -214,18 +239,42 @@ BrStreamItemsProvider >> stream: aStream [
 		sinks: #()
 ]
 
+{ #category : #accessing }
+BrStreamItemsProvider >> stream: aStream scrollbarItemCountFrom: aCountStream [
+	| loadingBuffer targetBuffer countStream countPromise |
+	monitor
+		critical: [ self stream: aStream.
+			loadingBuffer := buffer.
+			targetBuffer := (loadingBuffer isKindOf: AsyncStreamTransitionBuffer)
+					ifTrue: [ loadingBuffer newBuffer ]
+					ifFalse: [ loadingBuffer ].
+			countStream := aCountStream terminatable.
+			scrollbarCountStream := countStream ].
+	countPromise := countStream size awaitWithUserBackgroundPriority
+			then: [ :aCount | 
+				self
+					privateSetScrollbarItemCount: aCount
+					forBuffer: targetBuffer
+					loadingBuffer: loadingBuffer ].
+	listModel
+		ifNotNil: [ :aListModel | 
+			aListModel
+				dispatchEvent: (BrItemsProviderPromiseEnqueuedEvent new promise: countPromise) ]
+]
+
 { #category : #initialization }
 BrStreamItemsProvider >> stream: aStream sinks: aCollectionOfSinks [
 	"Change a stream to the given one"
 
 	monitor
-		critical: [ buffer
+		critical: [ scrollbarCountStream ifNotNil: [ :aCountStream | aCountStream terminate ].
+			scrollbarCountStream := nil.
+			nextScrollbarItemCountHint := nil.
+			buffer
 				ifNotNil: [ :aPreviousBuffer | 
 					aPreviousBuffer unsubscribe: self.
 					self
-						privateSetTransitionBuffer: (AsyncStreamTransitionBuffer
-								forStream: aStream
-								previousBuffer: aPreviousBuffer) ]
+						privateSetTransitionBuffer: (AsyncStreamTransitionBuffer forStream: aStream previousBuffer: aPreviousBuffer) ]
 				ifNil: [ self
 						privateSetStreamBuffer: (AsyncStreamBuffer new
 								preloadAmount: self preloadAmount;
