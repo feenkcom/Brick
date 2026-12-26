@@ -99,7 +99,11 @@ BrColumnedListAptitude >> onItemTypeStencilChanged: aBrListItemTypeStencilBuilde
 
 { #category : #hooks }
 BrColumnedListAptitude >> onModelItemsAdded: anEvent [
-	self listElement enqueueTask: (BlTaskAction new action: [ self listElement dataSource notifyItemsInserted: anEvent insertedInterval ])
+	self listElement
+		enqueueTask: (BlTaskAction new
+				action: [ (self isAttachedToWidget
+						and: [ anEvent isFromItemsProvider: self widget itemsProvider ])
+						ifTrue: [ self listElement dataSource notifyItemsInserted: anEvent insertedInterval ] ])
 ]
 
 { #category : #hooks }

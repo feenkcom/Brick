@@ -68,17 +68,40 @@ BrSimpleListAptitude >> initializeListElement [
 BrSimpleListAptitude >> initializeListeners [
 	super initializeListeners.
 
-	self when: BrItemsProviderItemsChangedEvent do: [ :anEvent | self onModelItemsChanged: anEvent ].
-	self when: BrItemsProviderDoneEvent do: [ :anEvent | self onItemsProviderDone: anEvent ].
-	self when: BrListModelItemsAddedEvent do: [ :anEvent | self onModelItemsAdded: anEvent ].
-	self when: BrItemsProviderPromiseEnqueuedEvent do: [ :anEvent | self onModelPromiseEnqueued: anEvent ].
-	self when: BrSelectionChanged do: [ :anEvent | self onSelectionChanged: anEvent indices ].
-	self when: BrListItemTypeStencilChangedEvent do: [ :anEvent | self onItemTypeStencilChanged: anEvent itemTypeStencil ].
-	self when: BrListItemIdStencilChangedEvent do: [ :anEvent | self onItemIdStencilChanged: anEvent itemIdStencil ].
-	self when: BrListItemElementStencilChangedEvent do: [ :anEvent | self onItemElementStencilChanged: anEvent itemElementStencil ].
-	self when: BrListItemDataBinderChangedEvent do: [ :anEvent | self onItemDataBinderChanged: anEvent itemDataBinder ].
-	self when: BrListItemDataUnbinderChangedEvent do: [ :anEvent | self onItemDataUnbinderChanged: anEvent itemDataUnbinder ].
-	
+	self
+		when: BrItemsProviderItemsChangedEvent
+		do: [ :anEvent | self onModelItemsChanged: anEvent ].
+	self
+		when: BrItemsProviderScrollbarItemCountChangedEvent
+		do: [ self onScrollbarItemCountChanged ].
+	self
+		when: BrItemsProviderDoneEvent
+		do: [ :anEvent | self onItemsProviderDone: anEvent ].
+	self
+		when: BrListModelItemsAddedEvent
+		do: [ :anEvent | self onModelItemsAdded: anEvent ].
+	self
+		when: BrItemsProviderPromiseEnqueuedEvent
+		do: [ :anEvent | self onModelPromiseEnqueued: anEvent ].
+	self
+		when: BrSelectionChanged
+		do: [ :anEvent | self onSelectionChanged: anEvent indices ].
+	self
+		when: BrListItemTypeStencilChangedEvent
+		do: [ :anEvent | self onItemTypeStencilChanged: anEvent itemTypeStencil ].
+	self
+		when: BrListItemIdStencilChangedEvent
+		do: [ :anEvent | self onItemIdStencilChanged: anEvent itemIdStencil ].
+	self
+		when: BrListItemElementStencilChangedEvent
+		do: [ :anEvent | self onItemElementStencilChanged: anEvent itemElementStencil ].
+	self
+		when: BrListItemDataBinderChangedEvent
+		do: [ :anEvent | self onItemDataBinderChanged: anEvent itemDataBinder ].
+	self
+		when: BrListItemDataUnbinderChangedEvent
+		do: [ :anEvent | self onItemDataUnbinderChanged: anEvent itemDataUnbinder ].
+
 	self initializeScrollListeners
 ]
 
@@ -133,7 +156,11 @@ BrSimpleListAptitude >> onItemsProviderDone: anEvent [
 
 { #category : #hooks }
 BrSimpleListAptitude >> onModelItemsAdded: anEvent [
-	self listElement enqueueTask: (BlTaskAction new action: [ self listElement dataSource notifyItemsInserted: anEvent insertedInterval ])
+	self listElement
+		enqueueTask: (BlTaskAction new
+				action: [ (self isAttachedToWidget
+						and: [ anEvent isFromItemsProvider: self widget itemsProvider ])
+						ifTrue: [ self listElement dataSource notifyItemsInserted: anEvent insertedInterval ] ])
 ]
 
 { #category : #hooks }
@@ -146,6 +173,12 @@ BrSimpleListAptitude >> onModelItemsChanged: anEvent [
 { #category : #hooks }
 BrSimpleListAptitude >> onModelPromiseEnqueued: anEvent [
 	self listElement enqueueTask: (BlPromiseTask new promise: anEvent promise)
+]
+
+{ #category : #'private - event handling' }
+BrSimpleListAptitude >> onScrollbarItemCountChanged [
+	self listElement
+		enqueueTask: (BlTaskAction new action: [ self listElement onScrollbarItemCountChanged ])
 ]
 
 { #category : #hooks }
