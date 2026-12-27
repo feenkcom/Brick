@@ -15,8 +15,8 @@ The label look can directly change properties of the label element. This can be 
 After linking the button element with the label look and the button model, changing the value in the button model updates the label in the button element:
 {{gtExample:name=BrButtonLabelAptitudeExamples>>#buttonWithModelAndLookAndChangedModelLabel|expanded=true|previewExpanded=true}}
 
-When changing the label in the model, a `BlLabelChanged` event is triggered that reaches the label look, through the button widget. The propagation of this element is as follows:
-{{gtExample:name=BrButtonLabelAptitudeExamples>>#labelChangedEvent|expanded=true|previewExpanded=true|previewShow=gtTraversedLiveFor:}}
+When changing the label in the model, a `BrLabelChanged` event is triggered that reaches the label look, through the button widget:
+{{gtExample:name=BrButtonLabelAptitudeExamples>>#labelChangedEvent|expanded=true|previewExpanded=true}}
 
 In case the button widget does not have a label look attached, changing the value of the text in the model does not update the visual representation of the label in the button widget:
 {{gtExample:name=BrButtonLabelAptitudeExamples>>#buttonWithOnlyModelAndChangedModelLabel|expanded=true|previewExpanded=true}}
