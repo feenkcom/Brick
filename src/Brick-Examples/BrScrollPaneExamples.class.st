@@ -30,7 +30,7 @@ BrScrollPaneExamples >> dragHorizontalScrollbarThumbRightAndBack [
 	<gtExample>
 	<return: #BlScripter>
 	| aScripter |
-	aScripter := self horizontalScrollbarThumbHasOnePullHandler.
+	aScripter := self horizontalScrollbarThumbHasOneDragStartHandler.
 
 	aScripter
 		substep: 'Drag the thumb to the right'
@@ -42,11 +42,12 @@ BrScrollPaneExamples >> dragHorizontalScrollbarThumbRightAndBack [
 			aStep mouseMove by: 50 @ 0.
 			aStep play ].
 
-	aScripter assertStep: [ :s | 
-		s
-			label: 'Assert the content is scrolled to the right';
-			satisfies: [ :aScrollable | aScrollable computeHorizontalScrollOffset > 0 ];
-			// BlScrollableElement ].
+	aScripter
+		assertStep: [ :s | 
+			s
+				label: 'Assert the content is scrolled to the right';
+				satisfies: [ :aScrollable | aScrollable computeHorizontalScrollOffset > 0 ];
+				// BlScrollableElement ].
 
 	aScripter
 		substep: 'Drag the thumb back to the left, past its start position'
@@ -55,11 +56,13 @@ BrScrollPaneExamples >> dragHorizontalScrollbarThumbRightAndBack [
 			aStep mouseUp.
 			aStep play ].
 
-	aScripter assertStep: [ :s | 
-		s
-			label: 'Assert the content is scrolled back to the start';
-			value: [ :aScrollable | aScrollable computeHorizontalScrollOffset ] equals: 0;
-			// BlScrollableElement ].
+	aScripter
+		assertStep: [ :s | 
+			s
+				label: 'Assert the content is scrolled back to the start';
+				value: [ :aScrollable | aScrollable computeHorizontalScrollOffset ]
+					equals: 0;
+				// BlScrollableElement ].
 
 	^ aScripter
 ]
@@ -88,32 +91,36 @@ BrScrollPaneExamples >> horizontalContent [
 BrScrollPaneExamples >> horizontalScrollbarThumbAndTrackHaveBackground [
 	"The horizontal scrollbar creates its thumb and track after the widget styles are added.
 	They must get the default style without being hovered first."
+
 	<gtExample>
 	<return: #BlScripter>
 	| aScripter |
-	aScripter := self horizontalScrollbarThumbHasOnePullHandler.
+	aScripter := self horizontalScrollbarThumbHasOneDragStartHandler.
 
-	aScripter assertStep: [ :s | 
-		s
-			label: 'Assert the thumb has a background';
-			value: [ :aThumb | aThumb background isTransparent ] equals: false;
-			// BlHorizontalScrollbarElement;
-			/ #thumb ].
+	aScripter
+		assertStep: [ :s | 
+			s
+				label: 'Assert the thumb has a background';
+				value: [ :aThumb | aThumb background isTransparent ] equals: false;
+				// BlHorizontalScrollbarElement;
+				/ #thumb ].
 
-	aScripter assertStep: [ :s | 
-		s
-			label: 'Assert the track has a background';
-			value: [ :aTrack | aTrack background isTransparent ] equals: false;
-			// BlHorizontalScrollbarElement;
-			/ #track ].
+	aScripter
+		assertStep: [ :s | 
+			s
+				label: 'Assert the track has a background';
+				value: [ :aTrack | aTrack background isTransparent ] equals: false;
+				// BlHorizontalScrollbarElement;
+				/ #track ].
 
 	^ aScripter
 ]
 
-{ #category : #'examples - scrollbar' }
-BrScrollPaneExamples >> horizontalScrollbarThumbHasOnePullHandler [
+{ #category : #examples }
+BrScrollPaneExamples >> horizontalScrollbarThumbHasOneDragStartHandler [
 	"The horizontal scrollbar replaces a default vertical one and reuses its thumb.
-	Only the horizontal scrollbar may handle pulling the thumb."
+	The reused thumb should use the horizontal scrollbar's drag handlers only."
+
 	<gtExample>
 	<return: #BlScripter>
 	| aScripter |
@@ -121,16 +128,20 @@ BrScrollPaneExamples >> horizontalScrollbarThumbHasOnePullHandler [
 			extent: 400 @ 200;
 			element: self scrollpaneWithContentAndHorizontalScrollbar.
 
-	aScripter assertStep: [ :s | 
-		s
-			label: 'Assert the thumb has one pull handler';
-			value: [ :aThumb | 
-					(aThumb eventDispatcher handlers
-						select: [ :each | each isKindOf: BlPullHandler ]) size ]
-				equals: 1;
-			// BlHorizontalScrollbarElement;
-			/ #thumb ].
-
+	aScripter
+		assertStep: [ :s | 
+			s
+				label: 'Assert the scrollbar and thumb share the only drag-start handler';
+				satisfies: [ :aScrollbar | 
+					| anEvent scrollbarHandlers thumbHandlers |
+					anEvent := BlDragStartEvent new.
+					scrollbarHandlers := aScrollbar eventDispatcher handlers
+							select: [ :each | each wantsEvent: anEvent ].
+					thumbHandlers := aScrollbar thumb eventDispatcher handlers
+							select: [ :each | each wantsEvent: anEvent ].
+					scrollbarHandlers size = 1
+						and: [ thumbHandlers size = 1 and: [ thumbHandlers first == scrollbarHandlers first ] ] ];
+				// BlHorizontalScrollbarElement ].
 	^ aScripter
 ]
 
@@ -343,6 +354,13 @@ BrScrollPaneExamples >> trackPressCentersThumbAndContinuesDraggingIn: aPane [
 	[ self
 		assert: ((thumb bounds inSpace perform: edge)
 				closeTo: (native bounds inSpace perform: edge)
+				epsilon: 0.5).
+	scripter mouseMove
+		to: bounds center + (vertical ifTrue: [ -45 @ 0 ] ifFalse: [ 0 @ -45 ]);
+		play.
+	self
+		assert: ((thumb bounds inSpace center perform: axis)
+				closeTo: (bounds center perform: axis)
 				epsilon: 0.5) ] ensure: [ scripter mouseUp play ].
 	^ scripter
 ]

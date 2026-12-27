@@ -154,11 +154,110 @@ BrInfiniteScrollbarExamples >> groupedListAfterMoreRowsLoad [
 	^ scripter
 ]
 
+{ #category : #examples }
+BrInfiniteScrollbarExamples >> replacingStreamProviderDiscardsPendingInsertions [
+	<gtExample>
+	<return: #BlScripter>
+	| provider list scripter dataSource itemsAdded insertionCount |
+	provider := BrStreamItemsProvider new
+			preloadAmount: 20;
+			loadSinglesUntil: 0;
+			stream: (1 to: 80) asAsyncStream;
+			yourself.
+	list := BrSimpleList new
+			itemStencil: [ :aType | self rowLabel ];
+			itemDataBinder: [ :aLabel :aNumber | aLabel text: aNumber asString ];
+			itemsProvider: provider.
+	scripter := BlScripter new.
+	scripter extent: 200 @ 240.
+	scripter element: list.
+	scripter wait
+		for: [ provider itemCount = 20 ] timeout: 5 seconds;
+		play.
+	dataSource := (list childNamed: #scrollable) dataSource.
+	itemsAdded := Semaphore new.
+	insertionCount := 0.
+	list viewModel
+		when: BrListModelItemsAddedEvent
+		do: [ :anEvent | itemsAdded signal ].
+	dataSource
+		when: BlInfiniteDataSourceItemRangeInserted
+		do: [ :anEvent | insertionCount := insertionCount + 1 ].
+	scripter
+		doStep: [ :aStep | 
+			aStep
+				label: 'Replace the stream after it announces an insertion';
+				action: [ provider itemAt: provider itemCount.
+					self assert: (itemsAdded waitTimeoutSeconds: 5) not.
+					list items: (1 to: 80).
+					provider finish ] ].
+	scripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Queued insertions do not reach the replacement data source';
+				value: [ provider listModel isNil and: [ insertionCount isZero ] ]
+					equals: true ].
+	^ scripter
+]
+
 { #category : #private }
 BrInfiniteScrollbarExamples >> rowLabel [
 	^ BrLabel new
 		aptitude: BrGlamorousLabelAptitude;
 		vExact: 24
+]
+
+{ #category : #examples }
+BrInfiniteScrollbarExamples >> streamedListAfterScrollbarCountArrives [
+	<gtExample>
+	<return: #BlScripter>
+	| scripter provider list bindCount initialBindCount countGate thumbFraction pulseUntil |
+	bindCount := 0.
+	countGate := Semaphore new.
+	provider := BrStreamItemsProvider new
+			preloadAmount: 20;
+			loadSinglesUntil: 0;
+			stream: AsyncEmptyStream new;
+			yourself.
+	list := BrSimpleList new
+			itemStencil: [ :aType | self rowLabel ];
+			itemDataBinder: [ :aLabel :aNumber | 
+				bindCount := bindCount + 1.
+				aLabel text: aNumber asString ];
+			itemsProvider: provider.
+	scripter := BlScripter new.
+	scripter extent: 200 @ 240.
+	scripter element: list.
+	thumbFraction := [ | scrollbar |
+		scrollbar := self verticalScrollbarIn: list.
+		scrollbar thumb height / scrollbar track height ].
+	pulseUntil := [ :aCondition | 
+		| deadline |
+		deadline := Time millisecondClockValue + 5000.
+		[ scripter pulse.
+		aCondition value not and: [ Time millisecondClockValue < deadline ] ]
+			whileTrue: [ (Delay forMilliseconds: 1) wait ].
+		self assert: aCondition value ].
+	[ provider
+		stream: (1 to: 80) asAsyncStream
+		scrollbarItemCountFrom: ((1 to: 80) asAsyncStream
+				map: [ :each | 
+					each = 1 ifTrue: [ countGate wait ].
+					each ]).
+	pulseUntil
+		value: [ provider itemCount = 20 and: [ thumbFraction value = 0.5 ] ].
+	initialBindCount := bindCount.
+	countGate signal.
+	pulseUntil
+		value: [ provider scrollbarItemCount = 80 and: [ thumbFraction value = 0.125 ] ] ]
+		ensure: [ countGate signal ].
+	scripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'The arriving count resizes the thumb without loading or rebinding rows';
+				value: [ provider itemCount = 20 and: [ bindCount = initialBindCount ] ]
+					equals: true ].
+	^ scripter
 ]
 
 { #category : #private }

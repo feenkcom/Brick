@@ -32,3 +32,8 @@ BrListModelItemsAddedEvent >> firstAddedItemIndex: anInteger [
 BrListModelItemsAddedEvent >> insertedInterval [
 	^ self firstAddedItemIndex to: (self firstAddedItemIndex + self addedItemsCount - 1)
 ]
+
+{ #category : #testing }
+BrListModelItemsAddedEvent >> isFromItemsProvider: anItemsProvider [
+	^ true
+]

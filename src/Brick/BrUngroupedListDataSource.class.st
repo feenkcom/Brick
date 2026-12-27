@@ -55,3 +55,10 @@ BrUngroupedListDataSource >> itemTypeAt: anItemPosition [
 
 	^ anItemType
 ]
+
+{ #category : #accessing }
+BrUngroupedListDataSource >> scrollbarItemCount [
+	^ self listModel
+		ifNil: [ 0 ]
+		ifNotNil: [ :aListModel | aListModel scrollbarItemCount ]
+]

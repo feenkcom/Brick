@@ -37,6 +37,11 @@ BrItemsProvider >> currentItems [
 	^ self subclassResponsibility
 ]
 
+{ #category : #accessing }
+BrItemsProvider >> detachFromListModel: aListModel [
+	listModel == aListModel ifTrue: [ listModel := nil ]
+]
+
 { #category : #'api - loading' }
 BrItemsProvider >> finish [
 ]
@@ -135,6 +140,11 @@ BrItemsProvider >> preloadUntilFoundSuchThat: aBlock [
 	<return: #TAsyncPromise>
 
 	^ self subclassResponsibility
+]
+
+{ #category : #accessing }
+BrItemsProvider >> scrollbarItemCount [
+	^ self itemCount
 ]
 
 { #category : #'api - announcer' }

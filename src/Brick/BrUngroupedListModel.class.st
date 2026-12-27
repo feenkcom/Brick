@@ -52,6 +52,13 @@ BrUngroupedListModel >> itemsProvider [
 
 { #category : #'api - accessing' }
 BrUngroupedListModel >> itemsProvider: anItemsProvider [
+	itemsProvider == anItemsProvider
+		ifFalse: [ itemsProvider detachFromListModel: self ].
 	itemsProvider := anItemsProvider.
 	itemsProvider attachToListModel: self
+]
+
+{ #category : #accessing }
+BrUngroupedListModel >> scrollbarItemCount [
+	^ self itemsProvider scrollbarItemCount
 ]
