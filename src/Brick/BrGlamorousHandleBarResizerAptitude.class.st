@@ -16,7 +16,7 @@ BrGlamorousHandleBarResizerAptitude >> initialize [
 
 	self
 		addChangeProperty: #(widget geometry)
-		with: [ BlRoundedRectangleGeometry cornerRadius: 2 ].
+		with: [ BlRoundedRectangleGeometry cornerRadius: 4 ].
 
 	self
 		addChangeProperty: #(widget background)
