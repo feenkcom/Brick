@@ -302,6 +302,19 @@ BrGlamorousVectorIcons class >> debug [
 ]
 
 { #category : #icons }
+BrGlamorousVectorIcons class >> dots [
+	<script: 'self dots inspect'>
+	^ [ | anIcon |
+	anIcon := BlElement new.
+	anIcon
+		size: 16 @ 16;
+		geometry: (BlSvgPath new
+				svg: 'M 2.75 8 A 1.25 1.25 0 1 0 5.25 8 A 1.25 1.25 0 1 0 2.75 8 Z M 6.75 8 A 1.25 1.25 0 1 0 9.25 8 A 1.25 1.25 0 1 0 6.75 8 Z M 10.75 8 A 1.25 1.25 0 1 0 13.25 8 A 1.25 1.25 0 1 0 10.75 8 Z'
+				viewbox: (0 @ 0 extent: 16 @ 16));
+		background: Color black ] asStencil
+]
+
+{ #category : #icons }
 BrGlamorousVectorIcons class >> down [
 	<script: 'self down inspect'>
 
