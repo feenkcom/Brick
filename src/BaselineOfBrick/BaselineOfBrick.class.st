@@ -29,10 +29,10 @@ BaselineOfBrick >> baseline: spec [
 	spec for: #'common' do: [
 		spec
 			baseline: 'Bloc' with: [
-				spec repository: 'github://feenkcom/Bloc:v0.9.163/src' ].
+				spec repository: 'github://feenkcom/Bloc:v0.9.164/src' ].
 		spec
 			baseline: 'BlocPac' with: [
-				spec repository: 'github://feenkcom/bloc-pac:v0.7.174/src' ].
+				spec repository: 'github://feenkcom/bloc-pac:v0.7.175/src' ].
 		spec
 			baseline: 'GToolkitResourcesUtility' with: [
 				spec repository: 'github://feenkcom/gtoolkit-utility:v0.9.90/src' ].
