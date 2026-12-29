@@ -290,6 +290,21 @@ BrGlamorousVectorIcons class >> crossGeometry: aThickness extent: anExtent origi
 ]
 
 { #category : #icons }
+BrGlamorousVectorIcons class >> database [
+	<script: 'self database inspect'>
+	^ [ | anOutline |
+	anOutline := BlElement new.
+	anOutline
+		size: self standardSize;
+		outskirts: BlOutskirts centered;
+		geometry: (BlSvgPath new
+				svg: 'M 2 12.6 L 2 3.4 C 2 2.6272 4.688 2 8 2 C 11.312 2 14 2.6272 14 3.4 L 14 12.6 C 14 13.3728 11.312 14 8 14 C 4.688 14 2 13.3728 2 12.6 Z M 14 3.4 C 14 4.1728 11.312 4.8 8 4.8 C 4.688 4.8 2 4.1728 2 3.4'
+				viewbox: (0 @ 0 extent: self standardSize));
+		border: (BlBorder paint: anOutline theme label defaultTextForeground width: 1);
+		yourself ] asStencil
+]
+
+{ #category : #icons }
 BrGlamorousVectorIcons class >> debug [
 	<script: 'self debug inspect'>
 
