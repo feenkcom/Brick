@@ -53,7 +53,7 @@ BrTextEditorPreviewOffsetExamples >> cursorAfterPreviewIsDrawnAtItsCharacter [
 			cursorRectangleForCharacter: (self source indexOf: $g startingAt: 46) - 1.
 	expected := (self paragraphOf: self editorWithPreviewedTextOnly)
 			cursorRectangleForCharacter: ('and name something else. ' indexOf: $g) - 1.
-	self assert: (actual left closeTo: expected left precision: 1).
+	self assert: (actual left closeTo: expected left precision: 0.01).
 	^ editor
 ]
 
@@ -61,7 +61,7 @@ BrTextEditorPreviewOffsetExamples >> cursorAfterPreviewIsDrawnAtItsCharacter [
 BrTextEditorPreviewOffsetExamples >> editorWithPreviewedTextOnly [
 	<gtExample>
 	<return: #BrEditor>
-	^ self editorWithText: 'and name something else. ' asRopedText
+	^ self editorWithText: (self textWithFixedFont: 'and name something else. ')
 ]
 
 { #category : #accessing }
@@ -81,8 +81,8 @@ BrTextEditorPreviewOffsetExamples >> editorWithTextualPreview [
 	<gtExample>
 	<return: #BrEditor>
 	| text editor |
-	text := self source asRopedText.
-	(text from: 5 to: 45) previewAsText: 'name'.
+	text := self textWithFixedFont: self source.
+	(text from: 5 to: 45) previewAsText: (self textWithFixedFont: 'name').
 	editor := self editorWithText: text.
 	self assert: editor text asString equals: self source.
 	^ editor
@@ -98,4 +98,13 @@ BrTextEditorPreviewOffsetExamples >> paragraphOf: anEditor [
 { #category : #accessing }
 BrTextEditorPreviewOffsetExamples >> source [
 	^ 'and [name](https://very-long-domain-name.org) something else. '
+]
+
+{ #category : #accessing }
+BrTextEditorPreviewOffsetExamples >> textWithFixedFont: aString [
+	"The preview and the text around it need the same font, else their widths differ between platforms"
+
+	^ aString asRopedText
+		fontName: 'Source Sans Pro';
+		fontSize: 14
 ]
