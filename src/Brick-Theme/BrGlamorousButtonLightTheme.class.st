@@ -11,7 +11,7 @@ BrGlamorousButtonLightTheme >> initializeConstants [
 		constantAt: #defaultTextFont
 		put: (BlFont new
 				familyName: 'Source Sans Pro';
-				fontSize: 14;
+				fontSize: 12;
 				yourself).
 
 	self constantAt: #disabledBackgroundColor put: BrAntColors gray2.

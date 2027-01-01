@@ -11,7 +11,7 @@ BrGlamorousButtonDarkTheme >> initializeConstants [
 		constantAt: #defaultTextFont
 		put: (BlFont new
 				familyName: 'Source Sans Pro';
-				fontSize: 14;
+				fontSize: 12;
 				yourself).
 
 	self constantAt: #disabledBackgroundColor put: BrAntColors gray8.
@@ -24,8 +24,8 @@ BrGlamorousButtonDarkTheme >> initializeConstants [
 	self constantAt: #hoveredTextColor put: BrAntColors blue4.
 	self constantAt: #pressedBorderColor put: BrAntColors blue3.
 	self constantAt: #pressedTextColor put: BrAntColors blue3.
-	self constantAt: #textHighlightColor put: BrAntColors gold7.	
-	
+	self constantAt: #textHighlightColor put: BrAntColors gold7.
+
 	self constantAt: #fadedBackgroundColor put: BrAntColors gray8.
 	self constantAt: #hoveredFadedBackgroundColor put: BrAntColors gray7.
 	self constantAt: #pressedFadedBackgroundColor put: BrAntColors blue3.

@@ -10,6 +10,7 @@ BrGlamorousFadedButtonWithLabelAptitude >> initialize [
 	self
 		addAll: {BrGlamorousFadedButtonExteriourAptitude new.
 				BrGlamorousLabelAptitude new
+					defaultFont: self theme button defaultTextFont;
 					foreground: self theme label defaultTextForeground;
 					yourself.
 				BrLazyStyleCommonAptitude new

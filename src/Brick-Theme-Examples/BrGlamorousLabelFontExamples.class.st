@@ -23,6 +23,43 @@ BrGlamorousLabelFontExamples >> assertFontOf: aLabel family: aFamily size: aSize
 ]
 
 { #category : #examples }
+BrGlamorousLabelFontExamples >> buttonLabelsUseSmallRegularFont [
+	<gtExample>
+	<return: #BrHorizontalPane>
+	| aTheme aPane |
+	aTheme := BrGlamorousDarkTheme new.
+	aPane := BrHorizontalPane new
+			fitContent;
+			theme: aTheme;
+			background: aTheme default contentBackground;
+			padding: (BlInsets all: 10);
+			cellSpacing: 10;
+			yourself.
+	{BrGlamorousButtonWithLabelAptitude.
+		BrGlamorousButtonWithIconAndLabelAptitude.
+		BrGlamorousButtonWithLabelAndIconAptitude.
+		BrGlamorousFadedButtonWithLabelAptitude}
+		do: [ :anAptitude | 
+			aPane
+				addChild: (BrButton new
+						aptitude: anAptitude;
+						icon: BrGlamorousVectorIcons accept;
+						label: 'Apply';
+						yourself) ].
+	aPane children
+		do: [ :aButton | 
+			| aLabel aFont |
+			aLabel := aButton children detect: [ :each | each isKindOf: BlTextElement ].
+			aFont := self fontOfText: aLabel text inTheme: aLabel theme.
+			self
+				assertFont: aFont
+				family: 'Source Sans Pro'
+				size: 12.
+			self assert: aFont fontWeight value equals: 400 ].
+	^ aPane
+]
+
+{ #category : #examples }
 BrGlamorousLabelFontExamples >> defaultFontAcceptsPlainFontAndThemeRole [
 	<gtExample>
 	<return: #BlScripter>
@@ -130,13 +167,14 @@ BrGlamorousLabelFontExamples >> defaultFontResolvesForExistingThemes [
 					aTheme button} ].
 	aSubThemes
 		do: [ :aSubTheme | 
-			| aConstants aPreviousConstants aFont |
+			| aConstants aPreviousConstants aFont aDefaultSize |
+			aDefaultSize := aSubTheme defaultTextFont fontSize.
 			aConstants := aSubTheme instVarNamed: 'constants'.
 			aConstants removeKey: #defaultTextFont.
 			aPreviousConstants := aConstants copy.
 			aFont := aSubTheme defaultTextFont.
 			self assert: aFont fontFamily equals: 'Source Sans Pro'.
-			self assert: aFont fontSize equals: 14.
+			self assert: aFont fontSize equals: aDefaultSize.
 			self assert: (aSubTheme instVarNamed: 'constants') == aConstants.
 			self assert: aConstants equals: aPreviousConstants ].
 	^ aSubThemes
@@ -325,7 +363,7 @@ BrGlamorousLabelFontExamples >> liveButtonLabelFontChanges [
 	self
 		assertFont: aFont
 		family: 'Source Sans Pro'
-		size: 14 * 0.85.
+		size: 12 * 0.85.
 	self assert: aFont fontWeight value equals: 400.
 	aScripter
 		doStep: [ :aStep | 
