@@ -8,7 +8,8 @@ Class {
 		'cursorStencil',
 		'selection',
 		'segment',
-		'previousMouseAttributes'
+		'previousMouseAttributes',
+		'sourceMap'
 	],
 	#classVars : [
 		'Slants',
@@ -141,8 +142,16 @@ BrTextEditorParagraphElement >> addText: aBlText toBuilder: aParagraphBuilder [
 ]
 
 { #category : #'private - paragraph' }
+BrTextEditorParagraphElement >> addTextElement: anElement to: aSourceMap [
+	anElement userData
+		at: #brickEditorCharLength
+		ifPresent: [ :aSourceLength | aSourceMap addPreview: anElement text size replacing: aSourceLength ]
+		ifAbsent: [ aSourceMap addText: anElement text size ]
+]
+
+{ #category : #'private - paragraph' }
 BrTextEditorParagraphElement >> buildParagraph [
-	| aBuilder |
+	| aBuilder aSourceMap |
 	aBuilder := SkiaParagraphBuilder
 			style: (SkiaParagraphStyle new
 					textStyle: (SkiaParagraphTextStyle new
@@ -150,29 +159,36 @@ BrTextEditorParagraphElement >> buildParagraph [
 							fontSize: self defaultFontSize))
 			fontCollection: SkiaFontCollection default
 			tabSize: BrEditorElement editorTabSize.
+	aSourceMap := BrTextEditorSourceMap new.
 
 	self
 		childrenDo: [ :eachElement | 
 			eachElement visibility isGone
 				ifFalse: [ (self canAddTextToParagraph: eachElement)
-						ifTrue: [ self addText: eachElement text toBuilder: aBuilder ]
-						ifFalse: [ (eachElement userData at: #brickEditorOverlay ifAbsent: [ false ])
+						ifTrue: [ self addText: eachElement text toBuilder: aBuilder.
+							self addTextElement: eachElement to: aSourceMap ]
+						ifFalse: [ (eachElement userData
+								at: #brickEditorOverlay
+								ifAbsent: [ false ])
 								ifTrue: [ aBuilder
 										addPlaceholder: (SkiaParagraphPlaceholderStyle new
 												alignTop;
 												extent: 0 @ eachElement measuredExtent y)
 										charLength: 0 ]
 								ifFalse: [ (eachElement isKindOf: BrCursorElement)
-										ifFalse: [ | placeholder |
+										ifFalse: [ | placeholder aCharLength |
 											placeholder := SkiaParagraphPlaceholderStyle new.
 											eachElement supportsBaseline
 												ifTrue: [ placeholder baselineOffset: eachElement baselineOffset ]
 												ifFalse: [ placeholder perform: eachElement placeholderAlignment ].
 											placeholder extent: eachElement measuredExtent.
+											aCharLength := eachElement userData
+													at: #brickEditorCharLength
+													ifAbsent: [ 0 ].
 
-											aBuilder
-												addPlaceholder: placeholder
-												charLength: (eachElement userData at: #brickEditorCharLength ifAbsent: [ 0 ]) ] ] ] ] ].
+											aBuilder addPlaceholder: placeholder charLength: aCharLength.
+											aSourceMap addPlaceholder: aCharLength ] ] ] ] ].
+	sourceMap := aSourceMap.
 	^ aBuilder build
 ]
 
@@ -216,7 +232,9 @@ BrTextEditorParagraphElement >> cursorElements [
 { #category : #'as yet unclassified' }
 BrTextEditorParagraphElement >> cursorRectangleForCharacter: offset [
 	^ paragraph
-		valueDo: [ :aParagraph | aParagraph cursorRectangleForCharacter: offset ]
+		valueDo: [ :aParagraph | 
+			aParagraph
+				cursorRectangleForCharacter: (self sourceMap paragraphOffsetAt: offset) ]
 ]
 
 { #category : #accessing }
@@ -267,21 +285,24 @@ BrTextEditorParagraphElement >> drawSelectionOnSpartaCanvas: aCanvas [
 	| aPathBuilder |
 	aPathBuilder := aCanvas path.
 
-	paragraph valueDo: [ :aParagraph |
-		selection
-			do: [ :eachMonotoneSelection | 
-				(aParagraph
-					rectanglesForChars: (eachMonotoneSelection from to: eachMonotoneSelection to)
-					width: SkiaParagraphRectWidthStyle Max
-					height: SkiaParagraphRectHeightStyle Max)
-					do: [ :eachRectangle | 
-						aPathBuilder
-							moveTo: eachRectangle topLeft;
-							lineTo: eachRectangle topRight;
-							lineTo: eachRectangle bottomRight;
-							lineTo: eachRectangle bottomLeft;
-							lineTo: eachRectangle topLeft;
-							close ] ] ].
+	paragraph
+		valueDo: [ :aParagraph | 
+			selection
+				do: [ :eachMonotoneSelection | 
+					(aParagraph
+						rectanglesForChars: ((self sourceMap
+								paragraphOffsetAt: eachMonotoneSelection from)
+								to: (self sourceMap paragraphOffsetAt: eachMonotoneSelection to))
+						width: SkiaParagraphRectWidthStyle Max
+						height: SkiaParagraphRectHeightStyle Max)
+						do: [ :eachRectangle | 
+							aPathBuilder
+								moveTo: eachRectangle topLeft;
+								lineTo: eachRectangle topRight;
+								lineTo: eachRectangle bottomRight;
+								lineTo: eachRectangle bottomLeft;
+								lineTo: eachRectangle topLeft;
+								close ] ] ].
 
 	aCanvas fill
 		path: aPathBuilder build;
@@ -305,7 +326,8 @@ BrTextEditorParagraphElement >> handleMouseEvent: evt paragraph: aParagraph [
 			ifNone: [ ^ self ].
 	aCharOffsetInParagraph := aParagraph
 			charOffsetForPoint: evt localPosition - self padding topLeft.
-	atts := (self text attributesAt: aCharOffsetInParagraph)
+	atts := (self text
+			attributesAt: (self sourceMap sourceOffsetAt: aCharOffsetInParagraph))
 			select: #isEventHandler.
 	self
 		createSyntheticLeaveEventsForEvent: evt
@@ -340,19 +362,22 @@ BrTextEditorParagraphElement >> initialize [
 
 { #category : #layout }
 BrTextEditorParagraphElement >> measureCursors: aCollectionOfCursorElements paragraph: aParagraph [
-	aCollectionOfCursorElements do: [ :eachCursor |
-		| aTextPosition eachCursorRectangle |
-		
-		aTextPosition := eachCursor textPosition.
-		
-		eachCursorRectangle := aParagraph cursorRectangleForCharacter: aTextPosition.
-		eachCursorRectangle := eachCursorRectangle expandBy: 0.5@0.
-		eachCursorRectangle := eachCursorRectangle translateBy: ((eachCursorRectangle left min: 0) abs @ 0).
-		eachCursorRectangle := eachCursorRectangle translateBy: ((self measuredWidth - eachCursorRectangle right) min: 0) @ 0.
+	aCollectionOfCursorElements
+		do: [ :eachCursor | 
+			| aTextPosition eachCursorRectangle |
+			aTextPosition := eachCursor textPosition.
 
-		eachCursor measuredBounds
-			extent: eachCursorRectangle extent;
-			position: eachCursorRectangle origin + self padding topLeft ]
+			eachCursorRectangle := aParagraph
+					cursorRectangleForCharacter: (self sourceMap paragraphOffsetAt: aTextPosition).
+			eachCursorRectangle := eachCursorRectangle expandBy: 0.5 @ 0.
+			eachCursorRectangle := eachCursorRectangle
+					translateBy: (eachCursorRectangle left min: 0) abs @ 0.
+			eachCursorRectangle := eachCursorRectangle
+					translateBy: (self measuredWidth - eachCursorRectangle right min: 0) @ 0.
+
+			eachCursor measuredBounds
+				extent: eachCursorRectangle extent;
+				position: eachCursorRectangle origin + self padding topLeft ]
 ]
 
 { #category : #'api - cursor' }
@@ -547,36 +572,45 @@ BrTextEditorParagraphElement >> printOn: aStream [
 { #category : #'api - cursor' }
 BrTextEditorParagraphElement >> relativeScreenToCursor: aTransformation of: anEditorElement [
 	"trying to find a segment that actually contains a given position"
-	| aCursor aFocusFinder aDirection aLocalTextPositionOfThisCursor aLocalPositionOfThisCursor aDesiredBounds aScreenPositionOfThisCursor aParagraph |
 
+	| aCursor aFocusFinder aDirection aLocalTextPositionOfThisCursor aLocalPositionOfThisCursor aDesiredBounds aScreenPositionOfThisCursor aParagraph |
 	aParagraph := paragraph ifNone: [ ^ self ].
 
 	aCursor := aTransformation cursor.
-	aLocalTextPositionOfThisCursor := aCursor position - self segment textStart.
+	aLocalTextPositionOfThisCursor := self sourceMap
+			paragraphOffsetAt: aCursor position - self segment textStart.
 
 	aTransformation isUp
-		ifTrue: [
-			aParagraph
+		ifTrue: [ aParagraph
 				charOffsetAbove: aLocalTextPositionOfThisCursor
-				ifFound: [ :aNewCursorPosition | ^ aTransformation transformed: self segment textStart + aNewCursorPosition ]
+				ifFound: [ :aNewCursorPosition | 
+					^ aTransformation
+						transformed: self segment textStart + (self sourceMap sourceOffsetAt: aNewCursorPosition) ]
 				ifNone: [  ] ]
-		ifFalse: [ 
-			aParagraph
+		ifFalse: [ aParagraph
 				charOffsetBelow: aLocalTextPositionOfThisCursor
-				ifFound: [ :aNewCursorPosition | ^ aTransformation transformed: self segment textStart + aNewCursorPosition ]
-				ifNone: [  ]	 ].
-	
+				ifFound: [ :aNewCursorPosition | 
+					^ aTransformation
+						transformed: self segment textStart + (self sourceMap sourceOffsetAt: aNewCursorPosition) ]
+				ifNone: [  ] ].
+
 	aDirection := aTransformation isUp
-		ifTrue: [ BlFocusSearchDirectionUp new ]
-		ifFalse: [ BlFocusSearchDirectionDown new ].
+			ifTrue: [ BlFocusSearchDirectionUp new ]
+			ifFalse: [ BlFocusSearchDirectionDown new ].
 
-	aLocalPositionOfThisCursor := (aParagraph cursorRectangleForCharacter: aLocalTextPositionOfThisCursor) center + self padding topLeft.
+	aLocalPositionOfThisCursor := (aParagraph
+			cursorRectangleForCharacter: aLocalTextPositionOfThisCursor) center
+			+ self padding topLeft.
 
-	aDesiredBounds := anEditorElement localBoundsToMine: (BlBounds origin: aLocalPositionOfThisCursor extent: 0.0@0.0) fromChild: self.
+	aDesiredBounds := anEditorElement
+			localBoundsToMine: (BlBounds origin: aLocalPositionOfThisCursor extent: 0.0 @ 0.0)
+			fromChild: self.
 	aScreenPositionOfThisCursor := aDesiredBounds center.
 
 	aCursor hasDesiredCoordinate
-		ifTrue: [ aDesiredBounds translateX: (aCursor desiredCoordinate - aScreenPositionOfThisCursor x) Y: 0 ]
+		ifTrue: [ aDesiredBounds
+				translateX: aCursor desiredCoordinate - aScreenPositionOfThisCursor x
+				Y: 0 ]
 		ifFalse: [ aCursor desiredCoordinate: aScreenPositionOfThisCursor x ].
 
 	aFocusFinder := BlFocusFinder new.
@@ -585,9 +619,12 @@ BrTextEditorParagraphElement >> relativeScreenToCursor: aTransformation of: anEd
 		root: anEditorElement;
 		referenceArea: aDesiredBounds;
 		direction: aDirection)
-			nextFocusDo: [ :aReceiverElement |
-				(aReceiverElement isKindOf: self class)
-					ifTrue: [ aReceiverElement screenToCursor: aTransformation of: anEditorElement at: aDesiredBounds center ] ]
+		nextFocusDo: [ :aReceiverElement | 
+			(aReceiverElement isKindOf: self class)
+				ifTrue: [ aReceiverElement
+						screenToCursor: aTransformation
+						of: anEditorElement
+						at: aDesiredBounds center ] ]
 ]
 
 { #category : #'api - cursor' }
@@ -622,17 +659,21 @@ BrTextEditorParagraphElement >> requestLayout: aSourceElement [
 { #category : #'api - cursor' }
 BrTextEditorParagraphElement >> screenToCursor: aTransformation of: anEditorElement at: aCursorInEditorPosition [
 	"trying to find a segment that actually contains a given position"
+
 	| theBoundsInLocal aCharOffsetInParagraph |
+	paragraph
+		valueDo: [ :aParagraph | 
+			theBoundsInLocal := self
+					globalBoundsToMine: (BlBounds origin: aCursorInEditorPosition extent: 0 @ 0)
+					fromParent: anEditorElement.
 
-	paragraph valueDo: [ :aParagraph |
-		theBoundsInLocal := self
-			globalBoundsToMine: (BlBounds origin: aCursorInEditorPosition extent: 0@0)
-			fromParent: anEditorElement.
-			
-		aCharOffsetInParagraph := aParagraph
-			charOffsetForPoint: theBoundsInLocal center - self padding topLeft.
+			aCharOffsetInParagraph := aParagraph
+					charOffsetForPoint: theBoundsInLocal center - self padding topLeft.
 
-		aTransformation transformed: (self positionWithinSegmentOf: aCharOffsetInParagraph) + self segment textStart ]
+			aTransformation
+				transformed: (self
+						positionWithinSegmentOf: (self sourceMap sourceOffsetAt: aCharOffsetInParagraph))
+						+ self segment textStart ]
 ]
 
 { #category : #accessing }
@@ -680,6 +721,11 @@ BrTextEditorParagraphElement >> showCursors [
 		aCursorElement visibility: BlVisibility visible.
 		aCursorElement hasParent
 			ifFalse: [ self addChild: aCursorElement ] ]
+]
+
+{ #category : #accessing }
+BrTextEditorParagraphElement >> sourceMap [
+	^ sourceMap ifNil: [ sourceMap := BrTextEditorSourceMap new ]
 ]
 
 { #category : #accessing }

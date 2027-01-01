@@ -4,6 +4,31 @@ Class {
 	#category : #'Brick-Examples-Scrollbar'
 }
 
+{ #category : #asserting }
+BrInfiniteScrollbarExamples >> assertEmptyScrollbarIn: aWidget [
+	| scripter |
+	aWidget
+		hExact: 200;
+		vExact: 240.
+	scripter := BlScripter new.
+	scripter extent: 200 @ 240.
+	scripter setElement: (aWidget background: Color white).
+	scripter pulse.
+	scripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'The fixed-height viewport has no vertical scroll range';
+				value: [ :aRoot | (aRoot childNamed: #scrollable) computeVerticalScrollRange ]
+					equals: 0 ].
+	scripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'The scrollbar is hidden when the viewport has no rows';
+				value: [ :aRoot | (self verticalScrollbarIn: aRoot) visibility isVisible ]
+					equals: false ].
+	^ scripter
+]
+
 { #category : #private }
 BrInfiniteScrollbarExamples >> assertInitialScrollbarIn: aWidget [
 	| scripter |
@@ -93,6 +118,39 @@ BrInfiniteScrollbarExamples >> draggingThumbSeeksInEnumeratedList [
 ]
 
 { #category : #examples }
+BrInfiniteScrollbarExamples >> emptyGroupedListWithFixedHeight [
+	<gtExample>
+	<return: #BlScripter>
+	^ self
+		assertEmptyScrollbarIn: (BrGroupedList new
+				headerElementStencil: [ self rowLabel ];
+				headerDataBinder: [ :aLabel :aGroup | aLabel text: aGroup domainObject ];
+				groups: #())
+]
+
+{ #category : #examples }
+BrInfiniteScrollbarExamples >> emptyListWithFixedHeight [
+	<gtExample>
+	<return: #BlScripter>
+	^ self
+		assertEmptyScrollbarIn: (BrSimpleList new
+				itemStencil: [ :aType | self rowLabel ];
+				itemDataBinder: [ :aLabel :aNumber | aLabel text: aNumber asString ];
+				items: #())
+]
+
+{ #category : #examples }
+BrInfiniteScrollbarExamples >> emptyTreeWithFixedHeight [
+	<gtExample>
+	<return: #BlScripter>
+	^ self
+		assertEmptyScrollbarIn: (BrSimpleTree new
+				nodeStencil: [ self rowLabel ];
+				nodeDataBinder: [ :aLabel :aNumber | aLabel text: aNumber asString ];
+				items: #() immediate: [ :aNumber | #() ])
+]
+
+{ #category : #examples }
 BrInfiniteScrollbarExamples >> firstLayoutOfEnumeratedList [
 	<gtExample>
 	<return: #BlScripter>
@@ -151,6 +209,63 @@ BrInfiniteScrollbarExamples >> groupedListAfterMoreRowsLoad [
 			aStep
 				label: 'Check the rendered thumb after more rows arrive below the viewport';
 				value: renderedThumbFraction equals: 0.125 ].
+	^ scripter
+]
+
+{ #category : #examples }
+BrInfiniteScrollbarExamples >> listWithContentFittingFixedHeight [
+	<gtExample>
+	<return: #BlScripter>
+	| list scripter |
+	list := BrSimpleList new
+			hExact: 200;
+			vExact: 240;
+			border: Color lightGray;
+			itemStencil: [ :aType | self rowLabel ];
+			itemDataBinder: [ :aLabel :aNumber | aLabel text: aNumber asString ];
+			items: (1 to: 10).
+	scripter := BlScripter new.
+	scripter extent: 200 @ 240.
+	scripter setElement: (list background: Color white).
+	scripter pulse.
+	scripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'The ten rows fill exactly one viewport';
+				value: [ :aRoot | (aRoot childNamed: #scrollable) computeVerticalScrollRange ]
+					equals: 240 ].
+	scripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'The scrollbar is hidden when every row fits';
+				value: [ :aRoot | (self verticalScrollbarIn: aRoot) visibility isVisible ]
+					equals: false ].
+	^ scripter
+]
+
+{ #category : #examples }
+BrInfiniteScrollbarExamples >> listWithFixedHeightAfterRemovingAllRows [
+	<gtExample>
+	<return: #BlScripter>
+	| scripter |
+	scripter := self firstLayoutOfEnumeratedList.
+	scripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'The scrollbar is visible while rows overflow';
+				value: [ :aRoot | (self verticalScrollbarIn: aRoot) visibility isVisible ]
+					equals: true ].
+	scripter
+		doStep: [ :aStep | 
+			aStep
+				label: 'Remove all rows from the list';
+				action: [ :aRoot | aRoot items: #() ] ].
+	scripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'The scrollbar is hidden after the last row is removed';
+				value: [ :aRoot | (self verticalScrollbarIn: aRoot) visibility isVisible ]
+					equals: false ].
 	^ scripter
 ]
 
