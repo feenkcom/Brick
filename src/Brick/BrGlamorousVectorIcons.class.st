@@ -290,6 +290,21 @@ BrGlamorousVectorIcons class >> crossGeometry: aThickness extent: anExtent origi
 ]
 
 { #category : #icons }
+BrGlamorousVectorIcons class >> database [
+	<script: 'self database inspect'>
+	^ [ | anOutline |
+	anOutline := BlElement new.
+	anOutline
+		size: self standardSize;
+		outskirts: BlOutskirts centered;
+		geometry: (BlSvgPath new
+				svg: 'M 2 12.6 L 2 3.4 C 2 2.6272 4.688 2 8 2 C 11.312 2 14 2.6272 14 3.4 L 14 12.6 C 14 13.3728 11.312 14 8 14 C 4.688 14 2 13.3728 2 12.6 Z M 14 3.4 C 14 4.1728 11.312 4.8 8 4.8 C 4.688 4.8 2 4.1728 2 3.4'
+				viewbox: (0 @ 0 extent: self standardSize));
+		border: (BlBorder paint: anOutline theme label defaultTextForeground width: 1);
+		yourself ] asStencil
+]
+
+{ #category : #icons }
 BrGlamorousVectorIcons class >> debug [
 	<script: 'self debug inspect'>
 
@@ -1433,12 +1448,11 @@ BlElement new
 { #category : #icons }
 BrGlamorousVectorIcons class >> search [
 	<script: 'self search inspect'>
-
 	^ [ BlElement new
-		size: 16@16;
+		size: 16 @ 16;
 		geometry: (BlSvgPath new
-			svg: 'M 8.972855 11.595775 L 11.208238 13.831159 L 13.329559 11.709838 L 11.252205 9.632485 C 12.448393 7.704032 12.209501 5.1384323 10.53553 3.46447 C 8.58291 1.51184 5.41709 1.51184 3.46447 3.46447 C 1.51184 5.41709 1.51184 8.58291 3.46447 10.53553 C 4.953712 12.02478 7.1486665 12.378195 8.972855 11.595775 Z M 9.739856 8.223948 L 8.223948 9.739856 C 7.1216205 10.232024 5.783204 10.025845 4.878682 9.121318 C 3.707104 7.949746 3.707104 6.050254 4.878682 4.878682 C 6.050254 3.707104 7.949746 3.707104 9.121318 4.878682 C 10.025845 5.783204 10.232024 7.1216205 9.739856 8.223948 Z'
-			viewbox: (0@0 extent: 16@16));
+				svg: 'M 9.312024 11.433345 L 10.93934 13.06066 A 1.5 1.5 0 0 0 13.06066 10.93934 L 11.433345 9.312024 A 5 5 0 1 0 9.312024 11.433345 Z M 10 7 A 3 3 0 1 1 4 7 A 3 3 0 1 1 10 7 Z'
+				viewbox: (0 @ 0 extent: 16 @ 16));
 		background: Color black ] asStencil
 ]
 
